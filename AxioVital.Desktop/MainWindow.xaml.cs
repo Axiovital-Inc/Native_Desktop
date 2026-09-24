@@ -91,6 +91,16 @@ public sealed partial class MainWindow : Window
 
         // Launch initial full-screen AxioVital Environment Main View directly
         RootFrame.Navigate(typeof(MainPage));
+
+        // When running in enterprise kiosk mode, immediately enforce full-screen borderless presenter
+        if (App.IsKioskMode)
+        {
+            try
+            {
+                this.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+            }
+            catch { }
+        }
     }
 
     private IntPtr SetHook(LowLevelKeyboardProc proc)
@@ -196,6 +206,12 @@ public sealed partial class MainWindow : Window
 
     public void ToggleFullScreen()
     {
+        if (App.IsKioskMode)
+        {
+            // In enterprise kiosk mode, cannot toggle out of fullscreen
+            return;
+        }
+
         if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen)
         {
             AppWindow.SetPresenter(AppWindowPresenterKind.Default);
@@ -208,6 +224,12 @@ public sealed partial class MainWindow : Window
 
     public void ExitFullScreen()
     {
+        if (App.IsKioskMode)
+        {
+            // Suppressed in enterprise kiosk mode
+            return;
+        }
+
         if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen)
         {
             AppWindow.SetPresenter(AppWindowPresenterKind.Default);
@@ -262,6 +284,13 @@ public sealed partial class MainWindow : Window
                     e.Handled = true;
                     return;
                 }
+            }
+
+            if (App.IsKioskMode)
+            {
+                // In enterprise kiosk mode, Escape closes popups but never leaves full-screen
+                e.Handled = true;
+                return;
             }
 
             ExitFullScreen();

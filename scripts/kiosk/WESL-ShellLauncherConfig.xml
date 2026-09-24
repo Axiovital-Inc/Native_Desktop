@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShellLauncherConfiguration xmlns="http://schemas.microsoft.com/ShellLauncher/2018/Configuration"
+                            xmlns:V2="http://schemas.microsoft.com/ShellLauncher/2019/Configuration">
+  <!-- Default shell configuration for all users not explicitly mapped (Administrators get normal Explorer) -->
+  <DefaultConfiguration>
+    <Shell>explorer.exe</Shell>
+    <DefaultAction Action="Restart"/>
+  </DefaultConfiguration>
+
+  <!-- Dedicated Profile for AxioVital Healthcare Kiosk User -->
+  <Profiles>
+    <Profile Id="{C48D6C92-5E5A-4B6E-904E-2E75E88E523A}">
+      <!-- Shell executable points directly to installed AxioVital Native Desktop -->
+      <Shell>C:\Program Files\AxioVital\AxioVital.Desktop\AxioVital.Desktop.exe --kiosk</Shell>
+      <!-- Automatic controlled restart policy on exit/crash -->
+      <DefaultAction Action="Restart"/>
+      <!-- Custom exit code actions -->
+      <ReturnCodeActions>
+        <ReturnCodeAction ReturnCode="0" Action="Restart"/>
+        <ReturnCodeAction ReturnCode="1" Action="Restart"/>
+        <ReturnCodeAction ReturnCode="2" Action="Restart"/>
+      </ReturnCodeActions>
+    </Profile>
+  </Profiles>
+
+  <!-- User mapping binding the AxioVitalKiosk local account to the locked-down profile -->
+  <Configs>
+    <Config>
+      <!-- Account will match the dedicated standard kiosk user -->
+      <Account Name="AxioVitalKiosk"/>
+      <Profile Id="{C48D6C92-5E5A-4B6E-904E-2E75E88E523A}"/>
+    </Config>
+  </Configs>
+</ShellLauncherConfiguration>

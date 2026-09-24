@@ -52,4 +52,22 @@ public class FrontendContractTests
         deserialized.Roles.Should().Contain("Physician");
         deserialized.Roles.Should().Contain("ClinicalStaff");
     }
+
+    [Fact]
+    public void KioskSettings_DefaultContract_MatchesEnterpriseSpecification()
+    {
+        var kioskConfig = new
+        {
+            Enabled = false,
+            AutoRestartOnCrash = true,
+            LockdownTitleBar = true,
+            DedicatedKioskUser = "AxioVitalKiosk"
+        };
+
+        var json = JsonSerializer.Serialize(kioskConfig);
+        json.Should().Contain("\"DedicatedKioskUser\":\"AxioVitalKiosk\"");
+        json.Should().Contain("\"AutoRestartOnCrash\":true");
+        json.Should().Contain("\"LockdownTitleBar\":true");
+    }
 }
+

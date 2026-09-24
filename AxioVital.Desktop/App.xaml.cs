@@ -24,6 +24,13 @@ public partial class App : Application
     private Window? _mainWindow;
 
     /// <summary>
+    /// Indicates whether the application is running in dedicated healthcare kiosk/lockdown mode.
+    /// In this mode, the window is enforced full-screen borderless, system hotkey escapes are suppressed,
+    /// and normal window minimize/maximize/close actions are disabled.
+    /// </summary>
+    public static bool IsKioskMode { get; private set; }
+
+    /// <summary>
     /// Gets the active main window instance.
     /// </summary>
     public static MainWindow? MainWindowInstance { get; private set; }
@@ -72,6 +79,14 @@ public partial class App : Application
                 .AddEnvironmentVariables("AXIOVITAL_")
                 .Build();
 
+            // Check command line arguments and environment variables for kiosk mode
+            var commandLineArgs = Environment.GetCommandLineArgs();
+            bool kioskArg = Array.Exists(commandLineArgs, a => string.Equals(a, "--kiosk", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "-kiosk", StringComparison.OrdinalIgnoreCase));
+            bool kioskConfig = Configuration.GetSection("Kiosk").GetValue<bool>("Enabled", false);
+            bool kioskEnv = string.Equals(Environment.GetEnvironmentVariable("AXIOVITAL_KIOSK_MODE"), "true", StringComparison.OrdinalIgnoreCase);
+
+            IsKioskMode = kioskArg || kioskConfig || kioskEnv;
+
             // Configure Serilog
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(Configuration)
@@ -81,7 +96,7 @@ public partial class App : Application
                     retainedFileCountLimit: 14)
                 .CreateLogger();
 
-            Log.Information("AxioVital Desktop application starting up...");
+            Log.Information("AxioVital Desktop application starting up (KioskMode: {IsKioskMode})...", IsKioskMode);
 
             // Build DI container
             var services = new ServiceCollection();

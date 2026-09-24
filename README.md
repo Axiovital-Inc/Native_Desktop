@@ -160,8 +160,64 @@ This generates:
 
 ---
 
+## Enterprise Healthcare Kiosk / Dedicated Workstation Mode
+
+AxioVital Native Desktop supports operating as a dedicated, locked-down hospital workstation (EHR/Clinical Kiosk) on Windows 10/11 Enterprise, IoT Enterprise, and Pro.
+
+When signed in as the dedicated kiosk user (`AxioVitalKiosk`), Windows replaces the default shell with AxioVital, enforcing full-screen borderless presentation, controlled auto-restart, and blocking access to File Explorer, Settings, Task Manager, Command Prompt, PowerShell, and arbitrary executables.
+
+> **Safety Notice:** Kiosk mode is an explicit deployment mode and is **never** enabled automatically during development. Administrator accounts remain completely unaffected and accessible via `Ctrl + Alt + Delete`.
+
+### 1. Enabling Kiosk Mode
+
+#### Via GUI Installer:
+Run `AxioVital-Setup.exe` as Administrator, select **Dedicated Healthcare Kiosk Mode**, and complete the wizard.
+
+#### Via Silent Deployment:
+```cmd
+AxioVital-Setup.exe --mode kiosk --silent
+```
+
+#### Via PowerShell Manager:
+```powershell
+# Run PowerShell as Administrator
+cd "C:\Program Files\AxioVital\AxioVital.Desktop\scripts\kiosk"
+.\AxioVitalKioskManager.ps1 -Action Enable -KioskUser "AxioVitalKiosk" -ExePath "C:\Program Files\AxioVital\AxioVital.Desktop\AxioVital.Desktop.exe"
+```
+
+### 2. Administrative Escape & Emergency Maintenance
+1. Press **`Ctrl + Alt + Delete`** on the workstation.
+2. Click **Switch user** (or **Sign out**).
+3. Sign in using an authorized Administrator account (`.\AxioVitalAdmin`).
+4. The administrator receives a full, unrestricted Windows desktop for maintenance.
+
+### 3. Disabling Kiosk Mode (Administrator Rollback)
+```powershell
+# Run PowerShell as Administrator
+cd "C:\Program Files\AxioVital\AxioVital.Desktop\scripts\kiosk"
+.\AxioVitalKioskManager.ps1 -Action Disable -KioskUser "AxioVitalKiosk"
+```
+Or via the installer executable:
+```cmd
+AxioVital-Setup.exe --disable-kiosk
+```
+
+### 4. Running the 25-Point Verification Audit
+```powershell
+.\Test-AxioVitalKiosk.ps1 -KioskUser "AxioVitalKiosk" -BackendApiUrl "http://localhost:5001"
+```
+
+For detailed architectural, compatibility, and HIPAA compliance documentation, see:
+- [01-windows-enterprise-kiosk-architecture.md](docs/kiosk/01-windows-enterprise-kiosk-architecture.md)
+- [02-windows-compatibility-matrix.md](docs/kiosk/02-windows-compatibility-matrix.md)
+- [03-administrative-runbook.md](docs/kiosk/03-administrative-runbook.md)
+- [04-security-controls-hipaa.md](docs/kiosk/04-security-controls-hipaa.md)
+
+---
+
 ## Security & Secrets Policy
 
 1. **Zero Backend Secrets:** The desktop client repository must never contain database connection strings, AWS credentials, KMS keys, JWT private signing keys, or MinIO admin credentials.
 2. **Token Security:** Authentication tokens (JWT) received from the backend are retained in memory during the active clinical session and cleared on logout or application termination.
 3. **TLS Enforcement:** All communication with the backend is strictly TLS 1.2 / TLS 1.3 encrypted.
+

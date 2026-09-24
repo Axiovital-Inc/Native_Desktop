@@ -1,0 +1,68 @@
+<AppLockerPolicy Version="1">
+  <RuleCollection Type="Exe" EnforcementMode="Enabled">
+    <!-- Allow Administrators full access -->
+    <FilePathRule Id="921cc481-6e17-4653-8f75-050b80acca20" Name="(Default Rule) All files for Administrators" Description="Allows members of the local Administrators group to run all applications." UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="*" />
+      </Conditions>
+    </FilePathRule>
+    <!-- Allow Windows core components for OS stability -->
+    <FilePathRule Id="a61c8b2c-a319-4cd6-9690-d2177cad7b51" Name="(Default Rule) All files located in the Windows folder" Description="Allows all users to run applications in the Windows directory." UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\*" />
+      </Conditions>
+    </FilePathRule>
+    <!-- Allow AxioVital Native Desktop application files -->
+    <FilePathRule Id="fd92b8d5-1f92-498c-8517-8e42f534892c" Name="AxioVital Native Desktop Application" Description="Allows AxioVital Native Desktop to execute." UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\AxioVital\*" />
+      </Conditions>
+    </FilePathRule>
+    <!-- Allow .NET Runtime directory -->
+    <FilePathRule Id="c194b159-8812-4f3d-9d41-3b7c897f123a" Name=".NET Runtime binaries" Description="Allows required .NET Core / .NET 9 components." UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\dotnet\*" />
+      </Conditions>
+    </FilePathRule>
+    <!-- Explicitly block scripting/shell tools for Kiosk users (SID replaced dynamically by script or applies to standard users) -->
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4101" Name="Block cmd.exe for standard users" Description="Denies Command Prompt access." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\System32\cmd.exe" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4102" Name="Block PowerShell for standard users" Description="Denies PowerShell access." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\System32\WindowsPowerShell\v1.0\powershell.exe" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4103" Name="Block Taskmgr for standard users" Description="Denies Task Manager access." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\System32\Taskmgr.exe" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4104" Name="Block Regedit for standard users" Description="Denies Registry Editor access." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\regedit.exe" />
+      </Conditions>
+    </FilePathRule>
+  </RuleCollection>
+  <RuleCollection Type="Script" EnforcementMode="Enabled">
+    <FilePathRule Id="ed97d0cb-150b-480f-8705-9a12000a0ec7" Name="(Default Rule) All scripts located in Program Files" Description="Allows scripts in Program Files." UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\*" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="c7aa00a1-432a-4c2f-b442-8c015b6d5f71" Name="(Default Rule) All scripts located in the Windows folder" Description="Allows scripts in Windows directory." UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\*" />
+      </Conditions>
+    </FilePathRule>
+  </RuleCollection>
+  <RuleCollection Type="Msi" EnforcementMode="Enabled">
+    <FilePathRule Id="5b290184-345a-4453-b184-45305f6d9a54" Name="(Default Rule) All Windows Installer files for Administrators" Description="Allows Administrators to run installers." UserOrGroupSid="S-1-5-32-544" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="*.*" />
+      </Conditions>
+    </FilePathRule>
+  </RuleCollection>
+</AppLockerPolicy>
