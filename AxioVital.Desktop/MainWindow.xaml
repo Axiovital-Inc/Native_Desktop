@@ -3,10 +3,12 @@
     x:Class="AxioVital.Desktop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AxioVital.Desktop.Controls"
     Title="AxioVital">
 
     <Grid x:Name="RootGrid" KeyDown="OnRootGridKeyDown">
         <Frame x:Name="RootFrame" />
+        <controls:MaintenanceConsoleOverlay x:Name="MaintenanceOverlay" Visibility="Collapsed" />
     </Grid>
 
 </Window>

@@ -11,8 +11,10 @@ using WinRT.Interop;
 namespace AxioVital.Desktop;
 
 /// <summary>
-/// Main application window host with global keyboard hook for Ctrl+Q Quick Panel.
+/// Main application window host with global keyboard hook for Ctrl+Q Quick Panel
+/// and protected Ctrl+Shift+M Maintenance Console.
 /// Uses SetWindowsHookEx with WH_KEYBOARD_LL for guaranteed interception from any page/control.
+/// Enforces full-screen borderless presentation and blocks normal exit in dedicated kiosk mode.
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -23,10 +25,17 @@ public sealed partial class MainWindow : Window
     private const int WH_KEYBOARD_LL = 13;
     private const int WM_KEYDOWN = 0x0100;
     private const int WM_SYSKEYDOWN = 0x0104;
-    private const int VK_Q = 0x51;
+    private const int VK_SHIFT = 0x10;
+    private const int VK_CONTROL = 0x11;
+    private const int VK_MENU = 0x12; // Alt
     private const int VK_ESCAPE = 0x1B;
+    private const int VK_M = 0x4D;
+    private const int VK_Q = 0x51;
+    private const int VK_F4 = 0x73;
     private const int VK_F9 = 0x78;
     private const int VK_F10 = 0x79;
+
+    private bool _maintenanceExitAllowed = false;
 
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
 
@@ -79,6 +88,13 @@ public sealed partial class MainWindow : Window
         _hookProc = HookCallback;
         _keyboardHookId = SetHook(_hookProc);
 
+        // Intercept normal close attempts in kiosk mode
+        this.AppWindow.Closing += OnAppWindowClosing;
+
+        // Wire Maintenance Overlay event dispatchers
+        MaintenanceOverlay.RestartRequested += RestartApplication;
+        MaintenanceOverlay.ControlledExitRequested += ControlledExit;
+
         // Cleanup hook on window close
         this.Closed += (s, e) =>
         {
@@ -98,8 +114,21 @@ public sealed partial class MainWindow : Window
             try
             {
                 this.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+                if (this.AppWindow.TitleBar != null)
+                {
+                    this.AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+                }
             }
             catch { }
+        }
+    }
+
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (App.IsKioskMode && !_maintenanceExitAllowed)
+        {
+            // Block all unauthenticated exit attempts (Alt+F4, system close button, taskbar close)
+            args.Cancel = true;
         }
     }
 
@@ -121,7 +150,24 @@ public sealed partial class MainWindow : Window
             {
                 var hookStruct = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
 
-                if (hookStruct.vkCode == VK_Q && (GetAsyncKeyState(0x11) & 0x8000) != 0) // 0x11 = VK_CONTROL
+                // 1. Intercept Alt+F4 in kiosk mode to prevent closing
+                if (hookStruct.vkCode == VK_F4 && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+                {
+                    if (App.IsKioskMode && !_maintenanceExitAllowed)
+                    {
+                        return (IntPtr)1; // Suppress Alt+F4
+                    }
+                }
+
+                // 2. Intercept Ctrl+Shift+M for protected Maintenance Console
+                if (hookStruct.vkCode == VK_M && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+                {
+                    this.DispatcherQueue.TryEnqueue(ToggleMaintenanceConsole);
+                    return (IntPtr)1; // Suppress keystroke
+                }
+
+                // 3. Intercept Ctrl+Q for Quick Panel
+                if (hookStruct.vkCode == VK_Q && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0)
                 {
                     this.DispatcherQueue.TryEnqueue(() =>
                     {
@@ -158,6 +204,12 @@ public sealed partial class MainWindow : Window
                 {
                     this.DispatcherQueue.TryEnqueue(() =>
                     {
+                        if (MaintenanceOverlay.Visibility == Visibility.Visible)
+                        {
+                            MaintenanceOverlay.Hide();
+                            return;
+                        }
+
                         if (RootFrame.Content is MainPage mainPage)
                         {
                             if (mainPage.IsPatientMedicationPopupOpen)
@@ -204,6 +256,52 @@ public sealed partial class MainWindow : Window
         return CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
     }
 
+    public void ToggleMaintenanceConsole()
+    {
+        if (MaintenanceOverlay.Visibility == Visibility.Visible)
+        {
+            MaintenanceOverlay.Hide();
+        }
+        else
+        {
+            MaintenanceOverlay.Show();
+        }
+    }
+
+    private void RestartApplication()
+    {
+        try
+        {
+            var processPath = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName;
+            if (!string.IsNullOrEmpty(processPath))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = processPath,
+                    Arguments = App.IsKioskMode ? "--kiosk" : string.Empty,
+                    UseShellExecute = true
+                });
+            }
+        }
+        catch { }
+
+        _maintenanceExitAllowed = true;
+        Environment.Exit(0);
+    }
+
+    private void ControlledExit()
+    {
+        _maintenanceExitAllowed = true;
+        try
+        {
+            this.Close();
+        }
+        catch
+        {
+            Environment.Exit(0);
+        }
+    }
+
     public void ToggleFullScreen()
     {
         if (App.IsKioskMode)
@@ -240,6 +338,13 @@ public sealed partial class MainWindow : Window
     {
         if (e.Key == VirtualKey.Escape)
         {
+            if (MaintenanceOverlay.Visibility == Visibility.Visible)
+            {
+                MaintenanceOverlay.Hide();
+                e.Handled = true;
+                return;
+            }
+
             if (RootFrame.Content is MainPage mainPage)
             {
                 if (mainPage.IsPatientMedicationPopupOpen)

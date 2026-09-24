@@ -23,7 +23,7 @@ To guarantee that hospital IT can deploy on diverse fleets without risking syste
 - Full Shell Launcher v2 configured via WMI `root\standardcimv2\embedded`.
 - Native Keyboard Filtering (WEKF) active.
 - AppLocker policy active (`Set-AppLockerPolicy`).
-- User-targeted Group Policy restrictions enforced on `AxioVitalKiosk` SID.
+- User-targeted Group Policy restrictions enforced on `AxioVital-Operator` SID.
 - Controlled auto-restart with zero screen flashing.
 
 ### Case B: Windows Pro (Tier 2 — Supported)

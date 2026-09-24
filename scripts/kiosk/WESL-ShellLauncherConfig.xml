@@ -7,12 +7,12 @@
     <DefaultAction Action="Restart"/>
   </DefaultConfiguration>
 
-  <!-- Dedicated Profile for AxioVital Healthcare Kiosk User -->
+  <!-- Dedicated Profile for AxioVital Healthcare Kiosk Operator -->
   <Profiles>
     <Profile Id="{C48D6C92-5E5A-4B6E-904E-2E75E88E523A}">
-      <!-- Shell executable points directly to installed AxioVital Native Desktop -->
+      <!-- Shell executable points directly to installed AxioVital Native Desktop in dedicated kiosk mode -->
       <Shell>C:\Program Files\AxioVital\AxioVital.Desktop\AxioVital.Desktop.exe --kiosk</Shell>
-      <!-- Automatic controlled restart policy on exit/crash -->
+      <!-- Automatic controlled restart policy on application exit or unexpected crash -->
       <DefaultAction Action="Restart"/>
       <!-- Custom exit code actions -->
       <ReturnCodeActions>
@@ -23,11 +23,11 @@
     </Profile>
   </Profiles>
 
-  <!-- User mapping binding the AxioVitalKiosk local account to the locked-down profile -->
+  <!-- User mapping binding the AxioVital-Operator local account to the locked-down profile -->
   <Configs>
     <Config>
-      <!-- Account will match the dedicated standard kiosk user -->
-      <Account Name="AxioVitalKiosk"/>
+      <!-- Account matches the dedicated standard hospital operator user -->
+      <Account Name="AxioVital-Operator"/>
       <Profile Id="{C48D6C92-5E5A-4B6E-904E-2E75E88E523A}"/>
     </Config>
   </Configs>

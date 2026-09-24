@@ -9,12 +9,16 @@
 
   <ItemGroup>
     <Compile Include="..\..\AxioVital.Desktop\Models\Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />
+    <Compile Include="..\..\AxioVital.Desktop\Services\IMaintenanceSecurityService.cs" Link="Services\%(Filename)%(Extension)" />
+    <Compile Include="..\..\AxioVital.Desktop\Services\MaintenanceSecurityService.cs" Link="Services\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Moq" />
   </ItemGroup>

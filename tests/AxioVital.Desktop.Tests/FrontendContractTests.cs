@@ -61,11 +61,11 @@ public class FrontendContractTests
             Enabled = false,
             AutoRestartOnCrash = true,
             LockdownTitleBar = true,
-            DedicatedKioskUser = "AxioVitalKiosk"
+            DedicatedKioskUser = "AxioVital-Operator"
         };
 
         var json = JsonSerializer.Serialize(kioskConfig);
-        json.Should().Contain("\"DedicatedKioskUser\":\"AxioVitalKiosk\"");
+        json.Should().Contain("\"DedicatedKioskUser\":\"AxioVital-Operator\"");
         json.Should().Contain("\"AutoRestartOnCrash\":true");
         json.Should().Contain("\"LockdownTitleBar\":true");
     }

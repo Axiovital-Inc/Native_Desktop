@@ -3,12 +3,12 @@
     Automated Diagnostic and Verification Test Suite for AxioVital Kiosk Mode.
 .DESCRIPTION
     Audits the 25 security controls and functionality points of the AxioVital
-    Dedicated Healthcare Workstation configuration.
+    Dedicated Healthcare Workstation configuration for AxioVital-Operator.
 #>
 
 [CmdletBinding()]
 param(
-    [string]$KioskUser = "AxioVitalKiosk",
+    [string]$KioskUser = "AxioVital-Operator",
     [string]$BackendApiUrl = "http://localhost:5001"
 )
 
@@ -52,22 +52,23 @@ function Test-Check {
 
 Write-Host "========================================================================" -ForegroundColor Cyan
 Write-Host "AXIOVITAL ENTERPRISE KIOSK 25-POINT SECURITY AUDIT & VERIFICATION" -ForegroundColor Cyan
+Write-Host "Target Operator Account: $KioskUser" -ForegroundColor White
 Write-Host "========================================================================" -ForegroundColor Cyan
 
 # 1. OS & Machine Identification
 Test-Check "01" "Windows Version & Edition Detection" {
-    $os = Get-CimInstance Win32_OperatingSystem
-    return ($null -ne $os.Caption)
+    $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+    return ($null -ne $os -and $null -ne $os.Caption)
 }
 
 # 2. Kiosk User Account
-Test-Check "02" "Dedicated Kiosk Account Provisioned" {
+Test-Check "02" "Dedicated Operator Account Provisioned" {
     $user = Get-LocalUser -Name $KioskUser -ErrorAction SilentlyContinue
     return ($null -ne $user -and -not $user.PasswordExpires)
 }
 
 # 3. Kiosk User Privileges
-Test-Check "03" "Kiosk User Restricted to Standard Non-Admin Privileges" {
+Test-Check "03" "Kiosk Operator Restricted to Standard Non-Admin Privileges" {
     $adminGroup = Get-LocalGroupMember -Group "Administrators" -ErrorAction SilentlyContinue
     $isAdmin = $adminGroup | Where-Object { $_.Name -match $KioskUser }
     return ($null -eq $isAdmin)
@@ -94,7 +95,7 @@ Test-Check "05" "Interactive Shell Configured as AxioVital Desktop" {
 }
 
 # 6. Task Manager Blocked
-Test-Check "06" "Task Manager Disabled for Kiosk Account" {
+Test-Check "06" "Task Manager Disabled for Operator Account" {
     $kioskSid = (New-Object System.Security.Principal.NTAccount($KioskUser)).Translate([System.Security.Principal.SecurityIdentifier]).Value
     $val = (Get-ItemProperty -Path "Registry::HKEY_USERS\$kioskSid\Software\Microsoft\Windows\CurrentVersion\Policies\System" -Name "DisableTaskMgr" -ErrorAction SilentlyContinue).DisableTaskMgr
     return ($val -eq 1)
@@ -108,28 +109,28 @@ Test-Check "07" "Ctrl+Alt+Del Windows Security Screen Preserved for Administrato
 }
 
 # 8. Command Prompt Blocked
-Test-Check "08" "Command Prompt (CMD) Disabled for Kiosk Account" {
+Test-Check "08" "Command Prompt (CMD) Disabled for Operator Account" {
     $kioskSid = (New-Object System.Security.Principal.NTAccount($KioskUser)).Translate([System.Security.Principal.SecurityIdentifier]).Value
     $val = (Get-ItemProperty -Path "Registry::HKEY_USERS\$kioskSid\Software\Policies\Microsoft\Windows\System" -Name "DisableCMD" -ErrorAction SilentlyContinue).DisableCMD
     return ($val -eq 1)
 }
 
 # 9. Windows Settings & Control Panel Blocked
-Test-Check "09" "Control Panel and Windows Settings Blocked for Kiosk User" {
+Test-Check "09" "Control Panel and Windows Settings Blocked for Operator Account" {
     $kioskSid = (New-Object System.Security.Principal.NTAccount($KioskUser)).Translate([System.Security.Principal.SecurityIdentifier]).Value
     $val = (Get-ItemProperty -Path "Registry::HKEY_USERS\$kioskSid\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name "NoControlPanel" -ErrorAction SilentlyContinue).NoControlPanel
     return ($val -eq 1)
 }
 
 # 10. Run Dialog (Win+R) Disabled
-Test-Check "10" "Windows Run Dialog Disabled for Kiosk Account" {
+Test-Check "10" "Windows Run Dialog Disabled for Operator Account" {
     $kioskSid = (New-Object System.Security.Principal.NTAccount($KioskUser)).Translate([System.Security.Principal.SecurityIdentifier]).Value
     $val = (Get-ItemProperty -Path "Registry::HKEY_USERS\$kioskSid\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name "NoRun" -ErrorAction SilentlyContinue).NoRun
     return ($val -eq 1)
 }
 
 # 11. Windows Keys Shortcuts Blocked
-Test-Check "11" "Windows Key Shortcuts Blocked" {
+Test-Check "11" "Windows Key Shortcuts Blocked for Operator Account" {
     $kioskSid = (New-Object System.Security.Principal.NTAccount($KioskUser)).Translate([System.Security.Principal.SecurityIdentifier]).Value
     $val = (Get-ItemProperty -Path "Registry::HKEY_USERS\$kioskSid\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" -Name "NoWinKeys" -ErrorAction SilentlyContinue).NoWinKeys
     return ($val -eq 1)

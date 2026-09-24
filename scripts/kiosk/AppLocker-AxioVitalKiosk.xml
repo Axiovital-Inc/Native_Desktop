@@ -6,25 +6,29 @@
         <FilePathCondition Path="*" />
       </Conditions>
     </FilePathRule>
-    <!-- Allow Windows core components for OS stability -->
+
+    <!-- Allow Windows core components for OS stability and hospital peripheral drivers -->
     <FilePathRule Id="a61c8b2c-a319-4cd6-9690-d2177cad7b51" Name="(Default Rule) All files located in the Windows folder" Description="Allows all users to run applications in the Windows directory." UserOrGroupSid="S-1-1-0" Action="Allow">
       <Conditions>
         <FilePathCondition Path="%WINDIR%\*" />
       </Conditions>
     </FilePathRule>
+
     <!-- Allow AxioVital Native Desktop application files -->
     <FilePathRule Id="fd92b8d5-1f92-498c-8517-8e42f534892c" Name="AxioVital Native Desktop Application" Description="Allows AxioVital Native Desktop to execute." UserOrGroupSid="S-1-1-0" Action="Allow">
       <Conditions>
         <FilePathCondition Path="%PROGRAMFILES%\AxioVital\*" />
       </Conditions>
     </FilePathRule>
-    <!-- Allow .NET Runtime directory -->
+
+    <!-- Allow .NET Runtime directory for modern WinUI 3 execution -->
     <FilePathRule Id="c194b159-8812-4f3d-9d41-3b7c897f123a" Name=".NET Runtime binaries" Description="Allows required .NET Core / .NET 9 components." UserOrGroupSid="S-1-1-0" Action="Allow">
       <Conditions>
         <FilePathCondition Path="%PROGRAMFILES%\dotnet\*" />
       </Conditions>
     </FilePathRule>
-    <!-- Explicitly block scripting/shell tools for Kiosk users (SID replaced dynamically by script or applies to standard users) -->
+
+    <!-- Explicitly block command shells, terminal, scripting engines, and diagnostic utilities for Standard Users (AxioVital-Operator) -->
     <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4101" Name="Block cmd.exe for standard users" Description="Denies Command Prompt access." UserOrGroupSid="S-1-5-32-545" Action="Deny">
       <Conditions>
         <FilePathCondition Path="%WINDIR%\System32\cmd.exe" />
@@ -45,8 +49,37 @@
         <FilePathCondition Path="%WINDIR%\regedit.exe" />
       </Conditions>
     </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4105" Name="Block MMC for standard users" Description="Denies Microsoft Management Console." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%WINDIR%\System32\mmc.exe" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4106" Name="Block Windows Terminal for standard users" Description="Denies Windows Terminal." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\WindowsApps\Microsoft.WindowsTerminal_*\wt.exe" />
+      </Conditions>
+    </FilePathRule>
+
+    <!-- Block unauthorized Web Browsers for Standard Users (AxioVital-Operator) -->
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4201" Name="Block Google Chrome for standard users" Description="Denies Chrome browser execution." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\Google\Chrome\Application\chrome.exe" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4202" Name="Block Microsoft Edge for standard users" Description="Denies Edge browser execution." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES(X86)%\Microsoft\Edge\Application\msedge.exe" />
+      </Conditions>
+    </FilePathRule>
+    <FilePathRule Id="b8492041-3a01-49b8-a734-7c22998a4203" Name="Block Mozilla Firefox for standard users" Description="Denies Firefox browser execution." UserOrGroupSid="S-1-5-32-545" Action="Deny">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\Mozilla Firefox\firefox.exe" />
+      </Conditions>
+    </FilePathRule>
   </RuleCollection>
+
   <RuleCollection Type="Script" EnforcementMode="Enabled">
+    <!-- Administrators can execute all scripts -->
     <FilePathRule Id="ed97d0cb-150b-480f-8705-9a12000a0ec7" Name="(Default Rule) All scripts located in Program Files" Description="Allows scripts in Program Files." UserOrGroupSid="S-1-5-32-544" Action="Allow">
       <Conditions>
         <FilePathCondition Path="%PROGRAMFILES%\*" />
@@ -57,7 +90,14 @@
         <FilePathCondition Path="%WINDIR%\*" />
       </Conditions>
     </FilePathRule>
+    <!-- Allow authorized AxioVital scripts -->
+    <FilePathRule Id="c7aa00a1-432a-4c2f-b442-8c015b6d5f72" Name="Allow AxioVital scripts" Description="Allows AxioVital scripts in Program Files." UserOrGroupSid="S-1-1-0" Action="Allow">
+      <Conditions>
+        <FilePathCondition Path="%PROGRAMFILES%\AxioVital\*" />
+      </Conditions>
+    </FilePathRule>
   </RuleCollection>
+
   <RuleCollection Type="Msi" EnforcementMode="Enabled">
     <FilePathRule Id="5b290184-345a-4453-b184-45305f6d9a54" Name="(Default Rule) All Windows Installer files for Administrators" Description="Allows Administrators to run installers." UserOrGroupSid="S-1-5-32-544" Action="Allow">
       <Conditions>

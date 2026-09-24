@@ -143,6 +143,7 @@ public partial class App : Application
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IApiClient, ApiClient>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
+        services.AddSingleton<IMaintenanceSecurityService, MaintenanceSecurityService>();
 
         // ViewModels
         services.AddTransient<MainViewModel>();

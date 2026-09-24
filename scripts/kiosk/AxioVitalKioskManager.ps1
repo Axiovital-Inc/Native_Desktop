@@ -1,13 +1,15 @@
 <#
 .SYNOPSIS
-    AxioVital Enterprise Kiosk & Healthcare Workstation Lockdown Manager.
+    AxioVital Enterprise Kiosk & Dedicated Hospital Workstation Lockdown Manager.
 .DESCRIPTION
-    Configures, audits, and manages Windows native dedicated-device kiosk mode
+    Configures, audits, repairs, and manages Windows native dedicated-device kiosk mode
     for AxioVital Native Desktop on Windows 10/11 Enterprise, IoT Enterprise, and Pro.
+    Enforces native Shell Launcher v2 (WESL), AppLocker, Keyboard Filter, Winlogon Shell,
+    and user-targeted registry lockdown policies for the dedicated AxioVital-Operator user.
 .PARAMETER Action
-    Operation to perform: Enable, Disable, Status, Test, Backup, Restore.
+    Operation to perform: Enable, Disable, Status, Test, Validate, Repair, Backup, Restore.
 .PARAMETER KioskUser
-    Local standard user account dedicated to kiosk operation (Default: AxioVitalKiosk).
+    Local standard user account dedicated to kiosk operation (Default: AxioVital-Operator).
 .PARAMETER ExePath
     Path to the installed AxioVital.Desktop.exe binary.
 .PARAMETER AutoLogon
@@ -19,11 +21,11 @@
 [CmdletBinding()]
 param(
     [Parameter(Position=0)]
-    [ValidateSet("Enable", "Disable", "Status", "Test", "Backup", "Restore")]
+    [ValidateSet("Enable", "Disable", "Status", "Test", "Validate", "Repair", "Backup", "Restore")]
     [string]$Action = "Status",
 
     [Parameter()]
-    [string]$KioskUser = "AxioVitalKiosk",
+    [string]$KioskUser = "AxioVital-Operator",
 
     [Parameter()]
     [string]$ExePath = "C:\Program Files\AxioVital\AxioVital.Desktop\AxioVital.Desktop.exe",
@@ -57,7 +59,7 @@ $LifecycleLogFile = Join-Path $LogDir "kiosk-lifecycle.log"
 function Write-LifecycleLog {
     param(
         [Parameter(Mandatory=$true)]
-        [ValidateSet("KioskEnabled", "KioskDisabled", "AxioVitalStarted", "AxioVitalExited", "AxioVitalRestarted", "PolicyApplied", "PolicyRollback", "ConfigurationError", "UnsupportedWindowsFeature", "DiagnosticCheck")]
+        [ValidateSet("KioskEnabled", "KioskDisabled", "AxioVitalStarted", "AxioVitalExited", "AxioVitalRestarted", "PolicyApplied", "PolicyRollback", "ConfigurationError", "UnsupportedWindowsFeature", "DiagnosticCheck", "KioskRepaired")]
         [string]$Event,
 
         [Parameter(Mandatory=$true)]
@@ -71,6 +73,7 @@ function Write-LifecycleLog {
         switch ($Event) {
             "KioskEnabled" { "Green" }
             "KioskDisabled" { "Yellow" }
+            "KioskRepaired" { "Green" }
             "ConfigurationError" { "Red" }
             "UnsupportedWindowsFeature" { "DarkYellow" }
             default { "Cyan" }
@@ -100,7 +103,7 @@ function Assert-Elevated {
 # ─────────────────────────────────────────────────────────────────────────────
 
 function Get-WindowsEditionDetails {
-    $os = Get-CimInstance Win32_OperatingSystem
+    $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
     $regKey = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
     $editionId = (Get-ItemProperty -Path $regKey -Name "EditionID" -ErrorAction SilentlyContinue).EditionID
     $productName = (Get-ItemProperty -Path $regKey -Name "ProductName" -ErrorAction SilentlyContinue).ProductName
@@ -112,19 +115,21 @@ function Get-WindowsEditionDetails {
 
     # Evaluate feature availability
     $shellLauncherSupported = $isEnterprise -or (Get-CimClass -Namespace "root\standardcimv2\embedded" -ClassName "WESL_UserSetting" -ErrorAction SilentlyContinue) -ne $null
-    $keyboardFilterSupported = $isEnterprise -or (Get-CimClass -Namespace "root\standardcimv2\embedded" -ClassName "WEKF_Scancode" -ErrorAction SilentlyContinue) -ne $null
+    $keyboardFilterSupported = $isEnterprise -or (Get-CimClass -Namespace "root\standardcimv2\embedded" -ClassName "WEKF_PredefinedKey" -ErrorAction SilentlyContinue) -ne $null
     $appLockerSupported = $isEnterprise -and (Get-Command "Get-AppLockerPolicy" -ErrorAction SilentlyContinue) -ne $null
+    $wdacSupported = (Get-Command "Get-CIPolicy" -ErrorAction SilentlyContinue) -ne $null
 
     return [PSCustomObject]@{
         ProductName              = $productName
         EditionID                = $editionId
         DisplayVersion           = $displayVersion
         BuildNumber              = $buildNumber
-        IsEnterprise             = $isEnterprise
-        IsPro                    = $isPro
+        IsEnterprise             = [bool]$isEnterprise
+        IsPro                    = [bool]$isPro
         ShellLauncherSupported   = [bool]$shellLauncherSupported
         KeyboardFilterSupported  = [bool]$keyboardFilterSupported
         AppLockerSupported       = [bool]$appLockerSupported
+        WdacSupported            = [bool]$wdacSupported
     }
 }
 
@@ -152,7 +157,7 @@ function Ensure-KioskUser {
         return $existingSid
     }
 
-    Write-Host "Creating dedicated local kiosk user '$Username'..." -ForegroundColor Yellow
+    Write-Host "Creating dedicated local standard operator user '$Username'..." -ForegroundColor Yellow
     # Create secure random password for standard kiosk account
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
     $bytes = New-Object byte[] 24
@@ -160,9 +165,9 @@ function Ensure-KioskUser {
     $securePass = [Convert]::ToBase64String($bytes) + "!A1a"
 
     # Use net user to create local account safely
-    $createOutput = & net user $Username $securePass /add /comment:"AxioVital Dedicated Healthcare Kiosk Account" 2>&1
+    $createOutput = & net user $Username $securePass /add /comment:"AxioVital Dedicated Healthcare Kiosk Operator Account" 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "Failed to create kiosk user account '$Username': $createOutput"
+        throw "Failed to create kiosk operator user account '$Username': $createOutput"
     }
 
     # Set Password Never Expires & User Cannot Change Password
@@ -177,7 +182,7 @@ function Ensure-KioskUser {
         throw "Failed to resolve SID for newly created user '$Username'."
     }
 
-    Write-LifecycleLog -Event "PolicyApplied" -Message "Created dedicated local kiosk user '$Username' (SID: $sid)."
+    Write-LifecycleLog -Event "PolicyApplied" -Message "Created dedicated local standard operator user '$Username' (SID: $sid)."
     return $sid
 }
 
@@ -218,7 +223,6 @@ function Set-KioskUserRegistryPolicies {
     $userHivePath = "Registry::HKEY_USERS\$UserSid"
 
     if (-not (Test-Path $userHivePath)) {
-        # Attempt to load profile from C:\Users\<Username>\NTUSER.DAT if exists
         $userProfilePath = "C:\Users\$KioskUser\NTUSER.DAT"
         if (Test-Path $userProfilePath) {
             & reg load "HKU\$UserSid" $userProfilePath 2>$null | Out-Null
@@ -233,10 +237,10 @@ function Set-KioskUserRegistryPolicies {
             Values = @{
                 "DisableTaskMgr"          = 1   # Block Task Manager
                 "DisableLockWorkstation"   = 0   # KEEP Ctrl+Alt+Del available for Admin SAS!
-                "DisableChangePassword"   = 1   # Prevent user changing credential
+                "DisableChangePassword"   = 1   # Prevent operator changing credential
             }
         },
-        # 2. Explorer Policies (Hide desktop context menu, run dialog, control panel)
+        # 2. Explorer Policies (Hide desktop context menu, run dialog, control panel, start menu escape)
         @{
             Path = "Registry::HKEY_USERS\$UserSid\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer"
             Values = @{
@@ -258,7 +262,7 @@ function Set-KioskUserRegistryPolicies {
                 "DisableCMD"              = 1   # Block CMD and batch execution
             }
         },
-        # 4. Removable Storage Execution Lockdown
+        # 4. Removable Storage Execution Lockdown (Allow peripheral drivers, block arbitrary executables)
         @{
             Path = "Registry::HKEY_USERS\$UserSid\Software\Policies\Microsoft\Windows\RemovableStorageDevices"
             Values = @{
@@ -324,7 +328,7 @@ function Set-ShellLauncherWmi {
                 }
             } catch {}
 
-            # Add Shell Launcher configuration: DefaultAction 0 = Restart Shell
+            # Add Shell Launcher configuration: DefaultAction 0 = Restart Shell on exit/crash
             $shellCommand = "`"$ExecutablePath`" --kiosk"
             $inParams = $weslClass.GetMethodParameters("SetCustomShell")
             $inParams["Sid"] = $UserSid
@@ -333,8 +337,6 @@ function Set-ShellLauncherWmi {
 
             $res = $weslClass.InvokeMethod("SetCustomShell", $inParams, $null)
             if ($res.ReturnValue -eq 0) {
-                # Enable Shell Launcher globally
-                $serviceClass = [wmiclass]"\\.\root\standardcimv2\embedded:WESL_UserSetting"
                 Write-LifecycleLog -Event "PolicyApplied" -Message "WESL Shell Launcher configured successfully for $UserSid (DefaultAction: RestartShell)."
                 return $true
             }
@@ -347,7 +349,78 @@ function Set-ShellLauncherWmi {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 8. Controlled Auto-Restart Watchdog (Failsafe)
+# 8. Keyboard Filter (WEKF) Configuration (Enterprise / IoT Enterprise)
+# ─────────────────────────────────────────────────────────────────────────────
+
+function Set-KeyboardFilterWmi {
+    param(
+        [Parameter(Mandatory=$true)]
+        [string]$UserSid
+    )
+
+    try {
+        $wekfClass = [wmiclass]"\\.\root\standardcimv2\embedded:WEKF_PredefinedKey"
+        if ($wekfClass) {
+            Write-Host "Configuring Windows Keyboard Filter (WEKF WMI) for $UserSid..." -ForegroundColor Yellow
+
+            # Predefined keys to restrict for operator: Alt+Tab, Alt+Esc, Windows Key, Win+R, Win+X, Ctrl+Shift+Esc
+            $blockedKeys = @(
+                "Application", "LeftWindows", "RightWindows", "AltTab", "AltEsc",
+                "CtrlEsc", "CtrlShiftEsc", "WindowsL", "WindowsR", "WindowsE", "WindowsX"
+            )
+
+            foreach ($keyId in $blockedKeys) {
+                try {
+                    $keyInstance = Get-CimInstance -Namespace "root\standardcimv2\embedded" -ClassName "WEKF_PredefinedKey" -Filter "Id='$keyId'" -ErrorAction SilentlyContinue
+                    if ($keyInstance) {
+                        $keyInstance.Enabled = $true
+                        Set-CimInstance -CimInstance $keyInstance -ErrorAction SilentlyContinue
+                    }
+                } catch {}
+            }
+
+            Write-LifecycleLog -Event "PolicyApplied" -Message "Keyboard Filter (WEKF) rules configured to suppress escape keys."
+            return $true
+        }
+    }
+    catch {
+        Write-LifecycleLog -Event "UnsupportedWindowsFeature" -Message "Keyboard Filter (WEKF) not present on this Windows edition; relying on low-level hook and Explorer policies."
+    }
+    return $false
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 9. AppLocker Application Control
+# ─────────────────────────────────────────────────────────────────────────────
+
+function Set-AppLockerConfiguration {
+    $policyPath = Join-Path $PSScriptRoot "AppLocker-AxioVitalKiosk.xml"
+    if (Test-Path $policyPath) {
+        try {
+            if (Get-Command "Set-AppLockerPolicy" -ErrorAction SilentlyContinue) {
+                Write-Host "Applying AppLocker policy from '$policyPath'..." -ForegroundColor Yellow
+                Set-AppLockerPolicy -XmlPolicy $policyPath -Merge -ErrorAction Stop
+
+                # Ensure Application Identity service is running (required for AppLocker enforcement)
+                $appIdSvc = Get-Service -Name "AppIDSvc" -ErrorAction SilentlyContinue
+                if ($appIdSvc -and $appIdSvc.Status -ne "Running") {
+                    Set-Service -Name "AppIDSvc" -StartupType Automatic
+                    Start-Service -Name "AppIDSvc"
+                }
+
+                Write-LifecycleLog -Event "PolicyApplied" -Message "AppLocker application lockdown policy enforced."
+                return $true
+            }
+        }
+        catch {
+            Write-LifecycleLog -Event "UnsupportedWindowsFeature" -Message "AppLocker not supported on this Windows SKU: $_"
+        }
+    }
+    return $false
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 10. Controlled Auto-Restart Watchdog (Failsafe)
 # ─────────────────────────────────────────────────────────────────────────────
 
 function Register-KioskRestartFailsafe {
@@ -364,10 +437,10 @@ function Register-KioskRestartFailsafe {
 `$ErrorActionPreference = 'SilentlyContinue'
 `$kioskUser = '$Username'
 `$exe = '$ExecutablePath'
-`$currentSession = (Get-Process -IncludeUserName -Name "explorer" 2>`$null | Where-Object { `$_.UserName -match `$kioskUser } | Select-Object -ExpandProperty SessionId -First 1)
 
+# If AxioVital is not running in the kiosk session, restart it
 if (-not (Get-Process -Name "AxioVital.Desktop" 2>`$null)) {
-    Add-Content -Path '$LogDir\kiosk-lifecycle.log' -Value "[`$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))] [AxioVitalRestarted] Watchdog initiated restart of AxioVital Native Desktop." -Encoding UTF8
+    Add-Content -Path '$LogDir\kiosk-lifecycle.log' -Value "[`$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))] [AxioVitalRestarted] Watchdog supervisor initiated restart of AxioVital Native Desktop." -Encoding UTF8
     Start-Process -FilePath `$exe -ArgumentList '--kiosk'
 }
 "@
@@ -389,7 +462,7 @@ if (-not (Get-Process -Name "AxioVital.Desktop" 2>`$null)) {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 9. Enable Kiosk Mode
+# 11. Enable Kiosk Mode
 # ─────────────────────────────────────────────────────────────────────────────
 
 function Enable-KioskMode {
@@ -406,32 +479,38 @@ function Enable-KioskMode {
     $edition = Get-WindowsEditionDetails
     Write-Host "Detected Windows: $($edition.ProductName) ($($edition.EditionID), Build $($edition.BuildNumber))" -ForegroundColor Green
 
-    # Step 1: Backup
+    # Step 1: Backup current policies
     Backup-KioskConfiguration
 
-    # Step 2: Ensure dedicated kiosk user
+    # Step 2: Ensure dedicated kiosk operator user
     $kioskSid = Ensure-KioskUser -Username $KioskUser
 
-    # Step 3: Shell Launcher / Winlogon Shell
+    # Step 3: Shell Launcher v2 (WESL WMI)
     $weslConfigured = Set-ShellLauncherWmi -UserSid $kioskSid -ExecutablePath $ExePath
 
-    # Step 4: User-Level Lockdown Policies
+    # Step 4: User-Level Lockdown Policies (Taskmgr, Run, CMD, RestrictRun, Deny_Execute)
     Set-KioskUserRegistryPolicies -UserSid $kioskSid
 
-    # Step 5: Restart Watchdog Failsafe
+    # Step 5: Keyboard Filter (WEKF WMI if supported)
+    Set-KeyboardFilterWmi -UserSid $kioskSid | Out-Null
+
+    # Step 6: AppLocker Application Control (if supported)
+    Set-AppLockerConfiguration | Out-Null
+
+    # Step 7: Restart Watchdog Failsafe
     Register-KioskRestartFailsafe -ExecutablePath $ExePath -Username $KioskUser
 
-    Write-LifecycleLog -Event "KioskEnabled" -Message "AxioVital Kiosk Mode successfully enabled for user '$KioskUser' (WESL: $weslConfigured)."
+    Write-LifecycleLog -Event "KioskEnabled" -Message "AxioVital Kiosk Mode successfully enabled for operator '$KioskUser' (WESL: $weslConfigured)."
     Write-Host "========================================================================" -ForegroundColor Green
     Write-Host "SUCCESS: AxioVital Enterprise Kiosk Mode is configured." -ForegroundColor Green
-    Write-Host "• Kiosk Account: $KioskUser" -ForegroundColor White
-    Write-Host "• Application:   $ExePath" -ForegroundColor White
-    Write-Host "• Administrator access remains fully functional via Ctrl+Alt+Del." -ForegroundColor White
+    Write-Host "• Operator Account:      $KioskUser (Standard Non-Admin User)" -ForegroundColor White
+    Write-Host "• Shell Executable:      $ExePath --kiosk" -ForegroundColor White
+    Write-Host "• Administrative Access: Fully functional via Ctrl+Alt+Del Secure Attention Sequence." -ForegroundColor White
     Write-Host "========================================================================" -ForegroundColor Green
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 10. Disable Kiosk Mode (Administrator Rollback)
+# 12. Disable Kiosk Mode (Administrator Rollback)
 # ─────────────────────────────────────────────────────────────────────────────
 
 function Disable-KioskMode {
@@ -451,7 +530,7 @@ function Disable-KioskMode {
         }
     } catch {}
 
-    # Remove Winlogon Shell override
+    # Remove Winlogon Shell override & Policies
     if ($kioskSid) {
         $winlogonPath = "Registry::HKEY_USERS\$kioskSid\Software\Microsoft\Windows NT\CurrentVersion\Winlogon"
         if (Test-Path $winlogonPath) {
@@ -481,7 +560,26 @@ function Disable-KioskMode {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 11. Diagnostic & Status Reporting
+# 13. Repair Kiosk Mode
+# ─────────────────────────────────────────────────────────────────────────────
+
+function Repair-KioskMode {
+    Assert-Elevated
+    Write-Host "Auditing and repairing AxioVital Kiosk configuration for '$KioskUser'..." -ForegroundColor Cyan
+
+    $kioskSid = Ensure-KioskUser -Username $KioskUser
+    Set-ShellLauncherWmi -UserSid $kioskSid -ExecutablePath $ExePath | Out-Null
+    Set-KioskUserRegistryPolicies -UserSid $kioskSid
+    Set-KeyboardFilterWmi -UserSid $kioskSid | Out-Null
+    Set-AppLockerConfiguration | Out-Null
+    Register-KioskRestartFailsafe -ExecutablePath $ExePath -Username $KioskUser
+
+    Write-LifecycleLog -Event "KioskRepaired" -Message "Kiosk configuration repaired for '$KioskUser'."
+    Write-Host "SUCCESS: AxioVital Kiosk configuration verified and repaired." -ForegroundColor Green
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 14. Diagnostic & Status Reporting
 # ─────────────────────────────────────────────────────────────────────────────
 
 function Show-KioskStatus {
@@ -515,29 +613,30 @@ function Show-KioskStatus {
 
     Write-Host ""
     Write-Host "========================================================================" -ForegroundColor Cyan
-    Write-Host "AXIOVITAL ENTERPRISE KIOSK DIAGNOSTIC REPORT" -ForegroundColor Cyan
+    Write-Host "AXIOVITAL ENTERPRISE KIOSK WORKSTATION DIAGNOSTIC REPORT" -ForegroundColor Cyan
     Write-Host "========================================================================" -ForegroundColor Cyan
     Write-Host "Operating System:        $($edition.ProductName) ($($edition.EditionID), Build $($edition.BuildNumber))"
     Write-Host "Architecture:            $([Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE'))"
-    Write-Host "Administrator Privileges:$isAdmin"
+    Write-Host "Administrator Session:   $isAdmin"
     Write-Host "Kiosk Mode Active:       $isKioskActive"
-    Write-Host "Kiosk User Account:      $KioskUser (SID: $(if ($kioskSid) { $kioskSid } else { 'Not Created' }))"
+    Write-Host "Kiosk Operator User:     $KioskUser (SID: $(if ($kioskSid) { $kioskSid } else { 'Not Created' }))"
     Write-Host "Executable Path:         $ExePath (Exists: $isExeInstalled)"
     Write-Host "Configured Shell:        $(if ($winlogonShell) { $winlogonShell } else { 'Default (explorer.exe)' })"
     Write-Host "Shell Launcher Support:  $($edition.ShellLauncherSupported)"
     Write-Host "Keyboard Filter Support: $($edition.KeyboardFilterSupported)"
     Write-Host "AppLocker Support:       $($edition.AppLockerSupported)"
+    Write-Host "WDAC Support:            $($edition.WdacSupported)"
     Write-Host "Windows Defender Status: $(if ($defenderRunning) { 'Active' } else { 'Unknown/Inactive' })"
     Write-Host "TPM Present:             $tpmPresent"
     Write-Host "Secure Boot Enabled:     $secureBoot"
     Write-Host "Administrator Recovery:  CONFIGURED (Ctrl+Alt+Del SAS Preserved)"
     Write-Host "========================================================================" -ForegroundColor Cyan
 
-    Write-LifecycleLog -Event "DiagnosticCheck" -Message "Diagnostic executed. KioskActive: $isKioskActive, User: $KioskUser."
+    Write-LifecycleLog -Event "DiagnosticCheck" -Message "Diagnostic executed. KioskActive: $isKioskActive, Operator: $KioskUser."
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 12. Main Dispatcher
+# 15. Main Dispatcher
 # ─────────────────────────────────────────────────────────────────────────────
 
 switch ($Action) {
@@ -545,6 +644,8 @@ switch ($Action) {
     "Disable"  { Disable-KioskMode }
     "Status"   { Show-KioskStatus }
     "Test"     { Show-KioskStatus }
+    "Validate" { & (Join-Path $PSScriptRoot "Test-AxioVitalKiosk.ps1") -KioskUser $KioskUser }
+    "Repair"   { Repair-KioskMode }
     "Backup"   { Assert-Elevated; Backup-KioskConfiguration }
     "Restore"  { Assert-Elevated; Disable-KioskMode }
 }

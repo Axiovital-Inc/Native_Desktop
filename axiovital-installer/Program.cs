@@ -28,7 +28,7 @@ static class Program
 
         // Parse command line arguments
         InstallationMode mode = InstallationMode.Standard;
-        string kioskUser = "AxioVitalKiosk";
+        string kioskUser = "AxioVital-Operator";
         bool silent = false;
 
         for (int i = 0; i < args.Length; i++)
@@ -55,6 +55,16 @@ static class Program
             else if (arg == "--disable-kiosk")
             {
                 KioskInstallerHelper.RollbackKiosk(kioskUser);
+                return;
+            }
+            else if (arg == "--repair-kiosk" || arg == "--repair")
+            {
+                KioskInstallerHelper.RepairKiosk(kioskUser);
+                return;
+            }
+            else if (arg == "--validate-kiosk" || arg == "--validate")
+            {
+                KioskInstallerHelper.ValidateKiosk(kioskUser);
                 return;
             }
             else if (arg == "--status")
@@ -120,7 +130,7 @@ public class InstallerForm : Form
     private InstallationMode installMode;
     private readonly string kioskUserName;
 
-    public InstallerForm(InstallationMode initialMode = InstallationMode.Standard, string kioskUser = "AxioVitalKiosk")
+    public InstallerForm(InstallationMode initialMode = InstallationMode.Standard, string kioskUser = "AxioVital-Operator")
     {
         this.installMode = initialMode;
         this.kioskUserName = kioskUser;
@@ -731,6 +741,62 @@ public static class KioskInstallerHelper
         catch (Exception ex)
         {
             Console.WriteLine("Error reading status: " + ex.Message);
+        }
+    }
+
+    public static void RepairKiosk(string kioskUser)
+    {
+        string logDir = Path.Combine(BackupDir, "logs");
+        Directory.CreateDirectory(logDir);
+        string logFile = Path.Combine(logDir, "kiosk-lifecycle.log");
+
+        try
+        {
+            string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string scriptPath = Path.Combine(programFiles, "AxioVital", "AxioVital.Desktop", "scripts", "kiosk", "AxioVitalKioskManager.ps1");
+
+            string psCommand = File.Exists(scriptPath)
+                ? $"& '{scriptPath}' -Action Repair -KioskUser '{kioskUser}'"
+                : $"Write-Host 'Kiosk script not found at standard location.'";
+
+            using var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"{psCommand}\"",
+                UseShellExecute = false
+            });
+            process?.WaitForExit();
+
+            AddLog(logFile, "KioskRepaired", $"Kiosk configuration repaired for user '{kioskUser}'.");
+        }
+        catch (Exception ex)
+        {
+            AddLog(logFile, "ConfigurationError", $"Repair failed: {ex.Message}");
+        }
+    }
+
+    public static void ValidateKiosk(string kioskUser)
+    {
+        try
+        {
+            string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string scriptPath = Path.Combine(programFiles, "AxioVital", "AxioVital.Desktop", "scripts", "kiosk", "Test-AxioVitalKiosk.ps1");
+
+            string psCommand = File.Exists(scriptPath)
+                ? $"& '{scriptPath}' -KioskUser '{kioskUser}'"
+                : $"Write-Host 'Validation script not found at standard location.'";
+
+            using var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -Command \"{psCommand}\"",
+                UseShellExecute = false
+            });
+            process?.WaitForExit();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Validation error: " + ex.Message);
         }
     }
 
