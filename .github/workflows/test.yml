@@ -1,0 +1,28 @@
+name: AxioVital Native — Frontend Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run Frontend Client Unit Tests
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore NuGet Dependencies
+        run: dotnet restore tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj
+
+      - name: Run Tests
+        run: dotnet test tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj --configuration Release --verbosity normal

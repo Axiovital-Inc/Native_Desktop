@@ -1,0 +1,34 @@
+## Ignore Visual Studio / .NET build outputs & temp files
+[Bb]in/
+[Oo]bj/
+dist/
+publish/
+artifacts/
+TestResults/
+coverage/
+.vs/
+.idea/
+.vscode/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.userprefs
+
+## Environment & Secrets
+.env
+.env.*
+
+## Logs & Temp directories
+logs/
+*.log
+.gemini/
+scratch/
+
+## macOS
+.DS_Store
+
+## Installer outputs
+axiovital-installer/AxioVitalPayload.zip
+installer-output/
+AxioVital-Setup.exe

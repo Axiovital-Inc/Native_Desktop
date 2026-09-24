@@ -1,0 +1,43 @@
+name: AxioVital Native — Release Desktop Installer
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+jobs:
+  release:
+    name: Build & Publish Release Installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore Dependencies
+        run: dotnet restore AxioVital.Native.Frontend.sln
+
+      - name: Run Tests
+        run: dotnet test tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj -c Release
+
+      - name: Build & Package Desktop Application & Installer
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File ./scripts/build-desktop.ps1 -Configuration Release -RuntimeId win-x64
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AxioVital-Setup-${{ github.ref_name || inputs.version }}
+          path: AxioVital-Setup.exe
