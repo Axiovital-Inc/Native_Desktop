@@ -218,6 +218,7 @@ For detailed architectural, compatibility, and HIPAA compliance documentation, s
 - [02-windows-compatibility-matrix.md](docs/kiosk/02-windows-compatibility-matrix.md)
 - [03-administrative-runbook.md](docs/kiosk/03-administrative-runbook.md)
 - [04-security-controls-hipaa.md](docs/kiosk/04-security-controls-hipaa.md)
+- [05-kiosk-verification-matrix.md](docs/kiosk/05-kiosk-verification-matrix.md)
 
 ---
 
