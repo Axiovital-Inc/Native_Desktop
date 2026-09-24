@@ -2,24 +2,27 @@ namespace AxioVital.Desktop.Models;
 
 public class LoginDomainModel
 {
-    public string DomainName { get; set; } = "PROD";
-    public string Description { get; set; } = "Production Environment";
+    public string DomainName { get; set; } = "p115";
+    public string Description { get; set; } = "Production Clinical Environment (p115)";
     public bool IsActive { get; set; } = true;
 
     public static List<string> DefaultDomains => new()
     {
+        "p115",
+        "p116 (Staging)",
+        "p117 (Training)",
         "PROD",
-        "STAGING",
-        "DEV",
-        "DEMO"
+        "DEV"
     };
 
     public static List<string> DefaultUsers => new()
     {
-        "Select User...",
+        "your user name here",
+        "Hospital Manager",
+        "System Administrator",
+        "Clinical Administrator",
         "Dr. Alex Vance (Cardiology)",
         "Dr. Sarah Jenkins (Neurology)",
-        "System Administrator",
-        "Nurse Operator"
+        "Nurse Supervisor"
     };
 }

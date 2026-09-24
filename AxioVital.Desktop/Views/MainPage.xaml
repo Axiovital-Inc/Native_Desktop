@@ -412,10 +412,15 @@
                 </Button>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <FontIcon Glyph="&#xE7F4;" FontSize="12" Foreground="#555555" />
-                <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="#555555" />
-                <FontIcon Glyph="&#xE712;" FontSize="12" Foreground="#555555" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE7F4;" FontSize="12" Foreground="#555555" ToolTipService.ToolTip="Notifications" />
+                <Button Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnLockWorkstationClick" ToolTipService.ToolTip="Lock Workstation / Logout">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="#555555" />
+                        <TextBlock Text="Lock" FontSize="11" Foreground="#555555" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <FontIcon Glyph="&#xE712;" FontSize="12" Foreground="#555555" ToolTipService.ToolTip="Settings" />
             </StackPanel>
         </Grid>
 

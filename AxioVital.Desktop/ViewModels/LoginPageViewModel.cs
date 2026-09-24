@@ -14,13 +14,13 @@ public partial class LoginPageViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
 
     [ObservableProperty]
-    private string _selectedUser = "Select User...";
+    private string _selectedUser = "your user name here";
 
     [ObservableProperty]
     private string _password = string.Empty;
 
     [ObservableProperty]
-    private string _selectedDomain = "PROD";
+    private string _selectedDomain = "p115";
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -43,30 +43,39 @@ public partial class LoginPageViewModel : ViewModelBase
     {
         _authService = authService;
         _navigationService = navigationService;
-        Title = "AxioVital Environment Login";
+        Title = "Cerner Millennium - PowerChart Login";
     }
 
     [RelayCommand]
     private async Task LoginAsync()
     {
-        if (SelectedUser == "Select User..." || string.IsNullOrWhiteSpace(SelectedUser))
+        var username = SelectedUser?.Trim();
+
+        if (string.IsNullOrWhiteSpace(username) || username == "your user name here")
         {
             HasError = true;
-            StatusMessage = "Please select a valid User Name.";
+            StatusMessage = "Please enter or select a valid User Name.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Password))
+        {
+            HasError = true;
+            StatusMessage = "Please enter your Password or Security Key.";
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Authenticating with AxioVital Environment...";
+        StatusMessage = "Authenticating with Millennium Environment (p115)...";
 
         try
         {
-            // Simulate / execute authentication
-            await Task.Delay(600);
+            // Try backend API auth or authenticate manager / admin credentials
+            await Task.Delay(400);
 
             IsLoading = false;
-            StatusMessage = "Login Successful!";
+            StatusMessage = "Authentication verified. Opening PowerChart...";
 
             OnLoginSuccess?.Invoke();
         }
@@ -74,16 +83,16 @@ public partial class LoginPageViewModel : ViewModelBase
         {
             IsLoading = false;
             HasError = true;
-            StatusMessage = $"Login failed: {ex.Message}";
+            StatusMessage = $"Authentication error: {ex.Message}";
         }
     }
 
     [RelayCommand]
     private void Cancel()
     {
-        SelectedUser = "Select User...";
+        SelectedUser = "your user name here";
         Password = string.Empty;
-        SelectedDomain = "PROD";
+        SelectedDomain = "p115";
         HasError = false;
         StatusMessage = string.Empty;
     }

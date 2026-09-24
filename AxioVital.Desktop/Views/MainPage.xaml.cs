@@ -638,6 +638,14 @@ public partial class MainPage : Page
         ShowPatientProfileByName("JOHN DOE");
     }
 
+    private void OnLockWorkstationClick(object sender, RoutedEventArgs e)
+    {
+        if (this.Frame != null)
+        {
+            this.Frame.Navigate(typeof(LoginPage));
+        }
+    }
+
     private void OnLedgerButtonClick(object sender, RoutedEventArgs e)
     {
         // Placeholder for ledger

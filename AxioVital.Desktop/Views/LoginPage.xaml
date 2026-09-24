@@ -5,49 +5,59 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    Background="#005C8A">
+    Background="#08638A">
 
-    <Grid Padding="24">
-        <!-- 1. Top Left Header Brand -->
+    <Grid Padding="28,24,28,20">
+        <!-- 1. Top Left Header Brand (Cerner Wave + Cerner Text) -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="8">
-            <Border Width="24" Height="24" Background="Black" CornerRadius="4">
-                <Viewbox Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Canvas Width="500" Height="500">
-                        <Path Fill="White" Data="M 138 290 C 130 270 135 242 153 226 C 180 202 214 180 255 180 C 285 180 307 195 307 225 C 307 248 288 268 250 252 C 205 234 165 240 152 284 C 148 296 142 298 138 290 Z" />
-                        <Path Fill="White" Data="M 362 210 C 370 230 365 258 347 274 C 320 298 286 320 245 320 C 215 320 193 305 193 275 C 193 252 212 232 250 248 C 295 266 335 260 348 216 C 352 204 358 202 362 210 Z" />
-                        <Path Fill="White" Data="M 153 226 C 190 170 300 170 307 245 C 290 252 270 248 250 238 C 210 218 175 220 153 226 Z" />
-                        <Path Fill="White" Data="M 347 274 C 310 330 200 330 193 255 C 210 248 230 252 250 262 C 290 282 325 280 347 274 Z" />
-                    </Canvas>
-                </Viewbox>
-            </Border>
-            <TextBlock Text="AxioVital" Foreground="White" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+            <Viewbox Width="34" Height="26" VerticalAlignment="Center">
+                <Canvas Width="100" Height="75">
+                    <!-- 4 Cerner Curves in White -->
+                    <Path Fill="White" Data="M 12 12 C 30 6, 70 6, 88 12 C 82 17, 72 17, 60 14 C 42 10, 25 10, 16 16 Z" />
+                    <Path Fill="White" Data="M 10 28 C 30 20, 70 20, 90 28 C 84 33, 74 33, 60 30 C 42 26, 25 26, 14 32 Z" />
+                    <Path Fill="White" Data="M 8 44 C 30 35, 70 35, 92 44 C 86 49, 76 49, 60 46 C 42 42, 25 42, 12 48 Z" />
+                    <Path Fill="White" Data="M 6 60 C 30 50, 70 50, 94 60 C 88 65, 78 65, 60 62 C 42 58, 25 58, 10 64 Z" />
+                </Canvas>
+            </Viewbox>
+            <TextBlock
+                Text="Cerner"
+                Foreground="White"
+                FontSize="22"
+                FontWeight="Bold"
+                VerticalAlignment="Center"
+                FontFamily="Segoe UI, Arial" />
         </StackPanel>
 
-        <!-- 2. Main Center Content -->
-        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-30,0,0">
+        <!-- 2. Main Center Content (Cerner Millennium Form) -->
+        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-20,0,0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Large Title -->
+            <!-- Millennium Title -->
             <TextBlock
                 Grid.Row="0"
-                Text="AxioVital Environment ™"
-                Foreground="#5C8CA8"
-                FontSize="34"
+                Text="Cerner Millennium®"
+                Foreground="#68A1BF"
+                FontSize="36"
                 FontWeight="Bold"
                 HorizontalAlignment="Center"
-                Margin="0,0,0,36" />
+                FontFamily="Segoe UI, Arial"
+                Margin="0,0,0,26" />
 
-            <!-- Login Form Controls Container -->
+            <!-- Login Form Container -->
             <StackPanel Grid.Row="1" Width="260" HorizontalAlignment="Center">
 
                 <!-- User Name Field -->
-                <TextBlock Text="User Name :" Foreground="White" FontSize="12" FontWeight="Normal" Margin="0,0,0,4" />
+                <TextBlock Text="User Name :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
                 <ComboBox
+                    x:Name="UserComboBox"
+                    IsEditable="True"
+                    Text="{Binding SelectedUser, Mode=TwoWay}"
                     ItemsSource="{Binding Users}"
                     SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                    KeyDown="OnInputKeyDown"
                     Width="260"
                     Height="26"
                     Padding="6,2,6,2"
@@ -55,15 +65,16 @@
                     Background="White"
                     Foreground="Black"
                     CornerRadius="0"
-                    BorderBrush="#888888"
+                    BorderBrush="#333333"
                     BorderThickness="1"
                     Margin="0,0,0,12" />
 
                 <!-- Password Field -->
-                <TextBlock Text="Password :" Foreground="White" FontSize="12" FontWeight="Normal" Margin="0,0,0,4" />
+                <TextBlock Text="Password :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
                 <PasswordBox
                     x:Name="PasswordInput"
                     PasswordChanged="PasswordInput_PasswordChanged"
+                    KeyDown="OnInputKeyDown"
                     Width="260"
                     Height="26"
                     Padding="6,2,6,2"
@@ -71,12 +82,12 @@
                     Background="White"
                     Foreground="Black"
                     CornerRadius="0"
-                    BorderBrush="#888888"
+                    BorderBrush="#333333"
                     BorderThickness="1"
                     Margin="0,0,0,12" />
 
                 <!-- Domain Field -->
-                <TextBlock Text="Domain :" Foreground="White" FontSize="12" FontWeight="Normal" Margin="0,0,0,4" />
+                <TextBlock Text="Domain :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
                 <ComboBox
                     ItemsSource="{Binding Domains}"
                     SelectedItem="{Binding SelectedDomain, Mode=TwoWay}"
@@ -84,71 +95,63 @@
                     Height="26"
                     Padding="6,2,6,2"
                     HorizontalAlignment="Stretch"
-                    Background="White"
+                    Background="#DCD8CF"
                     Foreground="Black"
                     CornerRadius="0"
-                    BorderBrush="#888888"
+                    BorderBrush="#333333"
                     BorderThickness="1"
-                    Margin="0,0,0,18" />
+                    Margin="0,0,0,16" />
 
                 <!-- Status / Error Message -->
                 <TextBlock
                     Text="{Binding StatusMessage}"
-                    Foreground="#FF9999"
+                    Foreground="#FFD5D5"
                     FontSize="11"
                     HorizontalAlignment="Center"
                     TextWrapping="Wrap"
-                    Margin="0,0,0,8"
+                    Margin="0,0,0,10"
                     Visibility="{Binding ErrorMessageVisibility}" />
 
-                <!-- Action Buttons Row -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
+                <!-- Action Buttons: OK and Cancel -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
                     <Button
                         Content="OK"
                         Command="{Binding LoginCommand}"
-                        Width="85"
+                        Width="84"
                         Height="26"
                         Padding="0"
-                        Background="#D4D4D4"
+                        Background="#D4D0C8"
                         Foreground="Black"
-                        BorderBrush="#777777"
+                        BorderBrush="#333333"
                         BorderThickness="1"
                         CornerRadius="0"
-                        FontSize="11"
+                        FontSize="11.5"
                         FontWeight="Normal" />
 
                     <Button
                         Content="Cancel"
                         Command="{Binding CancelCommand}"
-                        Width="85"
+                        Width="84"
                         Height="26"
                         Padding="0"
-                        Background="#D4D4D4"
+                        Background="#D4D0C8"
                         Foreground="Black"
-                        BorderBrush="#777777"
+                        BorderBrush="#333333"
                         BorderThickness="1"
                         CornerRadius="0"
-                        FontSize="11"
+                        FontSize="11.5"
                         FontWeight="Normal" />
                 </StackPanel>
 
             </StackPanel>
         </Grid>
 
-        <!-- 3. Bottom Left Footer Section -->
-        <Grid VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Footer Text Stack -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="1" MaxWidth="800">
-                <TextBlock Text="Operating Environment" Foreground="White" FontSize="13" FontWeight="Bold" />
-                <TextBlock Text="© 2026 AxioVital Corporation. All rights reserved." Foreground="#6E9BB8" FontSize="10" />
-                <TextBlock Text="Access and use of this solution system (including components thereof) require, and are governed by, license(s) from AxioVital Corporation." Foreground="#5F8FA9" FontSize="9" TextWrapping="Wrap" />
-                <TextBlock Text="Unauthorized use, access, reproduction, display or distribution of any portion of this solution or the data contained therein may result in severe civil damages and criminal penalties. Further Information may be found in Help/About." Foreground="#5F8FA9" FontSize="9" TextWrapping="Wrap" />
-            </StackPanel>
-        </Grid>
+        <!-- 3. Bottom Left Footer Section (PowerChart Branding & Notice) -->
+        <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Spacing="2" MaxWidth="720">
+            <TextBlock Text="PowerChart" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,2" />
+            <TextBlock Text="© 2011 Cerner Corporation. All rights reserved." Foreground="#8BB3CB" FontSize="10" Margin="0,0,0,1" />
+            <TextBlock Text="Access and use of this solution system (including components thereof) require, and are governed by, license(s) from Cerner Corporation." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
+            <TextBlock Text="Unauthorized use, access, reproduction, display or distribution of any portion of this solution or the data contained therein may result in severe civil damages and criminal penalties. Further information may be found in Help About." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
+        </StackPanel>
     </Grid>
 </Page>

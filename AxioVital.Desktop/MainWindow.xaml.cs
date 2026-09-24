@@ -105,8 +105,8 @@ public sealed partial class MainWindow : Window
             }
         };
 
-        // Launch initial full-screen AxioVital Environment Main View directly
-        RootFrame.Navigate(typeof(MainPage));
+        // Launch initial view: Cerner Millennium Login Page
+        RootFrame.Navigate(typeof(LoginPage));
 
         // When running in enterprise kiosk mode, immediately enforce full-screen borderless presenter
         if (App.IsKioskMode)
