@@ -181,11 +181,11 @@
                         <Border Background="#FF0B1220" BorderBrush="#FF1E293B" BorderThickness="1" CornerRadius="8" Padding="16">
                             <StackPanel Spacing="8">
                                 <TextBlock Text="OS-LEVEL KIOSK SECURITY POLICIES" FontSize="11" FontWeight="Bold" Foreground="#FF38BDF8"/>
-                                <TextBlock Text="• Dedicated Operator Account: AxioVital-Operator (Standard Non-Admin User)" Foreground="#FFCBD5E1" FontSize="12"/>
-                                <TextBlock Text="• Windows Shell Replacement: AxioVital.Desktop.exe (Explorer Disabled)" Foreground="#FFCBD5E1" FontSize="12"/>
+                                <TextBlock Text="• Active Operator Session: Hardened &amp; Supervised Environment (No User Switching)" Foreground="#FFCBD5E1" FontSize="12"/>
+                                <TextBlock Text="• Windows Shell Replacement: AxioVital Supervisor &amp; Desktop (Explorer Disabled)" Foreground="#FFCBD5E1" FontSize="12"/>
                                 <TextBlock Text="• System Policy Lockdown: Task Manager, Run Dialog, Settings, Control Panel Disabled" Foreground="#FFCBD5E1" FontSize="12"/>
                                 <TextBlock Text="• Application &amp; Removable Media: AppLocker / RestrictRun &amp; Deny_Execute Active" Foreground="#FFCBD5E1" FontSize="12"/>
-                                <TextBlock Text="• Administrative Recovery: Secure Attention Sequence (Ctrl+Alt+Del) Preserved for IT" Foreground="#FFCBD5E1" FontSize="12"/>
+                                <TextBlock Text="• Administrative Recovery: Secure Attention Sequence (Ctrl+Alt+Del) External to Session" Foreground="#FFCBD5E1" FontSize="12"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -197,38 +197,38 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="10"/>
-                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- Relock / Return -->
                     <Button Grid.Column="0"
-                            Content="Lock &amp; Return to Kiosk"
+                            Content="Lock &amp; Return to Workstation"
                             Click="OnLockClick"
                             Background="#FF1E293B"
                             Foreground="#FFF8FAFC"
                             BorderBrush="#FF334155"
                             Padding="16,8"/>
 
-                    <!-- Restart Application -->
-                    <Button Grid.Column="2"
-                            Content="Restart AxioVital"
-                            Click="OnRestartAppClick"
-                            Background="#FFD97706"
-                            Foreground="#FFFFFFFF"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Padding="16,8"/>
+                    <!-- Action Buttons -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+                        <!-- Restart Application -->
+                        <Button Content="Restart AxioVital"
+                                Click="OnRestartAppClick"
+                                Background="#FFD97706"
+                                Foreground="#FFFFFFFF"
+                                FontWeight="SemiBold"
+                                BorderThickness="0"
+                                Padding="14,8"/>
 
-                    <!-- Controlled Exit -->
-                    <Button Grid.Column="4"
-                            Content="Exit to Windows"
-                            Click="OnControlledExitClick"
-                            Background="#FFDC2626"
-                            Foreground="#FFFFFFFF"
-                            FontWeight="SemiBold"
-                            BorderThickness="0"
-                            Padding="16,8"/>
+                        <!-- Exit & Disable Kiosk Mode -->
+                        <Button x:Name="BtnExitAndDisableKiosk"
+                                Content="Exit &amp; Disable Kiosk"
+                                Click="OnControlledExitClick"
+                                Background="#FFDC2626"
+                                Foreground="#FFFFFFFF"
+                                FontWeight="SemiBold"
+                                BorderThickness="0"
+                                Padding="14,8"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
         </Border>

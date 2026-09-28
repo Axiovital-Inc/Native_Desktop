@@ -10,39 +10,59 @@
 
     <Grid Background="#FFFFFF">
         <Grid.ColumnDefinitions>
-            <!-- Left Sidebar Navigation Menu: 200px -->
-            <ColumnDefinition Width="200" />
+            <!-- Left Sidebar Navigation Menu: 200px (Collapsible to 28px) -->
+            <ColumnDefinition x:Name="SidebarColumn" Width="200" />
             <!-- Main Content Area -->
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- ==================== LEFT SIDEBAR NAVIGATION MENU ==================== -->
-        <Grid Grid.Column="0" Background="#0A3F6D">
-            <Grid.RowDefinitions>
-                <!-- Menu Header (Height: 26) -->
-                <RowDefinition Height="26" />
-                <!-- Scrollable Nav List -->
-                <RowDefinition Height="*" />
-                <!-- Bottom Badge (Height: 40) -->
-                <RowDefinition Height="40" />
-            </Grid.RowDefinitions>
+        <Grid Grid.Column="0">
+            <!-- 1. Expanded Menu Grid (Width: 200px) -->
+            <Grid x:Name="ExpandedMenuGrid" Background="#0A3F6D" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <!-- Menu Header (Height: 26) -->
+                    <RowDefinition Height="26" />
+                    <!-- Scrollable Nav List -->
+                    <RowDefinition Height="*" />
+                    <!-- Bottom Badge (Height: 40) -->
+                    <RowDefinition Height="40" />
+                </Grid.RowDefinitions>
 
-            <!-- Menu Header with Red Pin & Collapsible Arrow -->
-            <Grid Grid.Row="0" Background="#083256" Padding="10,0,10,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <!-- Menu Header with Red Pin & Collapsible Arrow -->
+                <Grid Grid.Row="0" Background="#083256" Padding="10,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="Menu" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" FontFamily="Segoe UI" />
+                    <TextBlock Grid.Column="0" Text="Menu" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" FontFamily="Segoe UI" />
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <!-- Red Pushpin Glyph -->
-                    <FontIcon Glyph="&#xE718;" FontSize="11.5" Foreground="#FF3B69" VerticalAlignment="Center" />
-                    <!-- Collapse Arrow Glyph -->
-                    <FontIcon Glyph="&#xE76B;" FontSize="10" Foreground="#BACBD4" VerticalAlignment="Center" />
-                </StackPanel>
-            </Grid>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <!-- Red Pushpin Button -->
+                        <Border x:Name="PinButton"
+                                Width="22" Height="22"
+                                CornerRadius="2"
+                                Background="Transparent"
+                                PointerEntered="OnHeaderButtonPointerEntered"
+                                PointerExited="OnHeaderButtonPointerExited"
+                                PointerPressed="OnPinButtonPressed"
+                                ToolTipService.ToolTip="Auto-hide / Pin Menu">
+                            <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="11.5" Foreground="#FF3B69" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <!-- Collapse Arrow Button -->
+                        <Border x:Name="CollapseButton"
+                                Width="22" Height="22"
+                                CornerRadius="2"
+                                Background="Transparent"
+                                PointerEntered="OnHeaderButtonPointerEntered"
+                                PointerExited="OnHeaderButtonPointerExited"
+                                PointerPressed="OnCollapseButtonPressed"
+                                ToolTipService.ToolTip="Collapse Menu (Ctrl+M)">
+                            <FontIcon Glyph="&#xE76B;" FontSize="10.5" Foreground="#BACBD4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </Grid>
 
             <!-- Scrollable Navigation Items in Exact Reference Order -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,2,0,8">
@@ -336,17 +356,58 @@
             </Border>
         </Grid>
 
-        <!-- ==================== MAIN CONTENT AREA ==================== -->
-        <Grid Grid.Column="1">
+        <!-- 2. Collapsed Rail Grid (Width: 28px) -->
+        <Grid x:Name="CollapsedRailGrid"
+              Background="#083256"
+              Visibility="Collapsed"
+              PointerPressed="OnCollapsedRailPressed"
+              ToolTipService.ToolTip="Click to Expand Menu">
             <Grid.RowDefinitions>
-                <!-- Subtle Top Breadcrumb Strip (Height: 24) -->
-                <RowDefinition Height="24" />
-                <!-- Main Form / Panel Content Area -->
+                <!-- Expand Button Header (Height: 26) -->
+                <RowDefinition Height="26" />
+                <!-- Center Space -->
                 <RowDefinition Height="*" />
+                <!-- Bottom Mini Badge -->
+                <RowDefinition Height="36" />
             </Grid.RowDefinitions>
 
-            <!-- Top Light Gray / Soft Blue Strip -->
-            <Border Grid.Row="0" Background="#E2EDF8" BorderBrush="#C6D8E8" BorderThickness="0,0,0,1" />
+            <!-- Expand Chevron Header Button -->
+            <Border x:Name="ExpandButton"
+                    Grid.Row="0"
+                    Width="22" Height="22"
+                    Margin="0,2,0,0"
+                    CornerRadius="2"
+                    Background="Transparent"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    PointerEntered="OnHeaderButtonPointerEntered"
+                    PointerExited="OnHeaderButtonPointerExited"
+                    PointerPressed="OnExpandButtonPressed"
+                    ToolTipService.ToolTip="Expand Menu (Ctrl+M)">
+                <FontIcon Glyph="&#xE76C;" FontSize="10.5" Foreground="#BACBD4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+
+            <!-- Bottom Left Circle Badge 'N' -->
+            <Border Grid.Row="2" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6">
+                <Grid Width="18" Height="18">
+                    <Ellipse Fill="#051D2D" Width="18" Height="18" />
+                    <TextBlock Text="N" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <Grid Grid.Column="1">
+        <Grid.RowDefinitions>
+            <!-- Top Strip (Height: 24) -->
+            <RowDefinition Height="24" />
+            <!-- Main Form / Panel Content Area -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Light Gray / Soft Blue Strip -->
+        <Border Grid.Row="0" Background="#E2EDF8" BorderBrush="#C6D8E8" BorderThickness="0,0,0,1" />
 
             <!-- Dynamic Panels Container -->
             <Grid Grid.Row="1">
@@ -468,7 +529,7 @@
                                 <Grid Grid.Column="1" Width="380" HorizontalAlignment="Left">
                                     <TextBox x:Name="FormOtherCommentsBox"
                                              Height="68"
-                                             Text="I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1."
+                                             Text="I am signing this report at the direction of administration, in the absence of AxioVital Surgeon 1."
                                              TextWrapping="Wrap"
                                              AcceptsReturn="True"
                                              Foreground="#111827"
@@ -663,7 +724,7 @@
                     <StackPanel Spacing="14" MaxWidth="850" HorizontalAlignment="Left">
                         <TextBlock Text="WorkflowView Edge Clinical Orchestrator" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
                         <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="16">
-                            <TextBlock Text="Edge runtime active. Connected to Cerner Millenium Core Bridge." FontSize="12" Foreground="#64748B" />
+                            <TextBlock Text="Edge runtime active. Connected to AxioVital Millennium Core Bridge." FontSize="12" Foreground="#64748B" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

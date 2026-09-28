@@ -7,7 +7,7 @@ using Windows.System;
 namespace AxioVital.Desktop.Views;
 
 /// <summary>
-/// Login screen page for Cerner Millennium / PowerChart.
+/// Login screen page for AxioVital Millennium / PowerChart.
 /// </summary>
 public sealed partial class LoginPage : Page
 {
@@ -62,5 +62,10 @@ public sealed partial class LoginPage : Page
             }
             e.Handled = true;
         }
+    }
+
+    private void OnMaintenanceButtonClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        App.MainWindowInstance?.ToggleMaintenanceConsole();
     }
 }

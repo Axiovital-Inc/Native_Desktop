@@ -457,11 +457,6 @@
                     <TextBlock x:Name="QualityMeasuresTabText" Text="Quality Measures" Foreground="#333333" FontSize="12.5" FontWeight="Normal" />
                 </Border>
 
-                <!-- Customised Tab Button -->
-                <Border x:Name="CustomisedTabBorder" Padding="0,0,0,3" PointerPressed="OnCustomisedTabPointerPressed" Background="Transparent">
-                    <TextBlock x:Name="CustomisedTabText" Text="Customised" Foreground="#333333" FontSize="12.5" FontWeight="Normal" />
-                </Border>
-
                 <!-- Reports Tab Button -->
                 <Border x:Name="ReportsTabBorder" Padding="0,0,0,3" PointerPressed="OnReportsTabPointerPressed" Background="Transparent">
                     <TextBlock x:Name="ReportsTabText" Text="Reports" Foreground="#111111" FontSize="12.5" FontWeight="Bold" />
@@ -478,7 +473,21 @@
                 </Border>
             </StackPanel>
 
-            <FontIcon Grid.Column="1" Glyph="&#xE712;" FontSize="12" Foreground="#666666" VerticalAlignment="Center" />
+            <Button x:Name="SecondLevelMoreButton"
+                    Grid.Column="1"
+                    Width="28" Height="22"
+                    Padding="0" Margin="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="3"
+                    Click="OnSecondLevelMoreButtonClicked"
+                    ToolTipService.ToolTip="Customise Organiser / Optimise Views">
+                <Button.Resources>
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E2E8F0" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#CBD5E1" />
+                </Button.Resources>
+                <FontIcon Glyph="&#xE712;" FontSize="12" Foreground="#555555" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Button>
         </Grid>
 
         <!-- ==================== 2. CATEGORY BAR 3 ==================== -->
@@ -514,7 +523,21 @@
                 </Border>
             </StackPanel>
 
-            <FontIcon Grid.Column="1" Glyph="&#xE712;" FontSize="12" Foreground="#666666" VerticalAlignment="Center" />
+            <Button x:Name="ThirdLevelMoreButton"
+                    Grid.Column="1"
+                    Width="28" Height="22"
+                    Padding="0" Margin="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="3"
+                    Click="OnSecondLevelMoreButtonClicked"
+                    ToolTipService.ToolTip="Customise Organiser / Optimise Views">
+                <Button.Resources>
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#D9E2EC" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#BAC7D5" />
+                </Button.Resources>
+                <FontIcon Glyph="&#xE712;" FontSize="12" Foreground="#555555" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Button>
         </Grid>
 
         <!-- ==================== 3. DARK BLUE HEADER BAR 4 ==================== -->
@@ -1554,7 +1577,7 @@
             <views:DeveloperPanelView x:Name="DeveloperPanelControl" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Grid>
 
-        <!-- ==================== 15. CARE PATHWAYS / CERNER IMAGING FULL SCREEN VIEW ==================== -->
+        <!-- ==================== 15. CARE PATHWAYS / AXIOVITAL IMAGING FULL SCREEN VIEW ==================== -->
         <Grid x:Name="CarePathwaysOverlay" Grid.Row="0" Grid.RowSpan="8" Background="#D6E3EF" Visibility="Collapsed">
             <views:CarePathwaysView x:Name="CarePathwaysViewControl" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
         </Grid>
@@ -1573,6 +1596,114 @@
         <!-- ==================== 17. FILE MANAGER / DOCUMENT BROWSER FULL SCREEN VIEW ==================== -->
         <Grid x:Name="FileManagerOverlay" Grid.Row="0" Grid.RowSpan="8" Background="#F8FAFB" Visibility="Collapsed">
             <views:FileManagerView x:Name="FileManagerViewControl" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        </Grid>
+
+        <!-- ==================== 18. LOGOUT CONFIRMATION MODAL OVERLAY ==================== -->
+        <Grid x:Name="MainLogoutConfirmOverlay" Grid.Row="0" Grid.RowSpan="8" Background="#66000000" Visibility="Collapsed" PointerPressed="OnMainLogoutBackdropPointerPressed">
+            <Border Width="450"
+                    Background="#FFFFFF"
+                    BorderBrush="#475569"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    PointerPressed="OnMainLogoutDialogContainerPointerPressed">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- 0. Header Bar -->
+                        <RowDefinition Height="34" />
+                        <!-- 1. Content Body -->
+                        <RowDefinition Height="*" />
+                        <!-- 2. Action Footer -->
+                        <RowDefinition Height="48" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 0. Header Bar -->
+                    <Border Grid.Row="0" Background="#0A4C84" CornerRadius="3,3,0,0" Padding="14,0,10,0">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE7E8;" FontSize="13" Foreground="#93CBED" VerticalAlignment="Center" />
+                                <TextBlock Text="Confirm Logout" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Width="22"
+                                    Height="22"
+                                    Padding="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="OnMainLogoutCancelClicked"
+                                    ToolTipService.ToolTip="Close">
+                                <TextBlock Text="✕" FontSize="10.5" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- 1. Body Content -->
+                    <Grid Grid.Row="1" Padding="22,20,22,16" Background="#FFFFFF">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Icon Badge -->
+                        <Border Grid.Column="0"
+                                Width="44"
+                                Height="44"
+                                Background="#FEE2E2"
+                                BorderBrush="#FECACA"
+                                BorderThickness="1"
+                                CornerRadius="22"
+                                VerticalAlignment="Top"
+                                Margin="0,0,18,0">
+                            <FontIcon Glyph="&#xE7BA;" FontSize="20" Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <!-- Message Text -->
+                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Are you sure you want to log out?"
+                                       FontSize="13.5"
+                                       FontWeight="Bold"
+                                       Foreground="#0F172A" />
+                            <TextBlock Text="You will be disconnected and returned to the AxioVital Millennium login screen. Any unsaved chart changes will be closed."
+                                       FontSize="11.5"
+                                       Foreground="#475569"
+                                       TextWrapping="Wrap"
+                                       LineHeight="17" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 2. Action Buttons Footer -->
+                    <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,0" CornerRadius="0,0,3,3">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Cancel"
+                                    Width="82"
+                                    Height="30"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#CBD5E1"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    FontSize="11.5"
+                                    Foreground="#334155"
+                                    Click="OnMainLogoutCancelClicked" />
+                            <Button Content="Log Out"
+                                    Width="92"
+                                    Height="30"
+                                    Background="#DC2626"
+                                    BorderBrush="#B91C1C"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="#FFFFFF"
+                                    Click="OnMainLogoutConfirmClicked" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
         </Grid>
 
     </Grid>

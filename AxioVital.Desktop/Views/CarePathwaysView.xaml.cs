@@ -1,24 +1,36 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using Windows.Foundation;
 
 namespace AxioVital.Desktop.Views;
 
 /// <summary>
-/// 1:1 Replica of Cerner Imaging: Online Work List for AxioVital Care Pathways full screen mode.
+/// 1:1 Replica of AxioVital Imaging: Online Work List for AxioVital Care Pathways full screen mode.
 /// </summary>
 public sealed partial class CarePathwaysView : UserControl
 {
     public event EventHandler? ExitRequested;
+    public event EventHandler<PatientSelectedEventArgs>? PatientSelected;
+    public event EventHandler<PatientOperationEventArgs>? PatientOperationRequested;
 
     private readonly List<WorkListItem> _allCases = new();
     private readonly ObservableCollection<WorkListItem> _displayedCases = new();
+    private readonly ObservableCollection<WorkListItem> _pinnedPatients = new();
     private bool _isSortAscending = true;
+    private WorkListItem? _contextSelectedCase;
+    private string _activeOperation = "Appointments";
+    private DateTime _lastMenuOpenTime = DateTime.MinValue;
+    private Action? _currentUndoAction;
+    private DispatcherTimer? _toastTimer;
 
     public CarePathwaysView()
     {
@@ -34,6 +46,13 @@ public sealed partial class CarePathwaysView : UserControl
     {
         if (e.Key == Windows.System.VirtualKey.Escape)
         {
+            if (ClinicalOperationModalOverlay != null && ClinicalOperationModalOverlay.Visibility == Visibility.Visible)
+            {
+                ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+                e.Handled = true;
+                return;
+            }
+
             if (CaseDetailsModalOverlay != null && CaseDetailsModalOverlay.Visibility == Visibility.Visible)
             {
                 CaseDetailsModalOverlay.Visibility = Visibility.Collapsed;
@@ -153,6 +172,36 @@ public sealed partial class CarePathwaysView : UserControl
         }
 
         WorkListListView.ItemsSource = _displayedCases;
+
+        // Initialize pinned patients matching screenshot (📌 SMITH, FRANK ▼ JONES, GRACE ▼)
+        _pinnedPatients.Clear();
+        _pinnedPatients.Add(new WorkListItem
+        {
+            PatientName = "SMITH, FRANK",
+            MRN = "003600001",
+            FIN = "003600001",
+            ProcedureName = "XR Knee Complete 4+ Views",
+            AccessionNumber = "XR-21-0000014",
+            NurseUnit = "RSDS",
+            Status = "Ordered",
+            IsPinned = true
+        });
+        _pinnedPatients.Add(new WorkListItem
+        {
+            PatientName = "JONES, GRACE",
+            MRN = "003600002",
+            FIN = "003600002",
+            ProcedureName = "XR Chest 2 Views",
+            AccessionNumber = "XR-21-0000037",
+            NurseUnit = "RSDS",
+            Status = "Ordered",
+            IsPinned = true
+        });
+
+        if (PinnedPatientsItemsControl != null)
+        {
+            PinnedPatientsItemsControl.ItemsSource = _pinnedPatients;
+        }
     }
 
     private void ApplyFilter()
@@ -236,11 +285,61 @@ public sealed partial class CarePathwaysView : UserControl
 
     private void OnWorkListSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (WorkListListView.SelectedItem is WorkListItem selected)
+        {
+            _contextSelectedCase = selected;
+        }
+    }
+
+    private void OnWorkListItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is WorkListItem item)
+        {
+            _contextSelectedCase = item;
+            WorkListListView.SelectedItem = item;
+        }
+    }
+
+    private void OnRowTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is WorkListItem item)
+        {
+            _contextSelectedCase = item;
+            WorkListListView.SelectedItem = item;
+        }
+    }
+
+    private void OnPatientNameTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if ((DateTime.Now - _lastMenuOpenTime).TotalMilliseconds < 400)
+            return;
+
+        if (sender is FrameworkElement fe && fe.DataContext is WorkListItem item)
+        {
+            e.Handled = true;
+            OpenPatientProfile(item);
+        }
     }
 
     private void OnWorkListDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
-        ShowSelectedCaseDetails();
+        if ((DateTime.Now - _lastMenuOpenTime).TotalMilliseconds < 400)
+            return;
+
+        var selected = WorkListListView.SelectedItem as WorkListItem ?? _displayedCases.FirstOrDefault();
+        if (selected != null)
+        {
+            OpenPatientProfile(selected);
+        }
+    }
+
+    public void OpenPatientProfile(WorkListItem item)
+    {
+        if (item == null) return;
+        PatientContextMenu?.Hide();
+        _contextSelectedCase = item;
+        WorkListListView.SelectedItem = item;
+        PatientSelected?.Invoke(this, new PatientSelectedEventArgs { PatientName = item.PatientName });
     }
 
     private void ShowSelectedCaseDetails()
@@ -296,21 +395,539 @@ public sealed partial class CarePathwaysView : UserControl
     {
         ExitRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    private void OpenPatientContextMenu(FrameworkElement anchor, WorkListItem item, Point? point)
+    {
+        if ((DateTime.Now - _lastMenuOpenTime).TotalMilliseconds < 200)
+            return;
+        _lastMenuOpenTime = DateTime.Now;
+
+        _contextSelectedCase = item;
+        WorkListListView.SelectedItem = item;
+
+        var options = new FlyoutShowOptions
+        {
+            ShowMode = FlyoutShowMode.Standard
+        };
+        if (point.HasValue)
+        {
+            options.Position = point.Value;
+        }
+        PatientContextMenu.ShowAt(anchor, options);
+    }
+
+    private void OnRowRightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is WorkListItem item)
+        {
+            OpenPatientContextMenu(fe, item, e.GetPosition(fe));
+            e.Handled = true;
+        }
+    }
+
+    private void OnRowContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is WorkListItem item)
+        {
+            Point? pt = null;
+            if (e.TryGetPosition(fe, out var p)) pt = p;
+            OpenPatientContextMenu(fe, item, pt);
+            e.Handled = true;
+        }
+    }
+
+    private void OnWorkListRightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        if (e.Handled) return;
+        var item = (e.OriginalSource as FrameworkElement)?.DataContext as WorkListItem
+                   ?? WorkListListView.SelectedItem as WorkListItem;
+        if (item != null)
+        {
+            OpenPatientContextMenu(WorkListListView, item, e.GetPosition(WorkListListView));
+            e.Handled = true;
+        }
+    }
+
+    private void OnPinnedPatientTabClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is WorkListItem item)
+        {
+            var match = _allCases.FirstOrDefault(c => c.PatientName == item.PatientName) ?? item;
+            WorkListListView.SelectedItem = match;
+            OpenPatientContextMenu(fe, match, null);
+        }
+    }
+
+    private void OnMenuAppointmentsClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            OpenClinicalOperationModal(_contextSelectedCase, "Appointments");
+        }
+    }
+
+    private void OnMenuRegistrationClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            OpenClinicalOperationModal(_contextSelectedCase, "Registration");
+        }
+    }
+
+    private void OnMenuEncountersClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            OpenClinicalOperationModal(_contextSelectedCase, "Encounters");
+        }
+    }
+
+    private void OnMenuPatientAccountClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            OpenClinicalOperationModal(_contextSelectedCase, "Patient Account");
+        }
+    }
+
+    private void OnMenuChargeEntryClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            OpenClinicalOperationModal(_contextSelectedCase, "Charge Entry");
+        }
+    }
+
+    private void OnMenuHistoryClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            OpenClinicalOperationModal(_contextSelectedCase, "History");
+        }
+    }
+
+    private void OnMenuKeepOpenClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            _contextSelectedCase.IsPinned = !_contextSelectedCase.IsPinned;
+            if (_contextSelectedCase.IsPinned)
+            {
+                if (!_pinnedPatients.Any(p => p.PatientName == _contextSelectedCase.PatientName))
+                {
+                    _pinnedPatients.Add(_contextSelectedCase);
+                }
+                ShowToast($"📌 Patient '{_contextSelectedCase.PatientName}' pinned to active quick-switch bar.");
+            }
+            else
+            {
+                var existing = _pinnedPatients.FirstOrDefault(p => p.PatientName == _contextSelectedCase.PatientName);
+                if (existing != null) _pinnedPatients.Remove(existing);
+                ShowToast($"Patient '{_contextSelectedCase.PatientName}' unpinned.");
+            }
+        }
+    }
+
+    private void OnMenuCloseClicked(object sender, RoutedEventArgs e)
+    {
+        PatientContextMenu?.Hide();
+        if (_contextSelectedCase != null)
+        {
+            var closed = _contextSelectedCase;
+            _displayedCases.Remove(closed);
+            var existing = _pinnedPatients.FirstOrDefault(p => p.PatientName == closed.PatientName);
+            if (existing != null) _pinnedPatients.Remove(existing);
+
+            ShowToast($"Case for '{closed.PatientName}' ({closed.AccessionNumber}) closed.", () =>
+            {
+                _displayedCases.Insert(0, closed);
+                WorkListListView.SelectedItem = closed;
+            });
+        }
+    }
+
+    private void OpenClinicalOperationModal(WorkListItem item, string operation)
+    {
+        _contextSelectedCase = item;
+        _activeOperation = operation;
+
+        if (ModalContextPatientName != null) ModalContextPatientName.Text = item.PatientName;
+        if (ModalContextMrnFin != null) ModalContextMrnFin.Text = $"{item.MRN} / {item.FIN}";
+        if (ModalContextProcedure != null) ModalContextProcedure.Text = $"{item.ProcedureName} ({item.AccessionNumber})";
+        if (ModalContextUnit != null) ModalContextUnit.Text = $"{item.NurseUnit} ({item.Status})";
+
+        // Populate sub-panel data
+        if (ApptProcedureText != null) ApptProcedureText.Text = item.ProcedureName;
+        if (ApptStatusText != null) ApptStatusText.Text = $"{item.Priority} / {item.Status}";
+        if (ApptRequestedText != null) ApptRequestedText.Text = item.RequestedDateTime;
+        if (ApptLocationText != null) ApptLocationText.Text = $"Radiology Suite 2 - {item.NurseUnit}";
+
+        if (RegNameInput != null) RegNameInput.Text = item.PatientName;
+
+        if (EncounterFinText != null) EncounterFinText.Text = item.FIN;
+        if (EncounterUnitText != null) EncounterUnitText.Text = $"{item.NurseUnit} (Bed 14)";
+
+        if (ChargeProcedureText != null) ChargeProcedureText.Text = item.ProcedureName;
+        if (ChargeAccessionText != null) ChargeAccessionText.Text = item.AccessionNumber;
+        if (ChargeUnitText != null) ChargeUnitText.Text = item.NurseUnit;
+
+        if (HistOrderText != null) HistOrderText.Text = $"Order Placed: {item.ProcedureName}";
+
+        SwitchOperationTab(operation);
+
+        if (ClinicalOperationModalOverlay != null)
+        {
+            ClinicalOperationModalOverlay.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void SwitchOperationTab(string opName)
+    {
+        _activeOperation = opName;
+        if (ClinicalOperationModalTitleText != null && _contextSelectedCase != null)
+        {
+            ClinicalOperationModalTitleText.Text = $"AxioVital Millennium — {opName} — {_contextSelectedCase.PatientName}";
+        }
+
+        // Reset tab button styles
+        SetTabStyle(OpTabAppointmentsBtn, opName == "Appointments");
+        SetTabStyle(OpTabRegistrationBtn, opName == "Registration");
+        SetTabStyle(OpTabEncountersBtn, opName == "Encounters");
+        SetTabStyle(OpTabAccountBtn, opName == "Patient Account");
+        SetTabStyle(OpTabChargeBtn, opName == "Charge Entry");
+        SetTabStyle(OpTabHistoryBtn, opName == "History");
+
+        if (AppointmentsPanel != null) AppointmentsPanel.Visibility = (opName == "Appointments") ? Visibility.Visible : Visibility.Collapsed;
+        if (RegistrationPanel != null) RegistrationPanel.Visibility = (opName == "Registration") ? Visibility.Visible : Visibility.Collapsed;
+        if (EncountersPanel != null) EncountersPanel.Visibility = (opName == "Encounters") ? Visibility.Visible : Visibility.Collapsed;
+        if (PatientAccountPanel != null) PatientAccountPanel.Visibility = (opName == "Patient Account") ? Visibility.Visible : Visibility.Collapsed;
+        if (ChargeEntryPanel != null) ChargeEntryPanel.Visibility = (opName == "Charge Entry") ? Visibility.Visible : Visibility.Collapsed;
+        if (HistoryPanel != null) HistoryPanel.Visibility = (opName == "History") ? Visibility.Visible : Visibility.Collapsed;
+
+        if (OperationActionPrimaryButton != null)
+        {
+            OperationActionPrimaryButton.Content = opName switch
+            {
+                "Appointments" => "Check-In Patient",
+                "Registration" => "Save Registration",
+                "Encounters" => "View Encounter",
+                "Patient Account" => "Post Payment",
+                "Charge Entry" => "Post & Finalize Charge",
+                _ => "Apply"
+            };
+        }
+    }
+
+    private void SetTabStyle(Button? btn, bool isActive)
+    {
+        if (btn == null) return;
+        btn.Background = isActive ? new SolidColorBrush(Microsoft.UI.Colors.White) : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 226, 232, 240));
+        btn.Foreground = isActive ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 10, 76, 132)) : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 71, 85, 105));
+        btn.FontWeight = isActive ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
+        btn.BorderBrush = isActive ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 10, 76, 132)) : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 203, 213, 225));
+    }
+
+    private void OnOpTabAppointmentsClicked(object sender, RoutedEventArgs e) => SwitchOperationTab("Appointments");
+    private void OnOpTabRegistrationClicked(object sender, RoutedEventArgs e) => SwitchOperationTab("Registration");
+    private void OnOpTabEncountersClicked(object sender, RoutedEventArgs e) => SwitchOperationTab("Encounters");
+    private void OnOpTabAccountClicked(object sender, RoutedEventArgs e) => SwitchOperationTab("Patient Account");
+    private void OnOpTabChargeClicked(object sender, RoutedEventArgs e) => SwitchOperationTab("Charge Entry");
+    private void OnOpTabHistoryClicked(object sender, RoutedEventArgs e) => SwitchOperationTab("History");
+
+    private void OnCloseClinicalOperationModalClicked(object sender, RoutedEventArgs e)
+    {
+        if (ClinicalOperationModalOverlay != null)
+        {
+            ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnOperationDialogBackdropPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, ClinicalOperationModalOverlay))
+        {
+            ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnOperationDialogContentPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+    }
+
+    private void OnOpenFullChartClicked(object sender, RoutedEventArgs e)
+    {
+        if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+        if (_contextSelectedCase != null)
+        {
+            PatientOperationRequested?.Invoke(this, new PatientOperationEventArgs
+            {
+                PatientName = _contextSelectedCase.PatientName,
+                Operation = _activeOperation,
+                CaseItem = _contextSelectedCase
+            });
+            PatientSelected?.Invoke(this, new PatientSelectedEventArgs { PatientName = _contextSelectedCase.PatientName });
+        }
+    }
+
+    private void OnOperationPrimaryActionClicked(object sender, RoutedEventArgs e)
+    {
+        switch (_activeOperation)
+        {
+            case "Appointments":
+                OnConfirmAppointmentClicked(sender, e);
+                break;
+            case "Registration":
+                OnSaveRegistrationClicked(sender, e);
+                break;
+            case "Encounters":
+                OnViewEncounterDetailsClicked(sender, e);
+                break;
+            case "Patient Account":
+                OnPostPaymentClicked(sender, e);
+                break;
+            case "Charge Entry":
+                OnPostChargeClicked(sender, e);
+                break;
+            default:
+                OnCloseClinicalOperationModalClicked(sender, e);
+                break;
+        }
+    }
+
+    private void OnConfirmAppointmentClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            _contextSelectedCase.Status = "Checked-In";
+            if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+            ShowToast($"Patient '{_contextSelectedCase.PatientName}' checked in for {_contextSelectedCase.ProcedureName}.");
+        }
+    }
+
+    private void OnRescheduleExamClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            _contextSelectedCase.RequestedDateTime = DateTime.Now.AddDays(1).ToString("M/d/yyyy h:mm tt");
+            _contextSelectedCase.Status = "Rescheduled";
+            if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+            ShowToast($"Exam for '{_contextSelectedCase.PatientName}' rescheduled to {_contextSelectedCase.RequestedDateTime}.");
+        }
+    }
+
+    private void OnScheduleNewExamClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"Follow-up imaging order requested for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnSaveRegistrationClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            if (RegNameInput != null && !string.IsNullOrWhiteSpace(RegNameInput.Text))
+            {
+                _contextSelectedCase.PatientName = RegNameInput.Text.Trim();
+            }
+            if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+            ShowToast($"Registration updated for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnPrintFaceSheetClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"Face sheet sent to clinic printer for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnViewEncounterDetailsClicked(object sender, RoutedEventArgs e)
+    {
+        if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+        ShowSelectedCaseDetails();
+    }
+
+    private void OnNewAdmissionClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"New Inpatient admission created for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnPostPaymentClicked(object sender, RoutedEventArgs e)
+    {
+        if (AccountPatientBalText != null) AccountPatientBalText.Text = "$0.00";
+        if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"Payment of $250.00 posted for '{_contextSelectedCase.PatientName}'. Balance cleared.");
+        }
+    }
+
+    private void OnVerifyInsuranceClicked(object sender, RoutedEventArgs e)
+    {
+        ShowToast("Insurance eligibility verified: Active — BCBS PPO (In-Network).");
+    }
+
+    private void OnPrintStatementClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"Statement generated for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnPostChargeClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            _contextSelectedCase.Status = "Final";
+            if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+            ShowToast($"Charge of $450.00 posted for '{_contextSelectedCase.PatientName}' ({_contextSelectedCase.ProcedureName}).");
+        }
+    }
+
+    private void OnHoldChargeClicked(object sender, RoutedEventArgs e)
+    {
+        if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"Charge held for batch audit review for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnExportHistoryClicked(object sender, RoutedEventArgs e)
+    {
+        if (_contextSelectedCase != null)
+        {
+            ShowToast($"Audit history exported as PDF for '{_contextSelectedCase.PatientName}'.");
+        }
+    }
+
+    private void OnFilterHistoryClicked(object sender, RoutedEventArgs e)
+    {
+        ShowToast("Displaying all 14 clinical and order events.");
+    }
+
+    private void ShowToast(string message, Action? undoAction = null)
+    {
+        if (ToastBanner == null || ToastMessageText == null) return;
+        _currentUndoAction = undoAction;
+        ToastMessageText.Text = message;
+        if (ToastUndoButton != null)
+        {
+            ToastUndoButton.Visibility = undoAction != null ? Visibility.Visible : Visibility.Collapsed;
+        }
+        ToastBanner.Visibility = Visibility.Visible;
+
+        _toastTimer?.Stop();
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.5) };
+        _toastTimer.Tick += (s, e) =>
+        {
+            _toastTimer?.Stop();
+            if (ToastBanner != null) ToastBanner.Visibility = Visibility.Collapsed;
+        };
+        _toastTimer.Start();
+    }
+
+    private void OnToastUndoClicked(object sender, RoutedEventArgs e)
+    {
+        _currentUndoAction?.Invoke();
+        _currentUndoAction = null;
+        if (ToastBanner != null) ToastBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnToastCloseClicked(object sender, RoutedEventArgs e)
+    {
+        if (ToastBanner != null) ToastBanner.Visibility = Visibility.Collapsed;
+    }
 }
 
-public class WorkListItem
+public class WorkListItem : INotifyPropertyChanged
 {
-    public string PatientName { get; set; } = string.Empty;
+    public event PropertyChangedEventHandler? PropertyChanged;
+    protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    private string _patientName = string.Empty;
+    public string PatientName
+    {
+        get => _patientName;
+        set { if (_patientName != value) { _patientName = value; OnPropertyChanged(); } }
+    }
+
     public bool HasAllergies { get; set; } = true;
     public string PatientType { get; set; } = "Inpatient";
     public string ProcedureName { get; set; } = string.Empty;
     public string AccessionNumber { get; set; } = string.Empty;
     public string Priority { get; set; } = "Routine";
-    public string RequestedDateTime { get; set; } = string.Empty;
-    public string StatusDateTime { get; set; } = string.Empty;
-    public string Status { get; set; } = "Ordered";
+
+    private string _requestedDateTime = string.Empty;
+    public string RequestedDateTime
+    {
+        get => _requestedDateTime;
+        set { if (_requestedDateTime != value) { _requestedDateTime = value; OnPropertyChanged(); } }
+    }
+
+    private string _statusDateTime = string.Empty;
+    public string StatusDateTime
+    {
+        get => _statusDateTime;
+        set { if (_statusDateTime != value) { _statusDateTime = value; OnPropertyChanged(); } }
+    }
+
+    private string _status = "Ordered";
+    public string Status
+    {
+        get => _status;
+        set { if (_status != value) { _status = value; OnPropertyChanged(); } }
+    }
+
     public string NurseUnit { get; set; } = string.Empty;
     public string MRN { get; set; } = string.Empty;
     public string FIN { get; set; } = string.Empty;
-    public SolidColorBrush BackgroundBrush { get; set; } = new SolidColorBrush(Microsoft.UI.Colors.White);
+
+    private SolidColorBrush _backgroundBrush = new SolidColorBrush(Microsoft.UI.Colors.White);
+    public SolidColorBrush BackgroundBrush
+    {
+        get => _backgroundBrush;
+        set { if (_backgroundBrush != value) { _backgroundBrush = value; OnPropertyChanged(); } }
+    }
+
+    private bool _isPinned = false;
+    public bool IsPinned
+    {
+        get => _isPinned;
+        set
+        {
+            if (_isPinned != value)
+            {
+                _isPinned = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(PinnedVisibility));
+            }
+        }
+    }
+
+    public Visibility PinnedVisibility => IsPinned ? Visibility.Visible : Visibility.Collapsed;
 }
+
+public class PatientOperationEventArgs : EventArgs
+{
+    public string PatientName { get; set; } = string.Empty;
+    public string Operation { get; set; } = string.Empty;
+    public WorkListItem? CaseItem { get; set; }
+}
+

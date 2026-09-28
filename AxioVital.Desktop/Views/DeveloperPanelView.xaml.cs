@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using AxioVital.Desktop.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -12,10 +14,19 @@ namespace AxioVital.Desktop.Views;
 public sealed partial class DeveloperPanelView : UserControl
 {
     public event EventHandler? ReturnToAxioVitalRequested;
+    public event EventHandler? LogoutRequested;
 
     public DeveloperPanelView()
     {
         this.InitializeComponent();
+        this.KeyDown += (s, e) =>
+        {
+            if (e.Key == Windows.System.VirtualKey.Escape && LogoutConfirmationOverlay?.Visibility == Visibility.Visible)
+            {
+                LogoutConfirmationOverlay.Visibility = Visibility.Collapsed;
+                e.Handled = true;
+            }
+        };
     }
 
     private void OnReturnToAxioVitalClicked(object sender, RoutedEventArgs e)
@@ -194,6 +205,12 @@ public sealed partial class DeveloperPanelView : UserControl
         }
     }
 
+    private void OnRefreshPagePointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        // Refresh page content without exiting the Developer Panel
+    }
+
     private void OnRefreshSettingsClicked(object sender, RoutedEventArgs e)
     {
         // Refresh settings logic
@@ -202,5 +219,71 @@ public sealed partial class DeveloperPanelView : UserControl
     private void OnSaveChangesClicked(object sender, RoutedEventArgs e)
     {
         // Save changes notification or confirmation
+    }
+
+    private void OnLogoutPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (LogoutConfirmationOverlay != null)
+        {
+            LogoutConfirmationOverlay.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void OnLogoutBackdropPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, LogoutConfirmationOverlay))
+        {
+            LogoutConfirmationOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnLogoutDialogContainerPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+    }
+
+    private void OnCancelLogoutClicked(object sender, RoutedEventArgs e)
+    {
+        if (LogoutConfirmationOverlay != null)
+        {
+            LogoutConfirmationOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnConfirmLogoutClicked(object sender, RoutedEventArgs e)
+    {
+        if (LogoutConfirmationOverlay != null)
+        {
+            LogoutConfirmationOverlay.Visibility = Visibility.Collapsed;
+        }
+
+        LogoutRequested?.Invoke(this, EventArgs.Empty);
+
+        // Fallback in case parent handler was not wired
+        try
+        {
+            var authService = App.Services.GetService<IAuthenticationService>();
+            authService?.Logout();
+        }
+        catch { }
+
+        App.MainWindowInstance?.NavigateTo(typeof(LoginPage));
+    }
+
+    private void OnLogoutLinkPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (LogoutLinkText != null)
+        {
+            LogoutLinkText.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.White);
+        }
+    }
+
+    private void OnLogoutLinkPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (LogoutLinkText != null)
+        {
+            LogoutLinkText.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 147, 203, 237));
+        }
     }
 }

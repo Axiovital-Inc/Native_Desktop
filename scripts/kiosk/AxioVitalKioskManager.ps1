@@ -171,8 +171,7 @@ function Ensure-KioskUser {
     }
 
     # Set Password Never Expires & User Cannot Change Password
-    & wmic useraccount where "name='$Username'" set PasswordExpires=FALSE | Out-Null
-    & wmic useraccount where "name='$Username'" set PasswordChangeable=FALSE | Out-Null
+    Set-LocalUser -Name $Username -PasswordNeverExpires $true -UserMayNotChangePassword $true -ErrorAction SilentlyContinue
 
     # Ensure added only to standard Users group, NEVER Administrators
     & net localgroup Users $Username /add 2>$null | Out-Null
@@ -472,8 +471,13 @@ function Enable-KioskMode {
     Write-Host "========================================================================" -ForegroundColor Cyan
 
     if (-not (Test-Path $ExePath)) {
-        Write-LifecycleLog -Event "ConfigurationError" -Message "AxioVital executable not found at specified path '$ExePath'."
-        throw "Executable not found: $ExePath. Please ensure AxioVital Native Desktop is installed before enabling kiosk mode."
+        $localCandidate = Join-Path $PSScriptRoot "..\..\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe"
+        if (Test-Path $localCandidate) {
+            $ExePath = (Resolve-Path $localCandidate).Path
+        } else {
+            Write-LifecycleLog -Event "ConfigurationError" -Message "AxioVital executable not found at specified path '$ExePath'."
+            throw "Executable not found: $ExePath. Please ensure AxioVital Native Desktop is installed before enabling kiosk mode."
+        }
     }
 
     $edition = Get-WindowsEditionDetails

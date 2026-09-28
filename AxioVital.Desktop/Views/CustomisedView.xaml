@@ -10,7 +10,7 @@
     <UserControl.Resources>
         <Style x:Key="EhrRadioButtonStyle" TargetType="RadioButton">
             <Setter Property="FontFamily" Value="Segoe UI" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="11.5" />
             <Setter Property="Foreground" Value="#000000" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Padding" Value="7,0,0,0" />
@@ -86,6 +86,16 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="ToolbarIconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </UserControl.Resources>
 
     <Grid Background="White">
@@ -94,25 +104,79 @@
             <RowDefinition Height="Auto" />
             <!-- Main Content Card -->
             <RowDefinition Height="*" />
+            <!-- Bottom Optimization Action Bar -->
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Top Tool Icons Bar -->
-        <Grid Grid.Row="0" Background="#FAFAFA" Padding="12,5" BorderBrush="#E2EAF0" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                <FontIcon Glyph="&#xE71E;" FontSize="13" Foreground="#555555" VerticalAlignment="Center" />
-                <FontIcon Glyph="&#xE74E;" FontSize="13" Foreground="#555555" VerticalAlignment="Center" />
-                <FontIcon Glyph="&#xE749;" FontSize="13" Foreground="#555555" VerticalAlignment="Center" />
-                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE71E;" FontSize="13" Foreground="#555555" VerticalAlignment="Center" />
-                    <TextBlock Text="100% ▾" FontSize="12.5" Foreground="#333333" FontFamily="Segoe UI" VerticalAlignment="Center" />
+        <Grid Grid.Row="0" Background="#FAFAFA" Padding="12,4" BorderBrush="#E2EAF0" BorderThickness="0,0,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <!-- Search / Zoom -->
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTipService.ToolTip="Search View Options" Click="OnSearchOptionsClicked">
+                    <FontIcon Glyph="&#xE71E;" FontSize="13" Foreground="#555555" />
+                </Button>
+
+                <!-- Save -->
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTipService.ToolTip="Save Customised Organizer Preferences (Ctrl+S)" Click="OnSaveButtonClicked">
+                    <FontIcon Glyph="&#xE74E;" FontSize="13" Foreground="#555555" />
+                </Button>
+
+                <!-- Print -->
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTipService.ToolTip="Print Organizer Configuration" Click="OnPrintButtonClicked">
+                    <FontIcon Glyph="&#xE749;" FontSize="13" Foreground="#555555" />
+                </Button>
+
+                <!-- Zoom Dropdown -->
+                <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" Margin="4,0">
+                    <FontIcon Glyph="&#xE71E;" FontSize="12" Foreground="#555555" VerticalAlignment="Center" />
+                    <TextBlock Text="100% ▾" FontSize="12" Foreground="#333333" FontFamily="Segoe UI" VerticalAlignment="Center" />
                 </StackPanel>
-                <FontIcon Glyph="&#xE718;" FontSize="13" Foreground="#555555" VerticalAlignment="Center" />
-                <FontIcon Glyph="&#xE80F;" FontSize="13" Foreground="#D97706" VerticalAlignment="Center" />
+
+                <!-- Pin -->
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTipService.ToolTip="Pin Customised Organizer View" Click="OnPinButtonClicked">
+                    <FontIcon x:Name="PinIcon" Glyph="&#xE718;" FontSize="13" Foreground="#555555" />
+                </Button>
+
+                <!-- Home -->
+                <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTipService.ToolTip="Go to Default Organizer View" Click="OnHomeButtonClicked">
+                    <FontIcon Glyph="&#xE80F;" FontSize="13.5" Foreground="#D97706" />
+                </Button>
             </StackPanel>
+
+            <!-- Status Indicator in Toolbar -->
+            <TextBlock x:Name="ToolbarStatusText"
+                       Grid.Column="1"
+                       Text="Configure and optimize default views for AxioVital workspace"
+                       FontSize="11.5"
+                       Foreground="#64748B"
+                       Margin="16,0,0,0"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+
+            <!-- Quick Apply Button in Toolbar -->
+            <Button Grid.Column="2"
+                    Height="24"
+                    Padding="10,0"
+                    Background="#0A527B"
+                    BorderThickness="0"
+                    CornerRadius="3"
+                    Click="OnSaveAndApplyClicked"
+                    ToolTipService.ToolTip="Save and apply selected view preferences">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE74E;" FontSize="11" Foreground="White" />
+                    <TextBlock Text="Apply Optimisation" FontSize="11.5" FontWeight="SemiBold" Foreground="White" />
+                </StackPanel>
+            </Button>
         </Grid>
 
         <!-- Main Card Border -->
-        <Border Grid.Row="1" BorderBrush="#CBD5E1" BorderThickness="1" Margin="10" Background="White">
+        <Border Grid.Row="1" BorderBrush="#CBD5E1" BorderThickness="1" Margin="10,8,10,6" Background="White">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <!-- Left Panel: My Default Organizer View -->
@@ -123,16 +187,16 @@
 
                 <!-- Left Panel -->
                 <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="0,0,1,0" Padding="14,14,14,14">
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="5">
                         <TextBlock Text="My Default Organizer View" Foreground="#0A527B" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" FontFamily="Segoe UI" />
 
-                        <RadioButton Content="Message Centre" IsChecked="True" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
-                        <RadioButton Content="Patient Overview" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
-                        <RadioButton Content="Ambulatory Organizer" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
-                        <RadioButton Content="MyExperience" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
-                        <RadioButton Content="Patient List" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
-                        <RadioButton Content="Dynamic Worklist" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
-                        <RadioButton Content="LearningLIVE" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" />
+                        <RadioButton x:Name="RbMessageCentre" Content="Message Centre" IsChecked="True" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="Message Centre" />
+                        <RadioButton x:Name="RbPatientOverview" Content="Patient Overview" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="Patient Overview" />
+                        <RadioButton x:Name="RbAmbulatoryOrganizer" Content="Ambulatory Organizer" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="Ambulatory Organizer" />
+                        <RadioButton x:Name="RbMyExperience" Content="MyExperience" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="MyExperience" />
+                        <RadioButton x:Name="RbPatientList" Content="Patient List" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="Patient List" />
+                        <RadioButton x:Name="RbDynamicWorklist" Content="Dynamic Worklist" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="Dynamic Worklist" />
+                        <RadioButton x:Name="RbLearningLive" Content="LearningLIVE" Style="{StaticResource EhrRadioButtonStyle}" GroupName="DefaultOrganizerGroup" Checked="OnDefaultOrganizerChecked" Tag="LearningLIVE" />
                     </StackPanel>
                 </Border>
 
@@ -154,29 +218,108 @@
                         <!-- Radio Options ScrollViewer -->
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                             <StackPanel Spacing="3">
-                                <RadioButton Content="Anesthesiologist Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Cardiology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Critical Care Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Dermatology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Endocrinology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Gastroenterology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="General Medicine Workflow" IsChecked="True" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="General Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Gerontology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Infectious Disease Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Laboratory Medicine Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Medical Microbiologist Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Mental Health Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Nephrology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Neurology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Neurosurgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Oncology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Ophthalmology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
-                                <RadioButton Content="Oral and Maxillofacial Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" />
+                                <RadioButton Content="Anesthesiologist Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Cardiology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Critical Care Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Dermatology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Endocrinology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Gastroenterology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="General Medicine Workflow" IsChecked="True" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="General Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Gerontology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Infectious Disease Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Laboratory Medicine Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Medical Microbiologist Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Mental Health Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Nephrology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Neurology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Neurosurgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Oncology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Ophthalmology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Oral and Maxillofacial Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Orthopaedic Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Otolaryngology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Pathology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Pediatric Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Physical Medicine &amp; Rehabilitation Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Plastic Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Podiatry Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Psychiatry Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Pulmonary / Critical Care Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Radiation Oncology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Radiology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Rheumatology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Surgical Oncology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Thoracic Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Trauma Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Urology Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
+                                <RadioButton Content="Vascular Surgery Workflow" Style="{StaticResource EhrRadioButtonStyle}" GroupName="MPagesGroup" Checked="OnMPageWorkflowChecked" />
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
                 </Border>
+            </Grid>
+        </Border>
+
+        <!-- Bottom Status & Actions Bar -->
+        <Border Grid.Row="2" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="0,1,0,0" Padding="14,8,14,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Summary & Toast -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE946;" FontSize="13" Foreground="#0A658E" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SelectedSummaryText"
+                               Text="Active Preference: Message Centre | Workflow: General Medicine Workflow"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#1E293B"
+                               VerticalAlignment="Center" />
+
+                    <!-- Toast Notification Banner -->
+                    <Border x:Name="SaveToastBorder"
+                            Background="#DCFCE7"
+                            BorderBrush="#86EFAC"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Padding="8,2"
+                            Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="#15803D" />
+                            <TextBlock x:Name="SaveToastText" Text="Organizer preferences saved and views optimized." FontSize="11" Foreground="#15803D" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Actions -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Height="26"
+                            Padding="12,0"
+                            Background="White"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Click="OnResetClicked"
+                            ToolTipService.ToolTip="Reset options to system defaults">
+                        <TextBlock Text="Reset Defaults" FontSize="11.5" Foreground="#475569" />
+                    </Button>
+
+                    <Button Height="26"
+                            Padding="14,0"
+                            Background="#0A527B"
+                            BorderThickness="0"
+                            CornerRadius="3"
+                            Click="OnSaveAndApplyClicked"
+                            ToolTipService.ToolTip="Save preferences and apply organizer optimization">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE74E;" FontSize="12" Foreground="White" />
+                            <TextBlock Text="Save &amp; Apply Changes" FontSize="11.5" FontWeight="SemiBold" Foreground="White" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

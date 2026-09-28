@@ -36,11 +36,26 @@
 
                 <!-- Right Links: Logout | Help | Refresh Page -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <TextBlock Text="Logout" FontSize="10.5" Foreground="#93CBED" VerticalAlignment="Center" PointerPressed="OnReturnToAxioVitalPointerPressed" />
+                    <Border x:Name="LogoutButtonBorder"
+                            Background="Transparent"
+                            Padding="4,2"
+                            CornerRadius="2"
+                            PointerPressed="OnLogoutPointerPressed"
+                            PointerEntered="OnLogoutLinkPointerEntered"
+                            PointerExited="OnLogoutLinkPointerExited"
+                            ToolTipService.ToolTip="Sign out of AxioVital session">
+                        <TextBlock x:Name="LogoutLinkText" Text="Logout" FontSize="10.5" Foreground="#93CBED" VerticalAlignment="Center" />
+                    </Border>
                     <TextBlock Text="|" FontSize="10.5" Foreground="#4A7C9F" VerticalAlignment="Center" />
                     <TextBlock Text="Help" FontSize="10.5" Foreground="#93CBED" VerticalAlignment="Center" />
                     <TextBlock Text="|" FontSize="10.5" Foreground="#4A7C9F" VerticalAlignment="Center" />
-                    <TextBlock Text="Refresh Page" FontSize="10.5" Foreground="#93CBED" VerticalAlignment="Center" PointerPressed="OnReturnToAxioVitalPointerPressed" />
+                    <Border Background="Transparent"
+                            Padding="4,2"
+                            CornerRadius="2"
+                            PointerPressed="OnRefreshPagePointerPressed"
+                            ToolTipService.ToolTip="Refresh Component Settings">
+                        <TextBlock Text="Refresh Page" FontSize="10.5" Foreground="#93CBED" VerticalAlignment="Center" />
+                    </Border>
                 </StackPanel>
             </Grid>
         </Border>
@@ -472,6 +487,119 @@
                     </Grid>
                 </Border>
             </Grid>
+        </Grid>
+
+        <!-- ==================== LOGOUT CONFIRMATION MODAL OVERLAY ==================== -->
+        <Grid x:Name="LogoutConfirmationOverlay"
+              Grid.Row="0"
+              Grid.RowSpan="3"
+              Background="#66000000"
+              Visibility="Collapsed"
+              PointerPressed="OnLogoutBackdropPointerPressed">
+            <Border Width="450"
+                    Background="#FFFFFF"
+                    BorderBrush="#475569"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    PointerPressed="OnLogoutDialogContainerPointerPressed">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- 0. Header Bar -->
+                        <RowDefinition Height="34" />
+                        <!-- 1. Content Body -->
+                        <RowDefinition Height="*" />
+                        <!-- 2. Action Footer -->
+                        <RowDefinition Height="48" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 0. Header Bar -->
+                    <Border Grid.Row="0" Background="#083760" CornerRadius="3,3,0,0" Padding="14,0,10,0">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE7E8;" FontSize="13" Foreground="#93CBED" VerticalAlignment="Center" />
+                                <TextBlock Text="Confirm Logout" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Width="22"
+                                    Height="22"
+                                    Padding="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="OnCancelLogoutClicked"
+                                    ToolTipService.ToolTip="Close">
+                                <TextBlock Text="✕" FontSize="10.5" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- 1. Body Content -->
+                    <Grid Grid.Row="1" Padding="22,20,22,16" Background="#FFFFFF">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Icon Badge -->
+                        <Border Grid.Column="0"
+                                Width="44"
+                                Height="44"
+                                Background="#FEE2E2"
+                                BorderBrush="#FECACA"
+                                BorderThickness="1"
+                                CornerRadius="22"
+                                VerticalAlignment="Top"
+                                Margin="0,0,18,0">
+                            <FontIcon Glyph="&#xE7BA;" FontSize="20" Foreground="#DC2626" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <!-- Message Text -->
+                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="Are you sure you want to log out?"
+                                       FontSize="13.5"
+                                       FontWeight="Bold"
+                                       Foreground="#0F172A" />
+                            <TextBlock Text="You will be disconnected from the AxioVital Developer Panel and returned to the sign-in screen. Any unsaved changes will be lost."
+                                       FontSize="11.5"
+                                       Foreground="#475569"
+                                       TextWrapping="Wrap"
+                                       LineHeight="17" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 2. Action Buttons Footer -->
+                    <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,0" CornerRadius="0,0,3,3">
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Cancel"
+                                    Width="82"
+                                    Height="30"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#CBD5E1"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    FontSize="11.5"
+                                    Foreground="#334155"
+                                    Click="OnCancelLogoutClicked" />
+                            <Button Content="Log Out"
+                                    Width="92"
+                                    Height="30"
+                                    Background="#DC2626"
+                                    BorderBrush="#B91C1C"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="#FFFFFF"
+                                    Click="OnConfirmLogoutClicked" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

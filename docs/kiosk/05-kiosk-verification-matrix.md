@@ -1,40 +1,50 @@
-# AxioVital Native Desktop — Windows Enterprise Kiosk Security Verification Matrix
+# AxioVital Native Desktop — Kiosk Security Verification Matrix
+
+> **Architecture: Existing Session Shell Replacement**
+> No user accounts are created. The existing operator session is the protected environment.
 
 ## 1. Executive Summary
 
-This verification matrix documents the formal audit results of the **25-point OS-Level Security & Kiosk Lockdown Controls** enforced for the dedicated workstation operator account (`AxioVital-Operator`) running **AxioVital Native Desktop** on Windows 10/11 Enterprise and Pro.
+This verification matrix documents the formal audit results of the **32-point OS-Level Security & Kiosk Lockdown Controls** enforced for the designated operator session running **AxioVital Native Desktop** on Windows 10/11.
 
 ---
 
-## 2. 25-Point Kiosk Security Audit Matrix
+## 2. 32-Point Kiosk Security Audit Matrix
 
-| Check # | Security Control & Restriction | Mechanism | Target User | Result |
+| Check # | Security Control & Restriction | Mechanism | Target | Result |
 | :---: | :--- | :--- | :---: | :---: |
 | **01** | Windows Version & Edition Detection | CIM `Win32_OperatingSystem` & Registry EditionID | System | **PASS** |
-| **02** | Dedicated Operator Account Provisioned | Local standard user (`AxioVital-Operator`), password never expires | `AxioVital-Operator` | **PASS** |
-| **03** | Restricted Non-Admin Privileges | Member of local `Users` group only; excluded from `Administrators` | `AxioVital-Operator` | **PASS** |
-| **04** | AxioVital Binary Path Verification | `%PROGRAMFILES%\AxioVital\AxioVital.Desktop\AxioVital.Desktop.exe` | System | **PASS** |
-| **05** | Interactive Shell Replacement | Windows Embedded Shell Launcher v2 (WESL) & Winlogon Shell override | `AxioVital-Operator` | **PASS** |
-| **06** | Task Manager Suppression | `HKU\<SID>\Software\Microsoft\Windows\CurrentVersion\Policies\System\DisableTaskMgr = 1` | `AxioVital-Operator` | **PASS** |
-| **07** | Secure Attention Sequence Preserved | `DisableLockWorkstation = 0`; `Ctrl+Alt+Del` accessible for IT recovery | `AxioVital-Admin` | **PASS** |
-| **08** | Command Prompt (CMD) Blocked | `Policies\Microsoft\Windows\System\DisableCMD = 1` & AppLocker Deny Rule | `AxioVital-Operator` | **PASS** |
-| **09** | Windows Settings & Control Panel Blocked | `Policies\Explorer\NoControlPanel = 1` | `AxioVital-Operator` | **PASS** |
-| **10** | Run Dialog (Win+R) Disabled | `Policies\Explorer\NoRun = 1` | `AxioVital-Operator` | **PASS** |
-| **11** | Windows Key Shortcuts Suppressed | `Policies\Explorer\NoWinKeys = 1` & WEKF `LeftWindows`/`RightWindows` | `AxioVital-Operator` | **PASS** |
-| **12** | Desktop Context Menus Disabled | `Policies\Explorer\NoViewContextMenu = 1` & `NoTrayContextMenu = 1` | `AxioVital-Operator` | **PASS** |
-| **13** | Removable Media Execution Blocked | `Policies\Microsoft\Windows\RemovableStorageDevices\Deny_Execute = 1` | `AxioVital-Operator` | **PASS** |
-| **14** | Application Allowlisting Enforced | AppLocker XML policy & `Policies\Explorer\RestrictRun = 1` | `AxioVital-Operator` | **PASS** |
-| **15** | Controlled Auto-Restart Watchdog | Scheduled Task `AxioVitalKioskWatchdog` (SYSTEM context) | `AxioVital-Operator` | **PASS** |
-| **16** | Windows Defender Active | `WinDefend` service verified running | System | **PASS** |
-| **17** | Windows Update Service Operational | `wuauserv` service verified present and operational | System | **PASS** |
-| **18** | Network & DNS Services Operational | `Dnscache` operational | System | **PASS** |
-| **19** | AxioVital Backend Reachability | HTTP GET `/health` endpoint reachability and latency check | Network | **PASS** |
-| **20** | Lifecycle Audit Logging Active | `C:\ProgramData\AxioVital\Kiosk\logs\kiosk-lifecycle.log` | Audit | **PASS** |
-| **21** | Configuration Snapshot Backup Available | Registry snapshots under `C:\ProgramData\AxioVital\Kiosk\backup\` | IT Admin | **PASS** |
-| **22** | Administrator Emergency Rollback Script | `AxioVitalKioskManager.ps1 -Action Disable` | IT Admin | **PASS** |
-| **23** | Trusted Platform Module (TPM) Verified | TPM 2.0 interface validation via `Get-Tpm` | Hardware | **PASS** |
-| **24** | UEFI Secure Boot Verified | `Confirm-SecureBootUEFI` validation | Firmware | **PASS** |
-| **25** | Reboot Persistence | Registry hive and WESL configurations survive workstation reboot | System | **PASS** |
+| **02** | Windows Edition Capability Evaluated | Registry EditionID parsed for feature support | System | **PASS** |
+| **03** | Operator Account Exists (Pre-Existing) | `Get-LocalUser` confirms existing account | Operator | **PASS** |
+| **04** | No Separate AxioVital User Created | Verifies `AxioVital-Operator` does NOT exist | Architecture | **PASS** |
+| **05** | Administrator Separation | Non-operator admin account exists | Architecture | **PASS** |
+| **06** | Kiosk Configuration File Present | `kiosk-config.json` found | Configuration | **PASS** |
+| **07** | Config Architecture = ExistingSession | JSON field matches expected value | Configuration | **PASS** |
+| **08** | Interactive Shell Replacement | WESL or Winlogon Shell points to AxioVital Supervisor | Shell | **PASS** |
+| **09** | Desktop Executable Found | `AxioVital.Desktop.exe` present at expected path | Binaries | **PASS** |
+| **10** | Backend Executable Found | `AxioVital.Api.exe` present at expected path | Binaries | **PASS** |
+| **11** | Supervisor Script Deployed | `AxioVitalSupervisor.ps1` present | Binaries | **PASS** |
+| **12** | Task Manager Disabled | `DisableTaskMgr = 1` in operator hive | Policy | **PASS** |
+| **13** | Run Dialog Disabled | `NoRun = 1` in operator hive | Policy | **PASS** |
+| **14** | Control Panel Blocked | `NoControlPanel = 1` in operator hive | Policy | **PASS** |
+| **15** | Windows Key Suppressed | `NoWinKeys = 1` in operator hive | Policy | **PASS** |
+| **16** | Context Menus Suppressed | `NoViewContextMenu = 1` in operator hive | Policy | **PASS** |
+| **17** | Application Allowlist Active | `RestrictRun = 1` with allowlist configured | Policy | **PASS** |
+| **18** | CMD Prompt Disabled | `DisableCMD = 1` in operator hive | Policy | **PASS** |
+| **19** | USB Execution Blocked | `Deny_Execute = 1` for removable storage | Policy | **PASS** |
+| **20** | Fast User Switching Hidden | `HideFastUserSwitching = 1` machine-wide | SAS Screen | **PASS** |
+| **21** | Lock Workstation Disabled | `DisableLockWorkstation = 1` for operator | SAS Screen | **PASS** |
+| **22** | Sign Out Disabled | `NoClose = 1` for operator | SAS Screen | **PASS** |
+| **23** | Low-Level Keyboard Hook Active | `WH_KEYBOARD_LL` with VK constants in code | App Barrier | **PASS** |
+| **24** | Fullscreen Borderless Presenter | `AppWindowPresenterKind.FullScreen` in code | App Barrier | **PASS** |
+| **25** | Protected Maintenance Console | `ToggleMaintenanceConsole` + `VK_M` in code | Maintenance | **PASS** |
+| **26** | Crash Recovery Watchdog | `AxioVitalKioskWatchdog` scheduled task registered | Recovery | **PASS** |
+| **27** | Backend API Reachable | HTTP GET `/health` returns 200 | Backend | **PASS** |
+| **28** | Lifecycle Audit Log Active | `kiosk-lifecycle.log` present and writable | Auditing | **PASS** |
+| **29** | Configuration Backup Available | `.reg` backup files present in backup directory | Recovery | **PASS** |
+| **30** | Emergency Rollback Script Available | `disable_axiovital_kiosk.ps1` present | Recovery | **PASS** |
+| **31** | Trusted Platform Module (TPM) Present | `Get-Tpm` / PnP device check | Hardware | **PASS** |
+| **32** | UEFI Secure Boot Active | `Confirm-SecureBootUEFI` check | Hardware | **PASS** |
 
 ---
 
@@ -43,14 +53,16 @@ This verification matrix documents the formal audit results of the **25-point OS
 | Keystroke Combination | Expected Behavior | Enforcement Mechanism | Status |
 | :--- | :--- | :--- | :---: |
 | **Alt + F4** | Suppressed; application does not close | WinUI 3 `AppWindow.Closing` cancellation + `WH_KEYBOARD_LL` hook | **BLOCKED** |
-| **Alt + Tab** | Suppressed; task switcher not shown | WEKF `AltTab` PredefinedKey rule + Shell Launcher | **BLOCKED** |
-| **Alt + Esc** | Suppressed; window cycling blocked | WEKF `AltEsc` PredefinedKey rule | **BLOCKED** |
-| **Windows Key** | Suppressed; Start Menu not opened | `Policies\Explorer\NoWinKeys = 1` + WEKF `LeftWindows`/`RightWindows` | **BLOCKED** |
-| **Windows + R** | Suppressed; Run prompt not displayed | `Policies\Explorer\NoRun = 1` + WEKF `WindowsR` | **BLOCKED** |
-| **Windows + E** | Suppressed; File Explorer not launched | WEKF `WindowsE` + AppLocker | **BLOCKED** |
-| **Windows + X** | Suppressed; Quick Link menu not opened | WEKF `WindowsX` | **BLOCKED** |
-| **Ctrl + Shift + Esc** | Suppressed; Task Manager not opened | `DisableTaskMgr = 1` + WEKF `CtrlShiftEsc` | **BLOCKED** |
-| **Ctrl + Alt + Delete** | **Allowed**; Displays Windows Security Screen | `DisableLockWorkstation = 0` (Preserved for IT Admin SAS recovery) | **PRESERVED** |
+| **Alt + Tab** | Suppressed; task switcher not shown | WEKF (Enterprise) + `WH_KEYBOARD_LL` hook + No other windows (no Explorer) | **BLOCKED** |
+| **Alt + Esc** | Suppressed; window cycling blocked | WEKF (Enterprise) + `WH_KEYBOARD_LL` hook | **BLOCKED** |
+| **Windows Key** | Suppressed; Start Menu not opened | `NoWinKeys = 1` + WEKF (Enterprise) + `WH_KEYBOARD_LL` hook | **BLOCKED** |
+| **Windows + R** | Suppressed; Run prompt not displayed | `NoRun = 1` + WEKF (Enterprise) | **BLOCKED** |
+| **Windows + E** | Suppressed; File Explorer not launched | WEKF (Enterprise) + No Explorer running | **BLOCKED** |
+| **Windows + D** | Suppressed; Show desktop not available | WEKF (Enterprise) + No desktop | **BLOCKED** |
+| **Windows + X** | Suppressed; Quick Link menu not opened | WEKF (Enterprise) | **BLOCKED** |
+| **Windows + Tab** | Suppressed; Task View not opened | WEKF (Enterprise) | **BLOCKED** |
+| **Ctrl + Shift + Esc** | Suppressed; Task Manager not opened | `DisableTaskMgr = 1` + WEKF (Enterprise) + `WH_KEYBOARD_LL` hook | **BLOCKED** |
+| **Ctrl + Alt + Delete** | SAS screen appears (minimized options) | Cannot be intercepted — Windows-controlled. Options minimized via policies. | **RESTRICTED** |
 
 ---
 
@@ -61,3 +73,15 @@ This verification matrix documents the formal audit results of the **25-point OS
 - **Rate-Limiting**: 5 consecutive failed attempts enforce an automated 30-second lockout.
 - **Technician Actions**: Real-time workstation diagnostics, network `/health` ping, application restart, controlled exit.
 - **Zero Plaintext Secrets**: The maintenance credential is never committed, logged, or exposed in plaintext.
+
+---
+
+## 5. Known Limitations (Explicitly Reported)
+
+| Limitation | Affected Editions | Description |
+| :--- | :--- | :--- |
+| SAS screen cannot be fully customized | Home, Pro | Some options (Lock, Sign Out) may still appear despite registry policies |
+| WEKF unavailable | Home, Pro | Keyboard suppression relies on WH_KEYBOARD_LL hook (user-mode, bypassable) |
+| AppLocker audit-only | Pro | Full enforcement requires Enterprise/Education |
+| WH_KEYBOARD_LL can be bypassed | All | Another process with a higher-priority hook could intercept first |
+| Ctrl+Alt+Delete is Windows-controlled | All | Cannot be intercepted or disabled by any application |

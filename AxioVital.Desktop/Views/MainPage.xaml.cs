@@ -1,4 +1,6 @@
 using AxioVital.Desktop.Models;
+using AxioVital.Desktop.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -60,12 +62,35 @@ public partial class MainPage : Page
         if (DeveloperPanelControl != null)
         {
             DeveloperPanelControl.ReturnToAxioVitalRequested += (s, e) => CloseDeveloperPanel();
+            DeveloperPanelControl.LogoutRequested += (s, e) => PerformLogout();
         }
 
-        // Hook up Care Pathways / Cerner Imaging full-screen events
+        // Hook up Care Pathways / AxioVital Imaging full-screen events
         if (CarePathwaysViewControl != null)
         {
             CarePathwaysViewControl.ExitRequested += (s, e) => CloseCarePathwaysView();
+            CarePathwaysViewControl.PatientSelected += (s, e) =>
+            {
+                CloseCarePathwaysView();
+                ShowPatientProfileByName(e.PatientName);
+            };
+            CarePathwaysViewControl.PatientOperationRequested += (s, e) =>
+            {
+                CloseCarePathwaysView();
+                ShowPatientProfileByName(e.PatientName);
+                if (e.Operation == "Registration")
+                {
+                    PatientProfileViewControl?.SelectSection("patient_info");
+                }
+                else if (e.Operation == "History")
+                {
+                    PatientProfileViewControl?.SelectSection("histories");
+                }
+                else if (e.Operation == "Encounters")
+                {
+                    PatientProfileViewControl?.SelectSection("interactive_view");
+                }
+            };
         }
 
         // Hook up File Manager / Document Profiler events
@@ -89,6 +114,15 @@ public partial class MainPage : Page
             ReferralsTransferListViewControl.PatientSelected += (s, e) =>
             {
                 ShowPatientProfileByName(e.PatientName);
+            };
+        }
+
+        // Hook up Customised Organizer events
+        if (CustomisedViewControl != null)
+        {
+            CustomisedViewControl.DefaultOrganizerNavigated += (s, defaultView) =>
+            {
+                NavigateToOrganizerView(defaultView);
             };
         }
 
@@ -380,7 +414,7 @@ public partial class MainPage : Page
         ShowQualityMeasuresView();
     }
 
-    private void OnCustomisedTabPointerPressed(object sender, PointerRoutedEventArgs e)
+    private void OnSecondLevelMoreButtonClicked(object sender, RoutedEventArgs e)
     {
         ShowCustomisedView();
     }
@@ -446,7 +480,6 @@ public partial class MainPage : Page
         ResetTabItem(PhysicianHandoffTabBorder, PhysicianHandoffTabText, neutralColor);
         ResetTabItem(CareWorkflowTabBorder, CareWorkflowTabText, neutralColor);
         ResetTabItem(QualityMeasuresTabBorder, QualityMeasuresTabText, neutralColor);
-        ResetTabItem(CustomisedTabBorder, CustomisedTabText, neutralColor);
         ResetTabItem(ReportsTabBorder, ReportsTabText, neutralColor);
         ResetTabItem(UpToDateTabBorder, UpToDateTabText, neutralColor);
         ResetTabItem(OngoingActivitiesTabBorder, OngoingActivitiesTabText, neutralColor);
@@ -556,8 +589,37 @@ public partial class MainPage : Page
 
     public void ShowCustomisedView()
     {
-        HighlightRibbonTabWithAnimation(CustomisedTabBorder, CustomisedTabText);
+        ResetAllRibbonTabHighlights();
         OpenOrActivateTab("customised", "Customised Organizer", "Customised Organizer", CustomisedViewControl);
+    }
+
+    public void NavigateToOrganizerView(string viewName)
+    {
+        switch (viewName)
+        {
+            case "Message Centre":
+            case "Message Center":
+                ShowMessageCenterView();
+                break;
+            case "Patient Overview":
+                ShowPatientProfileView();
+                break;
+            case "Patient List":
+                ShowPatientListView();
+                break;
+            case "Ambulatory Organizer":
+                ShowOngoingActivitiesView();
+                break;
+            case "Dynamic Worklist":
+                ShowCareWorkflowView();
+                break;
+            case "LearningLIVE":
+                ShowUpToDateView();
+                break;
+            default:
+                ShowMessageCenterView();
+                break;
+        }
     }
 
     public void ShowQualityMeasuresView()
@@ -640,10 +702,7 @@ public partial class MainPage : Page
 
     private void OnLockWorkstationClick(object sender, RoutedEventArgs e)
     {
-        if (this.Frame != null)
-        {
-            this.Frame.Navigate(typeof(LoginPage));
-        }
+        OpenMainLogoutConfirmDialog();
     }
 
     private void OnLedgerButtonClick(object sender, RoutedEventArgs e)
@@ -879,6 +938,73 @@ public partial class MainPage : Page
         }
     }
 
+    public bool IsMainLogoutConfirmOpen => MainLogoutConfirmOverlay != null && MainLogoutConfirmOverlay.Visibility == Visibility.Visible;
+
+    public void OpenMainLogoutConfirmDialog()
+    {
+        if (MainLogoutConfirmOverlay != null)
+        {
+            MainLogoutConfirmOverlay.Visibility = Visibility.Visible;
+            AnimateViewEntrance(MainLogoutConfirmOverlay);
+        }
+    }
+
+    public void CloseMainLogoutConfirmDialog()
+    {
+        if (MainLogoutConfirmOverlay != null)
+        {
+            MainLogoutConfirmOverlay.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnMainLogoutCancelClicked(object sender, RoutedEventArgs e)
+    {
+        CloseMainLogoutConfirmDialog();
+    }
+
+    private void OnMainLogoutConfirmClicked(object sender, RoutedEventArgs e)
+    {
+        CloseMainLogoutConfirmDialog();
+        PerformLogout();
+    }
+
+    private void OnMainLogoutBackdropPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, MainLogoutConfirmOverlay))
+        {
+            CloseMainLogoutConfirmDialog();
+        }
+    }
+
+    private void OnMainLogoutDialogContainerPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+    }
+
+    public void PerformLogout()
+    {
+        try
+        {
+            var authService = App.Services.GetService<AxioVital.Desktop.Services.IAuthenticationService>();
+            authService?.Logout();
+        }
+        catch { }
+
+        CloseMainLogoutConfirmDialog();
+        CloseDeveloperPanel();
+        CloseCarePathwaysView();
+        CloseFileManagerView();
+
+        if (this.Frame != null)
+        {
+            this.Frame.Navigate(typeof(LoginPage));
+        }
+        else if (App.MainWindowInstance != null)
+        {
+            App.MainWindowInstance.NavigateTo(typeof(LoginPage));
+        }
+    }
+
     private bool _isPageFullScreen = false;
 
     private void OnFullScreenPointerPressed(object sender, PointerRoutedEventArgs e)
@@ -1007,9 +1133,9 @@ public partial class MainPage : Page
 
     private void OnQuickPanelBackdropPointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (QuickPanelOverlay != null)
+        if (ReferenceEquals(e.OriginalSource, QuickPanelOverlay))
         {
-            QuickPanelOverlay.Visibility = Visibility.Collapsed;
+            CloseQuickPanel();
         }
     }
 
@@ -1672,6 +1798,10 @@ public partial class MainPage : Page
 
     private void OnPersonSearchBackdropPointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        if (!ReferenceEquals(e.OriginalSource, PersonSearchOverlay))
+        {
+            return;
+        }
         if (PersonSearchMinimizedBar?.Visibility == Visibility.Visible)
         {
             return;
@@ -2187,7 +2317,7 @@ public partial class MainPage : Page
                 DermalMatrix = "No",
                 OpDescription = "Endoscopic exploration & diagnostic tissue biopsy",
                 Comments = "Procedure completed successfully without complications.",
-                OtherComments = "I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1.",
+                OtherComments = "I am signing this report at the direction of administration, in the absence of AxioVital Surgeon 1.",
                 Notes = new List<(string, string, string, string)>
                 {
                     ("Admission Clinical Assessment", "Today 09:00 AM", "Dr. Robert Axio, MD", "Patient admitted for routine diagnostic evaluation. Vital signs stable, afebrile."),
@@ -2408,11 +2538,11 @@ public partial class MainPage : Page
             Location = $"Loc: {locRoom}",
             Nominee = $"Nominee: Mr. Ajan singh",
             Fin = $"Inpatient FIN: {hash % 10000000000:D11} [Admit Dt: 10/6/2020 3:14:12 PM CDT]",
-            ImplantLot = $"LOT-{hash % 100000:D5}-CERNER",
+            ImplantLot = $"LOT-{hash % 100000:D5}-AXIOVITAL",
             DermalMatrix = "No",
             OpDescription = "Routine clinical examination & procedure",
             Comments = "Patient comfortable, vitals stable, regular diet tolerated.",
-            OtherComments = "I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1.",
+            OtherComments = "I am signing this report at the direction of administration, in the absence of AxioVital Surgeon 1.",
             Notes = new List<(string, string, string, string)>
             {
                 ("Clinical Progress Note", "Today 08:30 AM", "Dr. Sarah Miller, MD", $"Patient {cleanName} is alert and oriented x4. Treatment plan progressing on schedule."),

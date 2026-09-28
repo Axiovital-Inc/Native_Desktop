@@ -162,27 +162,29 @@ This generates:
 
 ## Enterprise Healthcare Kiosk / Dedicated Workstation Mode
 
-AxioVital Native Desktop supports operating as a dedicated, locked-down hospital workstation (EHR/Clinical Kiosk) on Windows 10/11 Enterprise, IoT Enterprise, and Pro.
+AxioVital Native Desktop supports operating as a dedicated, locked-down hospital workstation (EHR/Clinical Kiosk) on Windows 10/11 Enterprise, IoT Enterprise, Pro, and Home.
 
-When signed in as the dedicated operator user (`AxioVital-Operator`), Windows replaces the default shell with AxioVital, enforcing full-screen borderless presentation, controlled auto-restart, and blocking access to File Explorer, Settings, Task Manager, Command Prompt, PowerShell, Windows Terminal, unauthorized browsers, and arbitrary executables.
+**Architecture: Existing Session Shell Replacement.** AxioVital does NOT create a separate Windows user account. The existing designated operator session becomes the protected environment by replacing Explorer.exe with the AxioVital Supervisor as the shell. No user switching is required.
 
-> **Safety Notice:** Kiosk mode is an explicit deployment mode and is **never** enabled automatically during development. Administrator accounts remain completely unaffected and accessible via `Ctrl + Alt + Delete`.
+> **Safety Notice:** Kiosk mode is an explicit deployment mode and is **never** enabled automatically during development. A separate administrator account remains completely unaffected and accessible via RDP or Safe Mode.
 
 ### 1. Enabling Kiosk Mode
 
+#### Via PowerShell (Recommended):
+```powershell
+# Run PowerShell as Administrator — targets the current user:
+.\enable_axiovital_kiosk.ps1
+
+# Or specify a different existing operator account:
+.\enable_axiovital_kiosk.ps1 -OperatorUser "ClinicOperator"
+```
+
 #### Via GUI Installer:
-Run `AxioVitalSetup.exe` as Administrator, select **Dedicated Healthcare Kiosk Mode**, and complete the wizard.
+Run `AxioVitalSetup.exe` as Administrator, select **Dedicated Healthcare Kiosk Mode**, specify the existing operator account, and complete the wizard.
 
 #### Via Silent Deployment:
 ```cmd
-AxioVitalSetup.exe --mode kiosk --kiosk-user AxioVital-Operator --silent
-```
-
-#### Via PowerShell Manager:
-```powershell
-# Run PowerShell as Administrator
-cd "C:\Program Files\AxioVital\AxioVital.Desktop\scripts\kiosk"
-.\AxioVitalKioskManager.ps1 -Action Enable -KioskUser "AxioVital-Operator" -ExePath "C:\Program Files\AxioVital\AxioVital.Desktop\AxioVital.Desktop.exe"
+AxioVitalSetup.exe --mode kiosk --operator-user ClinicOperator --silent
 ```
 
 ### 2. Protected In-App Maintenance Console
@@ -191,26 +193,22 @@ Authorized biomedical and clinical IT personnel can access workstation diagnosti
 2. Enter the authorized maintenance credential.
 3. Access real-time system diagnostics, test API connectivity, restart the application, or execute a controlled session exit.
 
-### 3. Administrative Escape & Emergency IT Recovery
-1. Press **`Ctrl + Alt + Delete`** on the workstation.
-2. Click **Switch user** (or **Sign out**).
-3. Sign in using an authorized Administrator account (`.\AxioVital-Admin`).
-4. The administrator receives a full, unrestricted Windows desktop for maintenance.
+### 3. Administrative Recovery
+Since the operator session has no Explorer shell, administrator recovery must use one of:
+1. **Remote Desktop (RDP):** Connect from another machine using the admin account.
+2. **Safe Mode:** Boot into Safe Mode where shell overrides are ignored.
+3. **Ctrl+Alt+Delete:** If "Switch User" is visible (depends on policy enforcement), switch to the admin account.
 
 ### 4. Disabling Kiosk Mode (Administrator Rollback)
 ```powershell
-# Run PowerShell as Administrator
-cd "C:\Program Files\AxioVital\AxioVital.Desktop\scripts\kiosk"
-.\AxioVitalKioskManager.ps1 -Action Disable -KioskUser "AxioVital-Operator"
+# Run PowerShell as Administrator (from admin session or Safe Mode):
+.\disable_axiovital_kiosk.ps1
 ```
-Or via the installer executable:
-```cmd
-AxioVitalSetup.exe --disable-kiosk --kiosk-user AxioVital-Operator
-```
+This restores Explorer.exe as the shell, removes all lockdown policies, and preserves the operator account.
 
-### 5. Running the 25-Point Verification Audit
+### 5. Running the 32-Point Verification Audit
 ```powershell
-.\Test-AxioVitalKiosk.ps1 -KioskUser "AxioVital-Operator" -BackendApiUrl "http://localhost:5001"
+.\verify_axiovital_kiosk.ps1
 ```
 
 For detailed architectural, compatibility, and HIPAA compliance documentation, see:

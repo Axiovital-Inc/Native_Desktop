@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.System;
 
 namespace AxioVital.Desktop.Views;
 
@@ -34,7 +35,7 @@ public class PatientClinicalProfile
     public string DermalMatrix { get; set; } = "No";
     public string OpDescription { get; set; } = "";
     public string Comments { get; set; } = "";
-    public string OtherComments { get; set; } = "I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1.";
+    public string OtherComments { get; set; } = "I am signing this report at the direction of administration, in the absence of AxioVital Surgeon 1.";
 
     // Clinical Sections Data
     public List<(string Title, string Date, string Author, string Summary)> Notes { get; set; } = new();
@@ -49,6 +50,10 @@ public sealed partial class PatientProfileView : UserControl
 {
     private PatientClinicalProfile? _currentPatient;
     private Border? _activeNavBorder;
+    private bool _isMenuExpanded = true;
+    private bool _isMenuPinned = true;
+    private const double ExpandedWidth = 200;
+    private const double CollapsedWidth = 28;
 
     public PatientProfileView()
     {
@@ -56,6 +61,7 @@ public sealed partial class PatientProfileView : UserControl
         SetDefaultPatient();
         HighlightNav(NavOpNoteProdEdgeBorder, NavOpNoteProdEdgeBar, NavOpNoteProdEdgeText);
         if (OpNoteProdEdgePanel != null) OpNoteProdEdgePanel.Visibility = Visibility.Visible;
+        this.KeyDown += OnPatientProfileKeyDown;
     }
 
     public void SetDefaultPatient()
@@ -80,11 +86,11 @@ public sealed partial class PatientProfileView : UserControl
             Location = "Loc: GLW-01",
             Nominee = "Nominee: Mr. Ajan singh",
             Fin = "Inpatient FIN: 00095526415 [Admit Dt: 10/6/2020 3:14:12 PM CDT]",
-            ImplantLot = "LOT-99281-CERNER-A",
+            ImplantLot = "LOT-99281-AXIOVITAL-A",
             DermalMatrix = "No",
             OpDescription = "Routine laparoscopic bilateral exploration and tissue repair",
             Comments = "Patient tolerated general anesthesia without acute complications.",
-            OtherComments = "I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1.",
+            OtherComments = "I am signing this report at the direction of administration, in the absence of AxioVital Surgeon 1.",
             Notes = new List<(string, string, string, string)>
             {
                 ("Post-Operative Progress Note", "Today 08:30 AM", "Dr. Sarah Miller, MD", "Patient is alert, oriented x4. Surgical site clean, dry and intact. Pain well controlled on oral analgesics. Tolerating regular diet."),
@@ -940,6 +946,11 @@ public sealed partial class PatientProfileView : UserControl
         border.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0, 92, 138)); // #005C8A
         bar.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0, 162, 237));      // #00A2ED Cyan
         text.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+        // Auto-collapse if user unpinned the menu
+        if (!_isMenuPinned && _isMenuExpanded)
+        {
+            CollapseMenu();
+        }
     }
 
     private void OnNavProviderViewPressed(object sender, PointerRoutedEventArgs e)
@@ -1099,6 +1110,114 @@ public sealed partial class PatientProfileView : UserControl
     private void OnNavPointerExited(object sender, PointerRoutedEventArgs e)
     {
         if (sender is Border b && b != _activeNavBorder)
+        {
+            b.Background = new SolidColorBrush(Colors.Transparent);
+        }
+    }
+
+    private void OnPatientProfileKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.M && (Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down)))
+        {
+            ToggleMenu();
+            e.Handled = true;
+        }
+    }
+
+    public void ToggleMenu()
+    {
+        if (_isMenuExpanded)
+        {
+            CollapseMenu();
+        }
+        else
+        {
+            ExpandMenu();
+        }
+    }
+
+    public void CollapseMenu()
+    {
+        _isMenuExpanded = false;
+        if (SidebarColumn != null)
+        {
+            SidebarColumn.Width = new GridLength(CollapsedWidth);
+        }
+        if (ExpandedMenuGrid != null) ExpandedMenuGrid.Visibility = Visibility.Collapsed;
+        if (CollapsedRailGrid != null) CollapsedRailGrid.Visibility = Visibility.Visible;
+    }
+
+    public void ExpandMenu()
+    {
+        _isMenuExpanded = true;
+        if (SidebarColumn != null)
+        {
+            SidebarColumn.Width = new GridLength(ExpandedWidth);
+        }
+        if (ExpandedMenuGrid != null) ExpandedMenuGrid.Visibility = Visibility.Visible;
+        if (CollapsedRailGrid != null) CollapsedRailGrid.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnCollapseButtonPressed(object sender, PointerRoutedEventArgs e)
+    {
+        CollapseMenu();
+        e.Handled = true;
+    }
+
+    private void OnExpandButtonPressed(object sender, PointerRoutedEventArgs e)
+    {
+        ExpandMenu();
+        e.Handled = true;
+    }
+
+    private void OnCollapsedRailPressed(object sender, PointerRoutedEventArgs e)
+    {
+        ExpandMenu();
+    }
+
+    private void OnPinButtonPressed(object sender, PointerRoutedEventArgs e)
+    {
+        _isMenuPinned = !_isMenuPinned;
+        if (_isMenuPinned)
+        {
+            if (PinIcon != null)
+            {
+                PinIcon.Glyph = "\uE718"; // Upright Pin
+                PinIcon.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 255, 59, 105)); // Pink/Red
+            }
+            if (PinButton != null)
+            {
+                ToolTipService.SetToolTip(PinButton, "Auto-hide / Pin Menu");
+            }
+        }
+        else
+        {
+            if (PinIcon != null)
+            {
+                PinIcon.Glyph = "\uE840"; // Angled pin
+                PinIcon.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 186, 203, 212)); // Subtle gray
+            }
+            if (PinButton != null)
+            {
+                ToolTipService.SetToolTip(PinButton, "Click to Pin Menu (Docked)");
+            }
+            // Auto-collapse when unpinned
+            CollapseMenu();
+        }
+        e.Handled = true;
+    }
+
+    private void OnHeaderButtonPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border b)
+        {
+            b.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 19, 77, 116));
+        }
+    }
+
+    private void OnHeaderButtonPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border b)
         {
             b.Background = new SolidColorBrush(Colors.Transparent);
         }

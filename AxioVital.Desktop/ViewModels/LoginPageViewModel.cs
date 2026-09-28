@@ -43,7 +43,7 @@ public partial class LoginPageViewModel : ViewModelBase
     {
         _authService = authService;
         _navigationService = navigationService;
-        Title = "Cerner Millennium - PowerChart Login";
+        Title = "AxioVital Millennium - PowerChart Login";
     }
 
     [RelayCommand]

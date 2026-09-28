@@ -8,11 +8,11 @@
     Background="#08638A">
 
     <Grid Padding="28,24,28,20">
-        <!-- 1. Top Left Header Brand (Cerner Wave + Cerner Text) -->
+        <!-- 1. Top Left Header Brand (AxioVital Wave + AxioVital Text) -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="8">
             <Viewbox Width="34" Height="26" VerticalAlignment="Center">
                 <Canvas Width="100" Height="75">
-                    <!-- 4 Cerner Curves in White -->
+                    <!-- 4 AxioVital Curves in White -->
                     <Path Fill="White" Data="M 12 12 C 30 6, 70 6, 88 12 C 82 17, 72 17, 60 14 C 42 10, 25 10, 16 16 Z" />
                     <Path Fill="White" Data="M 10 28 C 30 20, 70 20, 90 28 C 84 33, 74 33, 60 30 C 42 26, 25 26, 14 32 Z" />
                     <Path Fill="White" Data="M 8 44 C 30 35, 70 35, 92 44 C 86 49, 76 49, 60 46 C 42 42, 25 42, 12 48 Z" />
@@ -20,7 +20,7 @@
                 </Canvas>
             </Viewbox>
             <TextBlock
-                Text="Cerner"
+                Text="AxioVital"
                 Foreground="White"
                 FontSize="22"
                 FontWeight="Bold"
@@ -28,7 +28,18 @@
                 FontFamily="Segoe UI, Arial" />
         </StackPanel>
 
-        <!-- 2. Main Center Content (Cerner Millennium Form) -->
+        <!-- 1b. Top Right Workstation Maintenance & Exit Button -->
+        <Button HorizontalAlignment="Right" VerticalAlignment="Top"
+                Background="Transparent" BorderThickness="0" Padding="8,4"
+                Click="OnMaintenanceButtonClick"
+                ToolTipService.ToolTip="Workstation Maintenance &amp; Exit (Ctrl+Shift+M)">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <FontIcon Glyph="&#xE72E;" FontSize="13" Foreground="#B0D5EB"/>
+                <TextBlock Text="Maintenance / Exit" FontSize="11" Foreground="#B0D5EB" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+
+        <!-- 2. Main Center Content (AxioVital Millennium Form) -->
         <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-20,0,0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -38,7 +49,7 @@
             <!-- Millennium Title -->
             <TextBlock
                 Grid.Row="0"
-                Text="Cerner Millennium®"
+                Text="AxioVital Millennium®"
                 Foreground="#68A1BF"
                 FontSize="36"
                 FontWeight="Bold"
@@ -149,8 +160,8 @@
         <!-- 3. Bottom Left Footer Section (PowerChart Branding & Notice) -->
         <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Spacing="2" MaxWidth="720">
             <TextBlock Text="PowerChart" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,2" />
-            <TextBlock Text="© 2011 Cerner Corporation. All rights reserved." Foreground="#8BB3CB" FontSize="10" Margin="0,0,0,1" />
-            <TextBlock Text="Access and use of this solution system (including components thereof) require, and are governed by, license(s) from Cerner Corporation." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
+            <TextBlock Text="© 2026 AxioVital Corporation. All rights reserved." Foreground="#8BB3CB" FontSize="10" Margin="0,0,0,1" />
+            <TextBlock Text="Access and use of this solution system (including components thereof) require, and are governed by, license(s) from AxioVital Corporation." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
             <TextBlock Text="Unauthorized use, access, reproduction, display or distribution of any portion of this solution or the data contained therein may result in severe civil damages and criminal penalties. Further information may be found in Help About." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
         </StackPanel>
     </Grid>

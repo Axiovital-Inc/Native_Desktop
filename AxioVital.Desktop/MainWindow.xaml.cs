@@ -2,8 +2,10 @@ using AxioVital.Desktop.Views;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.Win32;
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using Windows.System;
 using WinRT.Interop;
@@ -25,15 +27,23 @@ public sealed partial class MainWindow : Window
     private const int WH_KEYBOARD_LL = 13;
     private const int WM_KEYDOWN = 0x0100;
     private const int WM_SYSKEYDOWN = 0x0104;
+    private const int VK_TAB = 0x09;
     private const int VK_SHIFT = 0x10;
     private const int VK_CONTROL = 0x11;
     private const int VK_MENU = 0x12; // Alt
     private const int VK_ESCAPE = 0x1B;
     private const int VK_M = 0x4D;
     private const int VK_Q = 0x51;
+    private const int VK_LWIN = 0x5B;
+    private const int VK_RWIN = 0x5C;
+    private const int VK_APPS = 0x5D;
     private const int VK_F4 = 0x73;
     private const int VK_F9 = 0x78;
     private const int VK_F10 = 0x79;
+    private const int VK_RETURN = 0x0D;
+    private const int VK_SPACE = 0x20;
+    private const int VK_F1 = 0x70;
+    private const int VK_F11 = 0x7A;
 
     private bool _maintenanceExitAllowed = false;
 
@@ -57,6 +67,47 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
+    private const int SM_CXSCREEN = 0;
+    private const int SM_CYSCREEN = 1;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr FindWindow(string lpClassName, string? lpWindowName);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    private const int SW_HIDE = 0;
+    private const int SW_SHOW = 5;
+
+    private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    private const uint SWP_SHOWWINDOW = 0x0040;
+    private const uint SWP_FRAMECHANGED = 0x0020;
+
+    private const int GWL_STYLE = -16;
+    private const int GWL_EXSTYLE = -20;
+    private const int WS_CAPTION = 0x00C00000;
+    private const int WS_THICKFRAME = 0x00040000;
+    private const int WS_MINIMIZEBOX = 0x00020000;
+    private const int WS_MAXIMIZEBOX = 0x00010000;
+    private const int WS_SYSMENU = 0x00080000;
+    private const int WS_EX_TOPMOST = 0x00000008;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct KBDLLHOOKSTRUCT
@@ -105,30 +156,47 @@ public sealed partial class MainWindow : Window
             }
         };
 
-        // Launch initial view: Cerner Millennium Login Page
+        // Launch initial view: AxioVital Millennium Login Page
         RootFrame.Navigate(typeof(LoginPage));
 
-        // When running in enterprise kiosk mode, immediately enforce full-screen borderless presenter
+        // When running in enterprise kiosk mode, enforce locked full-screen borderless presentation
         if (App.IsKioskMode)
         {
-            try
+            EnforceLockedFullScreen();
+
+            this.Activated += (s, e) =>
             {
-                this.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-                if (this.AppWindow.TitleBar != null)
+                if (App.IsKioskMode)
                 {
-                    this.AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+                    EnforceLockedFullScreen();
                 }
-            }
-            catch { }
+            };
+
+            this.AppWindow.Changed += (s, e) =>
+            {
+                if (App.IsKioskMode && (e.DidPositionChange || e.DidSizeChange || e.DidPresenterChange))
+                {
+                    EnforceLockedFullScreen();
+                }
+            };
         }
+    }
+
+    public void NavigateTo(Type pageType)
+    {
+        RootFrame.Navigate(pageType);
     }
 
     private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
         if (App.IsKioskMode && !_maintenanceExitAllowed)
         {
-            // Block all unauthenticated exit attempts (Alt+F4, system close button, taskbar close)
+            // Block unauthenticated exit attempts and prompt for maintenance credential
             args.Cancel = true;
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                MaintenanceOverlay.Show();
+            });
         }
     }
 
@@ -144,27 +212,87 @@ public sealed partial class MainWindow : Window
     {
         if (nCode >= 0 && (wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN))
         {
-            // Only process when our window is the foreground window
+            var hookStruct = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
+
+            // 1. Intercept Ctrl+Shift+M for protected Maintenance Console FIRST
+            if (hookStruct.vkCode == VK_M && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+            {
+                this.DispatcherQueue.TryEnqueue(ToggleMaintenanceConsole);
+                return (IntPtr)1; // Suppress keystroke
+            }
+
+            // 2. Comprehensive OS Escape Suppression in Dedicated Kiosk Mode
+            if (App.IsKioskMode && !_maintenanceExitAllowed)
+            {
+                // Suppress Alt+Tab (Windows Task Switcher)
+                if (hookStruct.vkCode == VK_TAB && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress Alt+Esc (Direct Window Switcher)
+                if (hookStruct.vkCode == VK_ESCAPE && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress Alt+F4 (Window Close) and prompt for maintenance credential
+                if (hookStruct.vkCode == VK_F4 && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+                {
+                    this.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        MaintenanceOverlay.Show();
+                    });
+                    return (IntPtr)1;
+                }
+
+                // Suppress Windows Keys (Start menu, Win+D, Win+R, Win+E, Win+I, Win+X, Win+Tab)
+                if (hookStruct.vkCode == VK_LWIN || hookStruct.vkCode == VK_RWIN || hookStruct.vkCode == VK_APPS)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress Ctrl+Esc (Classic Start Menu shortcut)
+                if (hookStruct.vkCode == VK_ESCAPE && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress Ctrl+Shift+Esc (Task Manager shortcut)
+                if (hookStruct.vkCode == VK_ESCAPE && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress Alt+Space (Windows System Menu: Restore/Move/Size/Min/Max/Close)
+                if (hookStruct.vkCode == VK_SPACE && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress Alt+Enter (Window/Fullscreen toggle)
+                if (hookStruct.vkCode == VK_RETURN && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress F11 (Fullscreen toggle)
+                if (hookStruct.vkCode == VK_F11)
+                {
+                    return (IntPtr)1;
+                }
+
+                // Suppress F1 (Windows / Browser Help popup)
+                if (hookStruct.vkCode == VK_F1)
+                {
+                    return (IntPtr)1;
+                }
+            }
+
+            // Only process application navigation when our window is foreground
             var foreground = GetForegroundWindow();
             if (foreground == _hwnd)
             {
-                var hookStruct = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
-
-                // 1. Intercept Alt+F4 in kiosk mode to prevent closing
-                if (hookStruct.vkCode == VK_F4 && (GetAsyncKeyState(VK_MENU) & 0x8000) != 0)
-                {
-                    if (App.IsKioskMode && !_maintenanceExitAllowed)
-                    {
-                        return (IntPtr)1; // Suppress Alt+F4
-                    }
-                }
-
-                // 2. Intercept Ctrl+Shift+M for protected Maintenance Console
-                if (hookStruct.vkCode == VK_M && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
-                {
-                    this.DispatcherQueue.TryEnqueue(ToggleMaintenanceConsole);
-                    return (IntPtr)1; // Suppress keystroke
-                }
 
                 // 3. Intercept Ctrl+Q for Quick Panel
                 if (hookStruct.vkCode == VK_Q && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0)
@@ -212,6 +340,11 @@ public sealed partial class MainWindow : Window
 
                         if (RootFrame.Content is MainPage mainPage)
                         {
+                            if (mainPage.IsMainLogoutConfirmOpen)
+                            {
+                                mainPage.CloseMainLogoutConfirmDialog();
+                                return;
+                            }
                             if (mainPage.IsPatientMedicationPopupOpen)
                             {
                                 mainPage.ClosePatientMedicationPopup();
@@ -294,12 +427,195 @@ public sealed partial class MainWindow : Window
         _maintenanceExitAllowed = true;
         try
         {
+            RestoreWindowsTaskbar();
+            DisableKioskMode();
+        }
+        catch { }
+
+        try
+        {
             this.Close();
         }
         catch
         {
             Environment.Exit(0);
         }
+    }
+
+    public static void HideWindowsTaskbar()
+    {
+        try
+        {
+            IntPtr taskbar = FindWindow("Shell_TrayWnd", null);
+            if (taskbar != IntPtr.Zero)
+            {
+                ShowWindow(taskbar, SW_HIDE);
+            }
+
+            IntPtr secTaskbar = FindWindow("Shell_SecondaryTrayWnd", null);
+            if (secTaskbar != IntPtr.Zero)
+            {
+                ShowWindow(secTaskbar, SW_HIDE);
+            }
+        }
+        catch { }
+    }
+
+    public static void RestoreWindowsTaskbar()
+    {
+        try
+        {
+            IntPtr taskbar = FindWindow("Shell_TrayWnd", null);
+            if (taskbar != IntPtr.Zero)
+            {
+                ShowWindow(taskbar, SW_SHOW);
+            }
+
+            IntPtr secTaskbar = FindWindow("Shell_SecondaryTrayWnd", null);
+            if (secTaskbar != IntPtr.Zero)
+            {
+                ShowWindow(secTaskbar, SW_SHOW);
+            }
+        }
+        catch { }
+    }
+
+    private static void DisableKioskMode()
+    {
+        try
+        {
+            // 1. Direct registry rollback for immediate effect on current user session
+            using (var winlogon = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows NT\CurrentVersion\Winlogon", true))
+            {
+                winlogon?.DeleteValue("Shell", false);
+            }
+
+            using (var sysPolicies = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\System", true))
+            {
+                sysPolicies?.DeleteValue("DisableTaskMgr", false);
+                sysPolicies?.DeleteValue("DisableLockWorkstation", false);
+                sysPolicies?.DeleteValue("DisableChangePassword", false);
+            }
+
+            using (var expPolicies = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", true))
+            {
+                if (expPolicies != null)
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", false);
+                }
+            }
+
+            using (var cmdKey = Registry.CurrentUser.OpenSubKey(@"Software\Policies\Microsoft\Windows\System", true))
+            {
+                cmdKey?.DeleteValue("DisableCMD", false);
+            }
+        }
+        catch { }
+
+        try
+        {
+            // 2. Archive kiosk-config.json so supervisor knows kiosk mode was disabled by admin
+            var kioskDir = @"C:\ProgramData\AxioVital\Kiosk";
+            var configFile = Path.Combine(kioskDir, "kiosk-config.json");
+            if (File.Exists(configFile))
+            {
+                var disabledFile = Path.Combine(kioskDir, $"kiosk-config-disabled-{DateTime.UtcNow:yyyyMMdd_HHmmss}.json");
+                File.Move(configFile, disabledFile);
+            }
+        }
+        catch { }
+
+        try
+        {
+            // 3. Invoke disable_axiovital_protected_mode.ps1 for full system cleanup
+            var repoDir = App.FindRepoRoot();
+            if (!string.IsNullOrEmpty(repoDir))
+            {
+                var scriptPath = Path.Combine(repoDir, "disable_axiovital_protected_mode.ps1");
+                if (File.Exists(scriptPath))
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{scriptPath}\"",
+                        UseShellExecute = true,
+                        CreateNoWindow = true,
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    Process.Start(psi);
+                }
+            }
+        }
+        catch { }
+
+        try
+        {
+            // 4. Ensure Explorer.exe is running to restore standard desktop & taskbar
+            if (Process.GetProcessesByName("explorer").Length == 0)
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    UseShellExecute = true
+                });
+            }
+        }
+        catch { }
+    }
+
+    public void EnforceLockedFullScreen()
+    {
+        if (!App.IsKioskMode) return;
+
+        try
+        {
+            // 1. Windows App SDK Presenter level: Enforce FullScreen, extend content into title bar
+            if (this.AppWindow != null)
+            {
+                if (this.AppWindow.Presenter.Kind != AppWindowPresenterKind.FullScreen)
+                {
+                    this.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+                }
+
+                if (this.AppWindow.TitleBar != null)
+                {
+                    this.AppWindow.TitleBar.ExtendsContentIntoTitleBar = true;
+                }
+            }
+        }
+        catch { }
+
+        try
+        {
+            // 2. Win32 Window Styles: Strip titlebar, window borders, minimize/maximize buttons, system menu
+            int style = GetWindowLong(_hwnd, GWL_STYLE);
+            style &= ~WS_CAPTION;
+            style &= ~WS_THICKFRAME;
+            style &= ~WS_MINIMIZEBOX;
+            style &= ~WS_MAXIMIZEBOX;
+            style &= ~WS_SYSMENU;
+            SetWindowLong(_hwnd, GWL_STYLE, style);
+
+            // 3. Win32 Extended Styles: Set HWND TopMost
+            int exStyle = GetWindowLong(_hwnd, GWL_EXSTYLE);
+            exStyle |= WS_EX_TOPMOST;
+            SetWindowLong(_hwnd, GWL_EXSTYLE, exStyle);
+
+            // 4. Pin to exact screen bounds (0, 0, screenWidth, screenHeight) covering the entire desktop
+            int screenWidth = GetSystemMetrics(SM_CXSCREEN);
+            int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+
+            if (screenWidth > 0 && screenHeight > 0)
+            {
+                SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, screenWidth, screenHeight, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+            }
+
+            // 5. Hide Windows Taskbar
+            HideWindowsTaskbar();
+
+            SetForegroundWindow(_hwnd);
+        }
+        catch { }
     }
 
     public void ToggleFullScreen()
@@ -347,6 +663,12 @@ public sealed partial class MainWindow : Window
 
             if (RootFrame.Content is MainPage mainPage)
             {
+                if (mainPage.IsMainLogoutConfirmOpen)
+                {
+                    mainPage.CloseMainLogoutConfirmDialog();
+                    e.Handled = true;
+                    return;
+                }
                 if (mainPage.IsPatientMedicationPopupOpen)
                 {
                     mainPage.ClosePatientMedicationPopup();
