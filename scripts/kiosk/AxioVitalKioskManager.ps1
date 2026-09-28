@@ -480,6 +480,10 @@ function Enable-KioskMode {
         }
     }
 
+    if ($KioskUser -eq $env:USERNAME -or $KioskUser -eq "HP") {
+        throw "SAFETY GUARD: Cannot enable kiosk lockdown policies on the primary/admin account '$KioskUser'. Kiosk mode requires a separate, dedicated non-admin user account to prevent locking the administrator out of Windows."
+    }
+
     $edition = Get-WindowsEditionDetails
     Write-Host "Detected Windows: $($edition.ProductName) ($($edition.EditionID), Build $($edition.BuildNumber))" -ForegroundColor Green
 

@@ -84,18 +84,12 @@ public partial class App : Application
             var commandLineArgs = Environment.GetCommandLineArgs();
             bool disableKioskArg = Array.Exists(commandLineArgs, a => string.Equals(a, "--nokiosk", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "--dev", StringComparison.OrdinalIgnoreCase));
             bool kioskArg = Array.Exists(commandLineArgs, a => string.Equals(a, "--kiosk", StringComparison.OrdinalIgnoreCase) || string.Equals(a, "-kiosk", StringComparison.OrdinalIgnoreCase));
-            bool kioskConfig = Configuration.GetSection("Kiosk").GetValue<bool>("Enabled", true);
+            bool kioskConfig = Configuration.GetSection("Kiosk").GetValue<bool>("Enabled", false);
             bool kioskEnv = string.Equals(Environment.GetEnvironmentVariable("AXIOVITAL_KIOSK_MODE"), "true", StringComparison.OrdinalIgnoreCase);
-            bool kioskFile = File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "AxioVital", "Kiosk", "kiosk-config.json"));
 
-            // AxioVital Desktop operates in locked kiosk mode by default unless explicitly disabled with --nokiosk
-            IsKioskMode = !disableKioskArg && (kioskArg || kioskConfig || kioskEnv || kioskFile || true);
-
-            // Automatically trigger kiosk activation if not already configured
-            if (IsKioskMode)
-            {
-                EnsureKioskActivation();
-            }
+            // Kiosk mode is an in-app full-screen & keyboard escape lock.
+            // It operates safely WITHOUT modifying Windows system policies or user registry.
+            IsKioskMode = !disableKioskArg && (kioskArg || kioskEnv || kioskConfig);
 
             // Configure Serilog
             Log.Logger = new LoggerConfiguration()
@@ -197,37 +191,6 @@ public partial class App : Application
         }
     }
 
-    private static void EnsureKioskActivation()
-    {
-        try
-        {
-            var kioskDir = @"C:\ProgramData\AxioVital\Kiosk";
-            var configFile = Path.Combine(kioskDir, "kiosk-config.json");
-            if (!File.Exists(configFile))
-            {
-                var repoRoot = FindRepoRoot();
-                if (!string.IsNullOrEmpty(repoRoot))
-                {
-                    var scriptPath = Path.Combine(repoRoot, "enable_axiovital_protected_mode.ps1");
-                    if (File.Exists(scriptPath))
-                    {
-                        var psi = new ProcessStartInfo
-                        {
-                            FileName = "powershell.exe",
-                            Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{scriptPath}\" -Force",
-                            UseShellExecute = true,
-                            Verb = "runas"
-                        };
-                        Process.Start(psi);
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Could not auto-execute kiosk activation script on startup.");
-        }
-    }
 
     public static string? FindRepoRoot()
     {

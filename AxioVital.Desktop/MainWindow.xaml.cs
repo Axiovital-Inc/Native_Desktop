@@ -146,7 +146,7 @@ public sealed partial class MainWindow : Window
         MaintenanceOverlay.RestartRequested += RestartApplication;
         MaintenanceOverlay.ControlledExitRequested += ControlledExit;
 
-        // Cleanup hook on window close
+        // Cleanup hook and restore taskbar on window close
         this.Closed += (s, e) =>
         {
             if (_keyboardHookId != IntPtr.Zero)
@@ -154,6 +154,7 @@ public sealed partial class MainWindow : Window
                 UnhookWindowsHookEx(_keyboardHookId);
                 _keyboardHookId = IntPtr.Zero;
             }
+            RestoreWindowsTaskbar();
         };
 
         // Launch initial view: AxioVital Millennium Login Page
