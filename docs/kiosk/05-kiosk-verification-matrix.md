@@ -42,7 +42,7 @@ This verification matrix documents the formal audit results of the **32-point OS
 | **27** | Backend API Reachable | HTTP GET `/health` returns 200 | Backend | **PASS** |
 | **28** | Lifecycle Audit Log Active | `kiosk-lifecycle.log` present and writable | Auditing | **PASS** |
 | **29** | Configuration Backup Available | `.reg` backup files present in backup directory | Recovery | **PASS** |
-| **30** | Emergency Rollback Script Available | `disable_axiovital_kiosk.ps1` present | Recovery | **PASS** |
+| **30** | Emergency Rollback Script Available | `scripts/kiosk/disable_axiovital_kiosk.ps1` present | Recovery | **PASS** |
 | **31** | Trusted Platform Module (TPM) Present | `Get-Tpm` / PnP device check | Hardware | **PASS** |
 | **32** | UEFI Secure Boot Active | `Confirm-SecureBootUEFI` check | Hardware | **PASS** |
 

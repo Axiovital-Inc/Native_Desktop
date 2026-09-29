@@ -75,7 +75,7 @@ The architecture transforms the **existing designated operator session** into an
    - Allows controlled restart, diagnostic reporting, and authorized technician session exit.
 6. **Reversibility & Safe IT Management**:
    - Every policy modification is backed up to `C:\ProgramData\AxioVital\Kiosk\backup\` prior to enablement.
-   - An administrator can execute `disable_axiovital_kiosk.ps1` at any time to return the workstation to standard desktop operation.
+   - An administrator can execute `scripts/kiosk/disable_axiovital_kiosk.ps1` at any time to return the workstation to standard desktop operation.
    - The operator account is NEVER deleted — only its shell and policies are restored.
 
 ---

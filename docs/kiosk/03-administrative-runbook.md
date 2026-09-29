@@ -26,10 +26,10 @@ From an elevated (Run as Administrator) PowerShell prompt:
 
 ```powershell
 # Enable kiosk mode for the current user (run FROM the operator session, elevated):
-.\enable_axiovital_kiosk.ps1
+Native_Desktop\scripts\kiosk\enable_axiovital_kiosk.ps1
 
 # Or specify a different operator account (run from any admin session):
-.\enable_axiovital_kiosk.ps1 -OperatorUser "ClinicOperator"
+Native_Desktop\scripts\kiosk\enable_axiovital_kiosk.ps1 -OperatorUser "ClinicOperator"
 ```
 
 **What this does:**
@@ -101,7 +101,7 @@ The separate administrator account is the ultimate recovery mechanism:
 
 ### Option 1: Remote Desktop (RDP)
 1. Connect to the workstation via Remote Desktop using the admin account.
-2. Run `.\disable_axiovital_kiosk.ps1` to restore Explorer shell.
+2. Run `Native_Desktop\scripts\kiosk\disable_axiovital_kiosk.ps1` to restore Explorer shell.
 
 ### Option 2: Ctrl+Alt+Delete (if Switch User not hidden)
 1. Press **`Ctrl + Alt + Delete`** on the workstation keyboard.
@@ -112,7 +112,7 @@ The separate administrator account is the ultimate recovery mechanism:
 ### Option 3: Safe Mode
 1. Boot into Windows Safe Mode (shell overrides are ignored in Safe Mode).
 2. Log in as administrator.
-3. Run `.\recover_windows_shell.ps1` for emergency shell reset.
+3. Run `Native_Desktop\scripts\recovery\recover_windows_shell.ps1` for emergency shell reset.
 
 ### Step 3: Perform Maintenance
 The administrator logs into a standard Windows desktop with full File Explorer, Task Manager, PowerShell, and administrative rights.
@@ -125,12 +125,12 @@ All administrative actions require elevated privileges:
 
 ### 6.1. Verify All Security Controls
 ```powershell
-.\verify_axiovital_kiosk.ps1
+Native_Desktop\scripts\verification\verify_axiovital_kiosk.ps1
 ```
 
 ### 6.2. Disable Kiosk Mode (Full Rollback to Standard Desktop)
 ```powershell
-.\disable_axiovital_kiosk.ps1
+Native_Desktop\scripts\kiosk\disable_axiovital_kiosk.ps1
 ```
 
 The disable operation:
@@ -146,7 +146,7 @@ The disable operation:
 
 ### 6.3. Emergency Shell Recovery
 ```powershell
-.\recover_windows_shell.ps1
+Native_Desktop\scripts\recovery\recover_windows_shell.ps1
 ```
 
 ---
@@ -157,7 +157,7 @@ The disable operation:
 | :--- | :--- | :--- |
 | **AxioVital closes unexpectedly** | Unhandled exception | Supervisor automatically restarts within seconds. Check `C:\ProgramData\AxioVital\Kiosk\logs\kiosk-lifecycle.log`. |
 | **Black screen upon kiosk sign-in** | Binary path incorrect or missing | Supervisor enters hold mode, checking for binary every 30s. Sign in as admin via RDP or Safe Mode. Verify exe path. |
-| **Task Manager opens on operator account** | Policy hive not loaded during sign-in | Re-run `.\enable_axiovital_kiosk.ps1` to re-apply policies. |
+| **Task Manager opens on operator account** | Policy hive not loaded during sign-in | Re-run `Native_Desktop\scripts\kiosk\enable_axiovital_kiosk.ps1` to re-apply policies. |
 | **Maintenance console locked out** | Excessive invalid attempts | Wait 30 seconds for the rate-limit lockout to expire, then re-enter the correct credential. |
 | **Administrator cannot sign in** | Account locked or password expired | Boot into Windows Recovery Mode / Safe Mode or reset password via domain controller. |
 | **Cannot find disable script** | Running from operator session (no Explorer) | Use RDP from another machine or boot into Safe Mode to access the script. |

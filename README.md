@@ -173,10 +173,10 @@ AxioVital Native Desktop supports operating as a dedicated, locked-down hospital
 #### Via PowerShell (Recommended):
 ```powershell
 # Run PowerShell as Administrator — targets the current user:
-.\enable_axiovital_kiosk.ps1
+scripts\kiosk\enable_axiovital_kiosk.ps1
 
 # Or specify a different existing operator account:
-.\enable_axiovital_kiosk.ps1 -OperatorUser "ClinicOperator"
+scripts\kiosk\enable_axiovital_kiosk.ps1 -OperatorUser "ClinicOperator"
 ```
 
 #### Via GUI Installer:
@@ -202,13 +202,13 @@ Since the operator session has no Explorer shell, administrator recovery must us
 ### 4. Disabling Kiosk Mode (Administrator Rollback)
 ```powershell
 # Run PowerShell as Administrator (from admin session or Safe Mode):
-.\disable_axiovital_kiosk.ps1
+scripts\kiosk\disable_axiovital_kiosk.ps1
 ```
 This restores Explorer.exe as the shell, removes all lockdown policies, and preserves the operator account.
 
 ### 5. Running the 32-Point Verification Audit
 ```powershell
-.\verify_axiovital_kiosk.ps1
+scripts\verification\verify_axiovital_kiosk.ps1
 ```
 
 For detailed architectural, compatibility, and HIPAA compliance documentation, see:
