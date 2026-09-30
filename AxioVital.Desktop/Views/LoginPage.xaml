@@ -62,13 +62,11 @@
 
                 <!-- User Name Field -->
                 <TextBlock Text="User Name :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
-                <ComboBox
-                    x:Name="UserComboBox"
-                    IsEditable="True"
-                    Text="{Binding SelectedUser, Mode=TwoWay}"
-                    ItemsSource="{Binding Users}"
-                    SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                <TextBox
+                    x:Name="UserInput"
+                    Text="{Binding SelectedUser, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     KeyDown="OnInputKeyDown"
+                    PlaceholderText="username or email"
                     Width="260"
                     Height="26"
                     Padding="6,2,6,2"

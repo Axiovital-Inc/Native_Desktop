@@ -1,3 +1,4 @@
+using System;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
@@ -10,6 +11,7 @@ namespace AxioVital.Desktop.Services;
 /// </summary>
 public interface IApiClient
 {
+    event EventHandler? UnauthorizedResponseReceived;
     Task<TResponse?> GetAsync<TResponse>(string endpoint, CancellationToken cancellationToken = default);
     Task<TResponse?> PostAsync<TRequest, TResponse>(string endpoint, TRequest request, CancellationToken cancellationToken = default);
     void SetAuthToken(string token);
@@ -19,6 +21,7 @@ public interface IApiClient
 public class ApiClient : IApiClient
 {
     private readonly HttpClient _httpClient;
+    public event EventHandler? UnauthorizedResponseReceived;
 
     public ApiClient(IHttpClientFactory httpClientFactory)
     {
@@ -38,6 +41,11 @@ public class ApiClient : IApiClient
     public async Task<TResponse?> GetAsync<TResponse>(string endpoint, CancellationToken cancellationToken = default)
     {
         var response = await _httpClient.GetAsync(endpoint, cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+            return default;
+        }
         if (!response.IsSuccessStatusCode) return default;
         return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
     }
@@ -45,6 +53,11 @@ public class ApiClient : IApiClient
     public async Task<TResponse?> PostAsync<TRequest, TResponse>(string endpoint, TRequest request, CancellationToken cancellationToken = default)
     {
         var response = await _httpClient.PostAsJsonAsync(endpoint, request, cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        {
+            UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+            return default;
+        }
         if (!response.IsSuccessStatusCode) return default;
         return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
     }

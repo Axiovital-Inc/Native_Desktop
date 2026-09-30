@@ -1,14 +1,19 @@
+using AxioVital.Desktop.Models.Contracts;
+using AxioVital.Desktop.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
+using System.Threading.Tasks;
 
 namespace AxioVital.Desktop.Views;
 
 public sealed partial class NewPatientView : UserControl
 {
     public event EventHandler? CloseRequested;
+    public event EventHandler<PatientDto>? PatientCreated;
 
     public NewPatientView()
     {
@@ -115,5 +120,158 @@ public sealed partial class NewPatientView : UserControl
     {
         e.Handled = true;
         CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnCancelClick(object sender, RoutedEventArgs e)
+    {
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async void OnSavePatientClick(object sender, RoutedEventArgs e)
+    {
+        var first = InputFirstName?.Text?.Trim() ?? "";
+        var last = InputSurname?.Text?.Trim() ?? "";
+
+        if (string.IsNullOrWhiteSpace(first) || string.IsNullOrWhiteSpace(last))
+        {
+            SetStatus("First name and surname are required.", isError: true);
+            return;
+        }
+
+        DateTime dob = DateTime.Today.AddYears(-30);
+        if (InputDob != null && !string.IsNullOrWhiteSpace(InputDob.Text))
+        {
+            if (!DateTime.TryParse(InputDob.Text.Trim(), out dob))
+            {
+                SetStatus("Invalid date of birth. Format: DD/MM/YYYY or YYYY-MM-DD", isError: true);
+                return;
+            }
+        }
+
+        var patientService = App.Services.GetService<IPatientClientService>();
+        if (patientService == null)
+        {
+            SetStatus("Patient service is unavailable.", isError: true);
+            return;
+        }
+
+        SetStatus("Saving patient record to database...", isError: false);
+        if (ButtonSavePatient != null) ButtonSavePatient.IsEnabled = false;
+
+        var phone = !string.IsNullOrWhiteSpace(InputMobilePhone?.Text)
+            ? InputMobilePhone.Text.Trim()
+            : InputHomePhone?.Text?.Trim() ?? "";
+
+        var status = "Active";
+        if (ComboStatus?.SelectedItem is ComboBoxItem cItem && cItem.Content != null)
+        {
+            status = cItem.Content.ToString()!;
+        }
+
+        var referringDoctor = "";
+        if (ComboReferringDoctor?.SelectedItem is ComboBoxItem dItem && dItem.Content != null)
+        {
+            referringDoctor = dItem.Content.ToString()!;
+        }
+
+        var request = new PatientCreateRequest
+        {
+            FirstName = first,
+            LastName = last,
+            DateOfBirth = dob,
+            Gender = InputGender?.Text?.Trim() ?? "Unknown",
+            PhoneNumber = phone,
+            Email = InputEmail?.Text?.Trim() ?? "",
+            Address = InputAddressLine1?.Text?.Trim() ?? "",
+            City = InputSuburb?.Text?.Trim() ?? "",
+            State = InputState?.Text?.Trim() ?? "",
+            PostalCode = InputPostcode?.Text?.Trim() ?? "",
+            Status = status,
+            AttendingPhysician = referringDoctor,
+            Department = InputOccupation?.Text?.Trim() ?? "General Medicine",
+            AlertText = InputAlertText?.Text?.Trim(),
+            MedicareNo = InputMedicareNo?.Text?.Trim(),
+            InsuranceProvider = InputHealthFund?.Text?.Trim(),
+            InsurancePolicyNo = InputMembershipNo?.Text?.Trim()
+        };
+
+        try
+        {
+            var created = await patientService.CreatePatientAsync(request);
+            if (created != null)
+            {
+                SetStatus($"Patient saved successfully (MRN: {created.MedicalRecordNumber}).", isError: false);
+                await Task.Delay(500);
+                PatientCreated?.Invoke(this, created);
+                CloseRequested?.Invoke(this, EventArgs.Empty);
+            }
+            else
+            {
+                SetStatus("Failed to save patient. Please check authorization permissions.", isError: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Error saving patient: {ex.Message}", isError: true);
+        }
+        finally
+        {
+            if (ButtonSavePatient != null) ButtonSavePatient.IsEnabled = true;
+        }
+    }
+
+    public void ResetForm()
+    {
+        if (InputFirstName != null) InputFirstName.Text = "";
+        if (InputSurname != null) InputSurname.Text = "";
+        if (InputDob != null) InputDob.Text = DateTime.Today.AddYears(-25).ToString("dd/MM/yyyy");
+        if (InputGender != null) InputGender.Text = "Male";
+        if (InputKnownAs != null) InputKnownAs.Text = "";
+        if (InputAddressLine1 != null) InputAddressLine1.Text = "";
+        if (InputAddressLine2 != null) InputAddressLine2.Text = "";
+        if (InputSuburb != null) InputSuburb.Text = "MELBOURNE";
+        if (InputState != null) InputState.Text = "VIC";
+        if (InputPostcode != null) InputPostcode.Text = "3000";
+        if (InputHomePhone != null) InputHomePhone.Text = "";
+        if (InputMobilePhone != null) InputMobilePhone.Text = "";
+        if (InputEmail != null) InputEmail.Text = "";
+        if (InputMedicareNo != null) InputMedicareNo.Text = "";
+        if (InputHealthFund != null) InputHealthFund.Text = "";
+        if (InputMembershipNo != null) InputMembershipNo.Text = "";
+        if (InputAlertText != null) InputAlertText.Text = "No active clinical alerts";
+        if (SaveStatusText != null) SaveStatusText.Text = "";
+        if (WindowTitleText != null) WindowTitleText.Text = "New Patient - Patient Details";
+    }
+
+    public void LoadPatient(PatientDto patient)
+    {
+        if (InputFirstName != null) InputFirstName.Text = patient.FirstName;
+        if (InputSurname != null) InputSurname.Text = patient.LastName;
+        if (InputDob != null) InputDob.Text = patient.DateOfBirth.ToString("dd/MM/yyyy");
+        if (InputGender != null) InputGender.Text = patient.Gender;
+        if (InputRecordNo != null) InputRecordNo.Text = patient.MedicalRecordNumber;
+        if (InputAddressLine1 != null) InputAddressLine1.Text = patient.Address;
+        if (InputSuburb != null) InputSuburb.Text = patient.City;
+        if (InputState != null) InputState.Text = patient.State;
+        if (InputPostcode != null) InputPostcode.Text = patient.PostalCode;
+        if (InputMobilePhone != null) InputMobilePhone.Text = patient.PhoneNumber;
+        if (InputEmail != null) InputEmail.Text = patient.Email;
+        if (InputMedicareNo != null) InputMedicareNo.Text = patient.MedicareNo ?? "";
+        if (InputHealthFund != null) InputHealthFund.Text = patient.InsuranceProvider ?? "";
+        if (InputMembershipNo != null) InputMembershipNo.Text = patient.InsurancePolicyNo ?? "";
+        if (InputAlertText != null) InputAlertText.Text = patient.AlertText ?? "No active clinical alerts";
+        if (SaveStatusText != null) SaveStatusText.Text = "";
+        if (WindowTitleText != null) WindowTitleText.Text = $"{patient.FullName} - {patient.MedicalRecordNumber} - Patient Details";
+    }
+
+    private void SetStatus(string message, bool isError)
+    {
+        if (SaveStatusText != null)
+        {
+            SaveStatusText.Text = message;
+            SaveStatusText.Foreground = isError
+                ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 185, 28, 28))
+                : new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 21, 128, 61));
+        }
     }
 }

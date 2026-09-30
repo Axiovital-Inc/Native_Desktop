@@ -1,4 +1,5 @@
 using AxioVital.Desktop.Views;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
@@ -159,6 +160,21 @@ public sealed partial class MainWindow : Window
 
         // Launch initial view: AxioVital Millennium Login Page
         RootFrame.Navigate(typeof(LoginPage));
+
+        // Wire session expiration handling to navigate back to LoginPage with notification
+        var authService = App.Services.GetService<AxioVital.Desktop.Services.IAuthenticationService>();
+        if (authService != null)
+        {
+            authService.SessionExpired += (s, e) =>
+            {
+                this.DispatcherQueue.TryEnqueue(() =>
+                {
+                    var loginVm = App.Services.GetService<AxioVital.Desktop.ViewModels.LoginPageViewModel>();
+                    loginVm?.NotifySessionExpired();
+                    RootFrame.Navigate(typeof(LoginPage));
+                });
+            };
+        }
 
         // When running in enterprise kiosk mode, enforce locked full-screen borderless presentation
         if (App.IsKioskMode)

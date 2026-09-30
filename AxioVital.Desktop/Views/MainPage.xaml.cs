@@ -1,4 +1,5 @@
 using AxioVital.Desktop.Models;
+using AxioVital.Desktop.Models.Contracts;
 using AxioVital.Desktop.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
@@ -27,13 +28,37 @@ public partial class MainPage : Page
         // Hook up patient selection from patient list
         if (PatientListViewControl != null)
         {
-            PatientListViewControl.PatientSelected += (s, e) => ShowPatientProfileByName(e.PatientName);
+            PatientListViewControl.PatientSelected += (s, e) =>
+            {
+                if (e.Patient != null)
+                {
+                    ShowPatientProfile(e.Patient);
+                }
+                else
+                {
+                    ShowPatientProfileByName(e.PatientName);
+                }
+            };
+            PatientListViewControl.NewPatientRequested += (s, e) =>
+            {
+                PatientDetailsPopupControl?.ResetForm();
+                OpenPatientDetailsPopup();
+            };
         }
 
         // Hook up Patient Details F9 Popup events
         if (PatientDetailsPopupControl != null)
         {
             PatientDetailsPopupControl.CloseRequested += (s, e) => ClosePatientDetailsPopup();
+            PatientDetailsPopupControl.PatientCreated += async (s, newPatient) =>
+            {
+                ClosePatientDetailsPopup();
+                if (PatientListViewControl != null)
+                {
+                    await PatientListViewControl.LoadPatientsAsync();
+                }
+                ShowPatientProfile(newPatient);
+            };
         }
 
         // Hook up Bed Transfer Popup events
@@ -138,6 +163,7 @@ public partial class MainPage : Page
 
         this.Loaded += (s, e) =>
         {
+            UpdateUserIdentityDisplay();
             SearchBox?.Focus(FocusState.Programmatic);
             if (PatientProfileViewControl != null)
             {
@@ -2246,6 +2272,95 @@ public partial class MainPage : Page
     }
 
     private string _currentSelectedPatientName = "JOHN DOE";
+
+    public void ShowPatientProfile(PatientDto patient)
+    {
+        var profile = new PatientClinicalProfile
+        {
+            Name = patient.FullName,
+            Mrn = patient.MedicalRecordNumber,
+            Dob = patient.DateOfBirthFormatted,
+            Age = CalculateAge(patient.DateOfBirth),
+            Gender = patient.Gender,
+            BloodType = "A+",
+            Phone = patient.PhoneNumber,
+            Address = patient.Address,
+            Status = patient.Status,
+            AttendingMd = patient.AttendingPhysician ?? "Dr. Robert Axio, MD",
+            Allergies = "No Known Drug Allergies (NKDA)",
+            DoseWt = "Dose Wt: 70.000 kg",
+            HealtheLife = "Yes",
+            Clinic = !string.IsNullOrEmpty(patient.Department) ? $"Clinic: {patient.Department}" : "Clinic: General",
+            CodeStatus = "Code Status: Full Code",
+            Location = "Loc: Main Facility",
+            Nominee = "Nominee: Primary Contact",
+            Fin = $"Inpatient FIN: {patient.Id.ToString()[..8].ToUpperInvariant()}"
+        };
+
+        _currentSelectedPatientName = profile.Name;
+
+        UpdatePatientBanner(
+            name: profile.Name,
+            mrn: profile.Mrn,
+            dob: profile.Dob,
+            age: profile.Age,
+            sex: profile.Gender,
+            allergies: profile.Allergies,
+            doseWt: profile.DoseWt,
+            healthLife: profile.HealtheLife,
+            clinic: profile.Clinic,
+            codeStatus: profile.CodeStatus,
+            loc: profile.Location,
+            nominee: profile.Nominee,
+            fin: profile.Fin
+        );
+
+        if (PermanentFooterPatientText != null)
+        {
+            PermanentFooterPatientText.Text = $"Patient: {profile.Name} ( MRN: {profile.Mrn} )";
+        }
+
+        if (PatientProfileViewControl != null)
+        {
+            PatientProfileViewControl.SetPatient(profile);
+        }
+
+        ResetAllRibbonTabHighlights();
+        string tabTitle = $"Patient Profile: {profile.Name}";
+        OpenOrActivateTab("patient_profile", tabTitle, "Patient Profile", PatientProfileViewControl, isCloseable: false);
+    }
+
+    private static string CalculateAge(DateTime? dob)
+    {
+        if (!dob.HasValue) return "Unknown";
+        var today = DateTime.Today;
+        var age = today.Year - dob.Value.Year;
+        if (dob.Value.Date > today.AddYears(-age)) age--;
+        return $"{age} years";
+    }
+
+    public void UpdateUserIdentityDisplay()
+    {
+        var authService = App.Services.GetService<IAuthenticationService>();
+        if (authService != null && authService.CurrentUser != null)
+        {
+            var user = authService.CurrentUser;
+            if (LoggedInUserTextBlock != null)
+            {
+                LoggedInUserTextBlock.Text = !string.IsNullOrWhiteSpace(user.FullName) ? user.FullName : user.Email;
+            }
+            if (LoggedInUserRoleTextBlock != null)
+            {
+                var role = user.Roles.FirstOrDefault() ?? "Operator";
+                LoggedInUserRoleTextBlock.Text = role.ToUpperInvariant();
+            }
+        }
+        else
+        {
+            if (LoggedInUserTextBlock != null) LoggedInUserTextBlock.Text = "Not Logged In";
+            if (LoggedInUserRoleTextBlock != null) LoggedInUserRoleTextBlock.Text = "ANONYMOUS";
+        }
+    }
 
     public void ShowPatientProfileByName(string patientName)
     {

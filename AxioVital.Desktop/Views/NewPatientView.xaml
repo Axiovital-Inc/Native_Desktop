@@ -67,6 +67,8 @@
                 <RowDefinition Height="30" />
                 <!-- 1. Main Inner Form Content -->
                 <RowDefinition Height="*" />
+                <!-- 2. Dialog Action Bar -->
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- ==================== 0. AERO TITLE BAR ==================== -->
@@ -639,6 +641,17 @@
                     </Border>
                 </Grid>
             </Grid>
+
+            <!-- ==================== 2. DIALOG ACTION BAR (SAVE & CANCEL) ==================== -->
+            <Border Grid.Row="2" Background="#ECE9D8" BorderBrush="#85A9CB" BorderThickness="0,1,0,0" Padding="12,6,12,6" CornerRadius="0,0,5,5">
+                <Grid>
+                    <TextBlock x:Name="SaveStatusText" Foreground="#003399" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Left" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                        <Button x:Name="ButtonSavePatient" Content="Save / OK" Width="85" Height="23" Style="{StaticResource WinClassicButtonStyle}" Click="OnSavePatientClick" FontWeight="SemiBold" />
+                        <Button x:Name="ButtonCancel" Content="Cancel" Width="85" Height="23" Style="{StaticResource WinClassicButtonStyle}" Click="OnCancelClick" />
+                    </StackPanel>
+                </Grid>
+            </Border>
         </Grid>
     </Border>
 </UserControl>

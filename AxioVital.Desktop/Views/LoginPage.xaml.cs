@@ -33,9 +33,9 @@ public sealed partial class LoginPage : Page
         this.Loaded += (s, e) =>
         {
             // Set focus to Password box if username is already filled, else username
-            if (ViewModel.SelectedUser == "your user name here" || string.IsNullOrWhiteSpace(ViewModel.SelectedUser))
+            if (string.IsNullOrWhiteSpace(ViewModel.SelectedUser))
             {
-                UserComboBox?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+                UserInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
             }
             else
             {

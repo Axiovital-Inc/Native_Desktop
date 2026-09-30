@@ -1,5 +1,10 @@
+using System.Collections.Generic;
+
 namespace AxioVital.Desktop.Models;
 
+/// <summary>
+/// Domain model for clinical environments.
+/// </summary>
 public class LoginDomainModel
 {
     public string DomainName { get; set; } = "p115";
@@ -13,16 +18,5 @@ public class LoginDomainModel
         "p117 (Training)",
         "PROD",
         "DEV"
-    };
-
-    public static List<string> DefaultUsers => new()
-    {
-        "your user name here",
-        "Hospital Manager",
-        "System Administrator",
-        "Clinical Administrator",
-        "Dr. Alex Vance (Cardiology)",
-        "Dr. Sarah Jenkins (Neurology)",
-        "Nurse Supervisor"
     };
 }

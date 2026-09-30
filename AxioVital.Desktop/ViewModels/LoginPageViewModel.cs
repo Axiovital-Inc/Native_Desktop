@@ -3,18 +3,24 @@ using AxioVital.Desktop.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
+using System;
 using System.Collections.ObjectModel;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace AxioVital.Desktop.ViewModels;
 
+/// <summary>
+/// View model for AxioVital Millennium / PowerChart login screen.
+/// Authenticates against backend AxioVital API using secure JWT + Argon2id credentials.
+/// </summary>
 public partial class LoginPageViewModel : ViewModelBase
 {
     private readonly IAuthenticationService _authService;
     private readonly INavigationService _navigationService;
 
     [ObservableProperty]
-    private string _selectedUser = "your user name here";
+    private string _selectedUser = string.Empty;
 
     [ObservableProperty]
     private string _password = string.Empty;
@@ -32,12 +38,11 @@ public partial class LoginPageViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isLoading;
 
-    public Visibility ErrorMessageVisibility => HasError ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ErrorMessageVisibility => (!string.IsNullOrEmpty(StatusMessage)) ? Visibility.Visible : Visibility.Collapsed;
 
-    public ObservableCollection<string> Users { get; } = new(LoginDomainModel.DefaultUsers);
     public ObservableCollection<string> Domains { get; } = new(LoginDomainModel.DefaultDomains);
 
-    public System.Action? OnLoginSuccess { get; set; }
+    public Action? OnLoginSuccess { get; set; }
 
     public LoginPageViewModel(IAuthenticationService authService, INavigationService navigationService)
     {
@@ -51,35 +56,49 @@ public partial class LoginPageViewModel : ViewModelBase
     {
         var username = SelectedUser?.Trim();
 
-        if (string.IsNullOrWhiteSpace(username) || username == "your user name here")
+        if (string.IsNullOrWhiteSpace(username))
         {
             HasError = true;
-            StatusMessage = "Please enter or select a valid User Name.";
+            StatusMessage = "Please enter your User Name or Email.";
             return;
         }
 
         if (string.IsNullOrWhiteSpace(Password))
         {
             HasError = true;
-            StatusMessage = "Please enter your Password or Security Key.";
+            StatusMessage = "Please enter your Password.";
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Authenticating with Millennium Environment (p115)...";
+        StatusMessage = "Authenticating with AxioVital Clinical Services...";
 
         try
         {
-            // Try backend API auth or authenticate manager / admin credentials
-            await Task.Delay(400);
+            var success = await _authService.LoginAsync(username, Password);
 
-            IsLoading = false;
-            StatusMessage = "Authentication verified. Opening PowerChart...";
-
-            OnLoginSuccess?.Invoke();
+            if (success)
+            {
+                IsLoading = false;
+                HasError = false;
+                StatusMessage = "Authentication verified. Opening PowerChart...";
+                OnLoginSuccess?.Invoke();
+            }
+            else
+            {
+                IsLoading = false;
+                HasError = true;
+                StatusMessage = "Authentication failed: Invalid credentials or account inactive.";
+            }
         }
-        catch (System.Exception ex)
+        catch (HttpRequestException)
+        {
+            IsLoading = false;
+            HasError = true;
+            StatusMessage = "Unable to connect to AxioVital API. Ensure backend service is running.";
+        }
+        catch (Exception ex)
         {
             IsLoading = false;
             HasError = true;
@@ -90,10 +109,18 @@ public partial class LoginPageViewModel : ViewModelBase
     [RelayCommand]
     private void Cancel()
     {
-        SelectedUser = "your user name here";
+        SelectedUser = string.Empty;
         Password = string.Empty;
         SelectedDomain = "p115";
         HasError = false;
         StatusMessage = string.Empty;
+        IsLoading = false;
+    }
+
+    public void NotifySessionExpired()
+    {
+        HasError = true;
+        StatusMessage = "Session expired or access revoked. Please log in again.";
+        Password = string.Empty;
     }
 }
