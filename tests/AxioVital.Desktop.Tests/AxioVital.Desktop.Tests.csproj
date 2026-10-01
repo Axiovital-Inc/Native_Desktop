@@ -9,11 +9,13 @@
 
   <ItemGroup>
     <Compile Include="..\..\AxioVital.Desktop\Models\Contracts\*.cs" Link="Contracts\%(Filename)%(Extension)" />
+    <Compile Include="..\..\AxioVital.Desktop\Models\Contracts\Boundaries\*.cs" Link="Contracts\Boundaries\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\ApiClient.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\AuthenticationService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\PatientClientService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\IMaintenanceSecurityService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\MaintenanceSecurityService.cs" Link="Services\%(Filename)%(Extension)" />
+    <Compile Include="..\..\AxioVital.Desktop\Services\Boundaries\*.cs" Link="Services\Boundaries\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
