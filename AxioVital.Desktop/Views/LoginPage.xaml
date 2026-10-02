@@ -5,68 +5,186 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    Background="#08638A">
+    Background="#04608C">
 
-    <Grid Padding="28,24,28,20">
-        <!-- 1. Top Left Header Brand (AxioVital Wave + AxioVital Text) -->
+    <Page.Resources>
+
+        <!-- ComboBox Theme Brushes (Crisp White with Dark Border) -->
+        <SolidColorBrush x:Key="ComboBoxBackground" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxBackgroundFocused" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#333333" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#111111" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#111111" />
+        <SolidColorBrush x:Key="ComboBoxBorderBrushFocused" Color="#111111" />
+        <SolidColorBrush x:Key="ComboBoxForeground" Color="Black" />
+        <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="Black" />
+        <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="Black" />
+        <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="Black" />
+        <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#000000" />
+        <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundPointerOver" Color="#000000" />
+        <SolidColorBrush x:Key="ComboBoxPlaceHolderForegroundFocused" Color="#000000" />
+
+        <!-- ComboBox DropDown / Popup Brushes -->
+        <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#333333" />
+
+        <!-- ComboBox Item Highlights (Classic Windows Blue on Selection/Hover) -->
+        <SolidColorBrush x:Key="ComboBoxItemBackground" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#1E62D0" />
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#1E62D0" />
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#1E62D0" />
+        <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#1E62D0" />
+        <SolidColorBrush x:Key="ComboBoxItemForeground" Color="Black" />
+        <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="White" />
+
+        <!-- ComboBoxItem Style -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="8,2,8,2" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="Segoe UI, Arial" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+
+        <!-- PasswordBox / TextBox Theme Brushes -->
+        <SolidColorBrush x:Key="TextControlBackground" Color="White" />
+        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="White" />
+        <SolidColorBrush x:Key="TextControlBorderBrush" Color="#333333" />
+        <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#111111" />
+        <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#111111" />
+        <SolidColorBrush x:Key="TextControlForeground" Color="Black" />
+        <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="Black" />
+        <SolidColorBrush x:Key="TextControlForegroundFocused" Color="Black" />
+
+        <!-- Button Theme Brushes (Classic Gray) -->
+        <SolidColorBrush x:Key="ButtonBackground" Color="#D4D0C8" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#DFDCD5" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#C4C0B8" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="#404040" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#222222" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#111111" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="Black" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="Black" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="Black" />
+    </Page.Resources>
+
+    <Grid Padding="24,24,24,20">
+        <!-- 1. Top Left Header Brand (Globe Icon + AxioVital Text) -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="8">
-            <Viewbox Width="34" Height="26" VerticalAlignment="Center">
-                <Canvas Width="100" Height="75">
-                    <!-- 4 AxioVital Curves in White -->
-                    <Path Fill="White" Data="M 12 12 C 30 6, 70 6, 88 12 C 82 17, 72 17, 60 14 C 42 10, 25 10, 16 16 Z" />
-                    <Path Fill="White" Data="M 10 28 C 30 20, 70 20, 90 28 C 84 33, 74 33, 60 30 C 42 26, 25 26, 14 32 Z" />
-                    <Path Fill="White" Data="M 8 44 C 30 35, 70 35, 92 44 C 86 49, 76 49, 60 46 C 42 42, 25 42, 12 48 Z" />
-                    <Path Fill="White" Data="M 6 60 C 30 50, 70 50, 94 60 C 88 65, 78 65, 60 62 C 42 58, 25 58, 10 64 Z" />
-                </Canvas>
-            </Viewbox>
+            <Image
+                Source="ms-appx:///Assets/environment-icon.png"
+                Width="18"
+                Height="18"
+                VerticalAlignment="Center"
+                Stretch="Uniform" />
             <TextBlock
                 Text="AxioVital"
                 Foreground="White"
-                FontSize="22"
+                FontSize="16.5"
                 FontWeight="Bold"
                 VerticalAlignment="Center"
                 FontFamily="Segoe UI, Arial" />
         </StackPanel>
 
-        <!-- 1b. Top Right Workstation Maintenance & Exit Button -->
-        <Button HorizontalAlignment="Right" VerticalAlignment="Top"
-                Background="Transparent" BorderThickness="0" Padding="8,4"
+        <!-- 1b. Top Right Actions: Developer Bypass & Workstation Maintenance / Exit -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="8">
+            <!-- Developer Direct Login Bypass Button -->
+            <Button
+                Command="{Binding BypassLoginCommand}"
+                Background="#064869"
+                Foreground="#E1F2FB"
+                BorderBrush="#257299"
+                BorderThickness="1"
+                Padding="10,4"
+                CornerRadius="0"
+                ToolTipService.ToolTip="Bypass login and open workstation directly as Administrator (Offline / Dev Mode)">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE7EF;" FontSize="12" Foreground="#8FD3F4" />
+                    <TextBlock Text="Developer Bypass" FontSize="11.5" FontWeight="SemiBold" Foreground="#E1F2FB" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <!-- Workstation Maintenance & Exit Button -->
+            <Button
+                Background="#064869"
+                Foreground="#B0D5EB"
+                BorderBrush="#257299"
+                BorderThickness="1"
+                Padding="10,4"
+                CornerRadius="0"
                 Click="OnMaintenanceButtonClick"
                 ToolTipService.ToolTip="Workstation Maintenance &amp; Exit (Ctrl+Shift+M)">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <FontIcon Glyph="&#xE72E;" FontSize="13" Foreground="#B0D5EB"/>
-                <TextBlock Text="Maintenance / Exit" FontSize="11" Foreground="#B0D5EB" VerticalAlignment="Center"/>
-            </StackPanel>
-        </Button>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="#B0D5EB" />
+                    <TextBlock Text="Maintenance / Exit" FontSize="11.5" Foreground="#B0D5EB" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
 
-        <!-- 2. Main Center Content (AxioVital Millennium Form) -->
+        <!-- 2. Main Center Content (AxioVital Environment™ Form) -->
         <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-20,0,0">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Millennium Title -->
-            <TextBlock
-                Grid.Row="0"
-                Text="AxioVital Millennium®"
-                Foreground="#68A1BF"
-                FontSize="36"
-                FontWeight="Bold"
-                HorizontalAlignment="Center"
-                FontFamily="Segoe UI, Arial"
-                Margin="0,0,0,26" />
+            <!-- AxioVital Environment™ Title with 3D Embossed Effect -->
+            <Grid Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,26">
+                <!-- Drop shadow (bottom-right) -->
+                <TextBlock
+                    Text="AxioVital Environment&#x2122;"
+                    Foreground="#034563"
+                    FontSize="32"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Center"
+                    FontFamily="Segoe UI, Arial"
+                    Margin="1.5,1.5,0,0" />
+
+                <!-- Highlight (top-left) -->
+                <TextBlock
+                    Text="AxioVital Environment&#x2122;"
+                    Foreground="#78A5BA"
+                    FontSize="32"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Center"
+                    FontFamily="Segoe UI, Arial"
+                    Margin="-1,-1,0,0" />
+
+                <!-- Main Face -->
+                <TextBlock
+                    Text="AxioVital Environment&#x2122;"
+                    Foreground="#5B8DA5"
+                    FontSize="32"
+                    FontWeight="Bold"
+                    HorizontalAlignment="Center"
+                    FontFamily="Segoe UI, Arial" />
+            </Grid>
 
             <!-- Login Form Container -->
             <StackPanel Grid.Row="1" Width="260" HorizontalAlignment="Center">
 
                 <!-- User Name Field -->
-                <TextBlock Text="User Name :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
-                <TextBox
+                <TextBlock
+                    Text="User Name :"
+                    Foreground="White"
+                    FontSize="12.5"
+                    FontWeight="Normal"
+                    Margin="0,0,0,3"
+                    FontFamily="Segoe UI, Arial" />
+                <ComboBox
                     x:Name="UserInput"
-                    Text="{Binding SelectedUser, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    ItemsSource="{Binding AvailableUsers}"
+                    SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                    SelectionChanged="UserInput_SelectionChanged"
                     KeyDown="OnInputKeyDown"
-                    PlaceholderText="username or email"
                     Width="260"
                     Height="26"
                     Padding="6,2,6,2"
@@ -79,7 +197,13 @@
                     Margin="0,0,0,12" />
 
                 <!-- Password Field -->
-                <TextBlock Text="Password :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
+                <TextBlock
+                    Text="Password :"
+                    Foreground="White"
+                    FontSize="12.5"
+                    FontWeight="Normal"
+                    Margin="0,0,0,3"
+                    FontFamily="Segoe UI, Arial" />
                 <PasswordBox
                     x:Name="PasswordInput"
                     PasswordChanged="PasswordInput_PasswordChanged"
@@ -96,7 +220,13 @@
                     Margin="0,0,0,12" />
 
                 <!-- Domain Field -->
-                <TextBlock Text="Domain :" Foreground="White" FontSize="12.5" FontWeight="Normal" Margin="0,0,0,3" />
+                <TextBlock
+                    Text="Domain :"
+                    Foreground="White"
+                    FontSize="12.5"
+                    FontWeight="Normal"
+                    Margin="0,0,0,3"
+                    FontFamily="Segoe UI, Arial" />
                 <ComboBox
                     ItemsSource="{Binding Domains}"
                     SelectedItem="{Binding SelectedDomain, Mode=TwoWay}"
@@ -104,7 +234,7 @@
                     Height="26"
                     Padding="6,2,6,2"
                     HorizontalAlignment="Stretch"
-                    Background="#DCD8CF"
+                    Background="White"
                     Foreground="Black"
                     CornerRadius="0"
                     BorderBrush="#333333"
@@ -131,10 +261,11 @@
                         Padding="0"
                         Background="#D4D0C8"
                         Foreground="Black"
-                        BorderBrush="#333333"
+                        BorderBrush="#404040"
                         BorderThickness="1"
                         CornerRadius="0"
-                        FontSize="11.5"
+                        FontSize="12"
+                        FontFamily="Segoe UI, Arial"
                         FontWeight="Normal" />
 
                     <Button
@@ -145,22 +276,60 @@
                         Padding="0"
                         Background="#D4D0C8"
                         Foreground="Black"
-                        BorderBrush="#333333"
+                        BorderBrush="#404040"
                         BorderThickness="1"
                         CornerRadius="0"
-                        FontSize="11.5"
+                        FontSize="12"
+                        FontFamily="Segoe UI, Arial"
                         FontWeight="Normal" />
                 </StackPanel>
+
+                <!-- Developer Direct Login Bypass Button on Form -->
+                <Button
+                    Content="⚡ Direct Login (Developer Bypass)"
+                    Command="{Binding BypassLoginCommand}"
+                    HorizontalAlignment="Center"
+                    Margin="0,14,0,0"
+                    Padding="12,4"
+                    Background="#054A6E"
+                    Foreground="#A8D8F0"
+                    BorderBrush="#257299"
+                    BorderThickness="1"
+                    CornerRadius="0"
+                    FontSize="11"
+                    FontFamily="Segoe UI, Arial"
+                    ToolTipService.ToolTip="Skip backend authentication and enter clinical workstation directly as Developer / Administrator" />
 
             </StackPanel>
         </Grid>
 
-        <!-- 3. Bottom Left Footer Section (PowerChart Branding & Notice) -->
+        <!-- 3. Bottom Left Footer Section (Operating Environment Branding & Notice) -->
         <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Spacing="2" MaxWidth="720">
-            <TextBlock Text="PowerChart" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,2" />
-            <TextBlock Text="© 2026 AxioVital Corporation. All rights reserved." Foreground="#8BB3CB" FontSize="10" Margin="0,0,0,1" />
-            <TextBlock Text="Access and use of this solution system (including components thereof) require, and are governed by, license(s) from AxioVital Corporation." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
-            <TextBlock Text="Unauthorized use, access, reproduction, display or distribution of any portion of this solution or the data contained therein may result in severe civil damages and criminal penalties. Further information may be found in Help About." Foreground="#7AA5BD" FontSize="9" TextWrapping="Wrap" />
+            <TextBlock
+                Text="Operating Environment"
+                Foreground="White"
+                FontSize="15"
+                FontWeight="Bold"
+                FontFamily="Segoe UI, Arial"
+                Margin="0,0,0,2" />
+            <TextBlock
+                Text="© 2026 AxioVital Corporation. All rights reserved."
+                Foreground="#8BB3CB"
+                FontSize="9.5"
+                FontFamily="Segoe UI, Arial"
+                Margin="0,0,0,1" />
+            <TextBlock
+                Text="Access and use of this solution system (including components thereof) require, and are governed by, license(s) from AxioVital Corporation."
+                Foreground="#7AA5BD"
+                FontSize="8.5"
+                FontFamily="Segoe UI, Arial"
+                TextWrapping="Wrap" />
+            <TextBlock
+                Text="Unauthorized use, access, reproduction, display or distribution of any portion of this solution or the data contained therein may result in severe civil damages and criminal penalties. Further Information may be found in Help/About."
+                Foreground="#7AA5BD"
+                FontSize="8.5"
+                FontFamily="Segoe UI, Arial"
+                TextWrapping="Wrap" />
         </StackPanel>
     </Grid>
 </Page>

@@ -700,7 +700,7 @@
         </Grid>
 
         <!-- ==================== 5. DEEP BLUE PATIENT DEMOGRAPHIC BANNER ==================== -->
-        <Grid x:Name="PatientDemographicBanner" Grid.Row="5" Background="#064875" Padding="12,5,12,5" MinHeight="54">
+        <Grid x:Name="PatientDemographicBanner" Grid.Row="5" Visibility="Collapsed" Background="#004B7C" Padding="12,5,12,5" MinHeight="54">
             <Grid.ColumnDefinitions>
                 <!-- 0. Avatar + Name & Allergies -->
                 <ColumnDefinition Width="Auto" />
@@ -720,7 +720,7 @@
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
                 <!-- White Circular User Avatar -->
                 <Border Width="34" Height="34" CornerRadius="17" Background="White" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE77B;" FontSize="20" Foreground="#064875" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <FontIcon Glyph="&#xE77B;" FontSize="20" Foreground="#004B7C" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel VerticalAlignment="Center" Spacing="1">
                     <TextBlock x:Name="BannerPatientNameText" Text="JOHN DOE" Foreground="White" FontSize="13" FontWeight="Bold" />
@@ -733,28 +733,28 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1.5" Margin="0,0,14,0">
                 <TextBlock x:Name="BannerDobText" Text="DOB: 3/22/1984" Foreground="#D1E3F0" FontSize="11.5" />
                 <TextBlock x:Name="BannerDoseWeightText" Text="Dose Wt: 80.000 kg (04/25/2021)" Foreground="#D1E3F0" FontSize="11.5" />
-                <TextBlock x:Name="BannerHealtheLifeText" Text="HealthLife: No" Foreground="#D1E3F0" FontSize="11.5" />
+                <TextBlock x:Name="BannerHealtheLifeText" Text="HealtheLife: No" Foreground="#D1E3F0" FontSize="11.5" />
             </StackPanel>
 
             <!-- Column 2: Age, LTD, Clinic -->
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1.5" Margin="0,0,14,0">
                 <TextBlock x:Name="BannerAgeText" Text="Age: 39 years" Foreground="#D1E3F0" FontSize="11.5" />
-                <TextBlock x:Name="BannerLtdText" Text="LTD:" Foreground="#D1E3F0" FontSize="11.5" />
-                <TextBlock x:Name="BannerClinicText" Text="Clinic: 01XTQ" Foreground="#D1E3F0" FontSize="11.5" />
+                <TextBlock x:Name="BannerLtdText" Text="LTD" Foreground="#D1E3F0" FontSize="11.5" />
+                <TextBlock x:Name="BannerClinicText" Text="Clinic: O1XTQ" Foreground="#D1E3F0" FontSize="11.5" />
             </StackPanel>
 
             <!-- Column 3: Sex, Code Status, Loc -->
             <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="1.5" Margin="0,0,14,0">
                 <TextBlock x:Name="BannerSexText" Text="Sex: Female" Foreground="#D1E3F0" FontSize="11.5" />
                 <TextBlock x:Name="BannerCodeStatusText" Text="Code Status: Active" Foreground="#D1E3F0" FontSize="11.5" />
-                <TextBlock x:Name="BannerLocText" Text="Loc: GLW 01" Foreground="#D1E3F0" FontSize="11.5" />
+                <TextBlock x:Name="BannerLocText" Text="Loc: GLW-01" Foreground="#D1E3F0" FontSize="11.5" />
             </StackPanel>
 
             <!-- Column 4: MRN, Nominee, Inpatient FIN -->
             <StackPanel Grid.Column="4" VerticalAlignment="Center" Spacing="1.5" Margin="0,0,10,0">
                 <TextBlock x:Name="BannerMrnText" Text="MRN: AVX-SL-A1H4XE" Foreground="#D1E3F0" FontSize="11.5" />
                 <TextBlock x:Name="BannerNomineeText" Text="Nominee: Mr. Ajan singh" Foreground="#D1E3F0" FontSize="11.5" />
-                <TextBlock x:Name="BannerFinText" Text="Inpatient FIN: 00096526415 [Admit Dt: 10/6/2020 3:14:12 PM CDT]" Foreground="#D1E3F0" FontSize="11.5" />
+                <TextBlock x:Name="BannerFinText" Text="Inpatient FIN: 00096528415 [Admit Dt: 10/8/2020 3:14:12 PM CDT]" Foreground="#D1E3F0" FontSize="11.5" />
             </StackPanel>
 
             <!-- Column 5: Vertical Separator & Hamburger Button -->

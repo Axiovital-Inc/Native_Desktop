@@ -456,7 +456,7 @@
 
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <RadioButton x:Name="FormDermalYes" Content="Yes" FontSize="12" Foreground="#333333" Height="20" MinWidth="0" Padding="6,0,0,0" />
-                                <RadioButton x:Name="FormDermalNo" Content="No" IsChecked="True" FontSize="12" Foreground="#333333" Height="20" MinWidth="0" Padding="6,0,0,0" />
+                                <RadioButton x:Name="FormDermalNo" Content="No" FontSize="12" Foreground="#333333" Height="20" MinWidth="0" Padding="6,0,0,0" />
                                 <RadioButton x:Name="FormDermalUnknown" Content="Unknown" FontSize="12" Foreground="#333333" Height="20" MinWidth="0" Padding="6,0,0,0" />
                             </StackPanel>
                         </Grid>
@@ -511,7 +511,7 @@
                         <!-- Section: Other Comments with Bright Yellow Highlights -->
                         <StackPanel Spacing="10">
                             <!-- Bright Yellow Banner -->
-                            <Border Background="#FFEE00" Padding="8,3,8,3" HorizontalAlignment="Left" CornerRadius="0">
+                            <Border Background="#FFFF00" Padding="8,3,8,3" HorizontalAlignment="Left" CornerRadius="0">
                                 <TextBlock Text="Other Comments" Foreground="#000000" FontSize="12" FontWeight="Bold" />
                             </Border>
 
@@ -522,14 +522,14 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <Border Grid.Column="0" Background="#FFEE00" Padding="4,2,4,2" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="0">
+                                <Border Grid.Column="0" Background="#FFFF00" Padding="4,2,4,2" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="0">
                                     <TextBlock Text="Other Comments:" Foreground="#000000" FontSize="12" FontWeight="Bold" />
                                 </Border>
 
                                 <Grid Grid.Column="1" Width="380" HorizontalAlignment="Left">
                                     <TextBox x:Name="FormOtherCommentsBox"
                                              Height="68"
-                                             Text="I am signing this report at the direction of administration, in the absence of AxioVital Surgeon 1."
+                                             Text="I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1."
                                              TextWrapping="Wrap"
                                              AcceptsReturn="True"
                                              Foreground="#111827"

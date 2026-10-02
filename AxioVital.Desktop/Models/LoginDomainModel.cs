@@ -7,16 +7,16 @@ namespace AxioVital.Desktop.Models;
 /// </summary>
 public class LoginDomainModel
 {
-    public string DomainName { get; set; } = "p115";
-    public string Description { get; set; } = "Production Clinical Environment (p115)";
+    public string DomainName { get; set; } = "PROD";
+    public string Description { get; set; } = "Production Clinical Environment (PROD)";
     public bool IsActive { get; set; } = true;
 
     public static List<string> DefaultDomains => new()
     {
+        "PROD",
         "p115",
         "p116 (Staging)",
         "p117 (Training)",
-        "PROD",
         "DEV"
     };
 }

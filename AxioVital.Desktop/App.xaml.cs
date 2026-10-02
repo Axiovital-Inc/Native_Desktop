@@ -73,9 +73,18 @@ public partial class App : Application
                       ?? Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") 
                       ?? "Production";
 
+            var defaultSettings = new System.Collections.Generic.Dictionary<string, string?>
+            {
+                { "Api:BaseUrl", "http://localhost:5000/api/" },
+                { "Api:TimeoutSeconds", "30" },
+                { "Kiosk:Enabled", "false" },
+                { "Serilog:MinimumLevel:Default", "Information" }
+            };
+
             Configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .AddInMemoryCollection(defaultSettings)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
                 .AddJsonFile($"appsettings.{env}.json", optional: true, reloadOnChange: true)
                 .AddEnvironmentVariables("AXIOVITAL_")
                 .Build();
@@ -159,9 +168,25 @@ public partial class App : Application
 
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
-        Log.Fatal(e.Exception, "Unhandled XAML exception in AxioVital Desktop");
-        Log.CloseAndFlush();
-        ShowNativeError("Unhandled XAML Error", e.Exception?.ToString() ?? "Unknown XAML Exception");
+        var ex = e.Exception;
+        var details = ex == null ? "Unknown XAML Exception" :
+            $"{ex.GetType().FullName} (0x{ex.HResult:X8}): {ex.Message}\n\nStack:\n{ex.StackTrace}\n\nInner: {ex.InnerException?.ToString()}";
+
+        try
+        {
+            var crashPath = Path.Combine(AppContext.BaseDirectory, "startup_crash.log");
+            File.WriteAllText(crashPath, $"{DateTime.UtcNow:O}\n{details}");
+        }
+        catch { }
+
+        try
+        {
+            Log.Fatal(ex, "Unhandled XAML exception in AxioVital Desktop: {Details}", details);
+            Log.CloseAndFlush();
+        }
+        catch { }
+
+        ShowNativeError("Unhandled XAML Error", details);
         e.Handled = true;
     }
 
@@ -169,8 +194,20 @@ public partial class App : Application
     {
         if (e.ExceptionObject is Exception ex)
         {
-            Log.Fatal(ex, "Unhandled AppDomain exception in AxioVital Desktop");
-            Log.CloseAndFlush();
+            try
+            {
+                var crashPath = Path.Combine(AppContext.BaseDirectory, "startup_crash.log");
+                File.WriteAllText(crashPath, $"{DateTime.UtcNow:O}\n{ex}");
+            }
+            catch { }
+
+            try
+            {
+                Log.Fatal(ex, "Unhandled AppDomain exception in AxioVital Desktop");
+                Log.CloseAndFlush();
+            }
+            catch { }
+
             ShowNativeError("Unhandled AppDomain Error", ex.ToString());
         }
     }

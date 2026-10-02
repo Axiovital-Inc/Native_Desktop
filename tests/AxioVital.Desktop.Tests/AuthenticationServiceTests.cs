@@ -168,4 +168,23 @@ public class AuthenticationServiceTests
         _authService.IsAuthenticated.Should().BeFalse();
         _authService.CurrentToken.Should().BeNull();
     }
+
+    [Theory]
+    [InlineData("Dr. Herman Stewart", "Dr. Herman", "Stewart", "Physician")]
+    [InlineData("Dr. R. Sharma", "Dr. R.", "Sharma", "Physician")]
+    [InlineData("Dr. K. Iyer", "Dr. K.", "Iyer", "Physician")]
+    [InlineData("Nurse Jenkins", "Nurse", "Jenkins", "Nurse")]
+    [InlineData("Administrator", "System", "Administrator", "Administrator")]
+    public void LoginBypass_WithUserRole_SetsCorrectIdentityAndRoles(string inputUser, string expectedFirst, string expectedLast, string expectedRole)
+    {
+        _authService.LoginBypass(inputUser);
+
+        _authService.IsAuthenticated.Should().BeTrue();
+        _authService.CurrentUser.Should().NotBeNull();
+        _authService.CurrentUser!.FirstName.Should().Be(expectedFirst);
+        _authService.CurrentUser.LastName.Should().Be(expectedLast);
+        _authService.HasRole(expectedRole).Should().BeTrue();
+        _authService.HasPermission("Patient.Read").Should().BeTrue();
+        _authService.HasPermission("Clinical.All").Should().BeTrue();
+    }
 }

@@ -179,6 +179,12 @@ if (Test-Path $assetsSource) {
     Write-Host "       Copied Assets to publish directory." -ForegroundColor Green
 }
 
+# Copy appsettings configurations to publish directory
+Get-ChildItem -Path $projectDir -Filter "appsettings*.json" | ForEach-Object {
+    Copy-Item $_.FullName $publishDir -Force
+    Write-Host "       Copied $($_.Name) to publish directory." -ForegroundColor Green
+}
+
 # --- Step 6: Create SmartScreen Unblock Launcher in Publish Folder ---
 $launcherPath = Join-Path $publishDir "Run-AxioVital.bat"
 $launcherContent = @"

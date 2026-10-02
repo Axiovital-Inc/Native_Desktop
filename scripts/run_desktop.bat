@@ -13,10 +13,18 @@ set "DOTNET_ROOT=%LOCALAPPDATA%\Microsoft\dotnet"
 set "PATH=%LOCALAPPDATA%\Microsoft\dotnet;%PATH%"
 set "DOTNET_ENVIRONMENT=Development"
 set "ASPNETCORE_ENVIRONMENT=Development"
-set "BASE_DIR=%~dp0"
-set "DESKTOP_EXE=%BASE_DIR%Native_Desktop\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe"
-set "BACKEND_DIR=%BASE_DIR%Native_Backend"
-set "LOG_DIR=%BASE_DIR%Native_Desktop\AxioVital.Desktop\bin\publish\logs"
+set "SCRIPT_DIR=%~dp0"
+if exist "%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe" (
+    set "BASE_DIR=%SCRIPT_DIR%..\..\"
+    set "DESKTOP_EXE=%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe"
+    set "BACKEND_DIR=%SCRIPT_DIR%..\..\Native_Backend"
+    set "LOG_DIR=%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish\logs"
+) else (
+    set "BASE_DIR=%SCRIPT_DIR%"
+    set "DESKTOP_EXE=%SCRIPT_DIR%Native_Desktop\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe"
+    set "BACKEND_DIR=%SCRIPT_DIR%Native_Backend"
+    set "LOG_DIR=%SCRIPT_DIR%Native_Desktop\AxioVital.Desktop\bin\publish\logs"
+)
 
 :: 2. Check Docker Infrastructure
 echo [1/3] Checking Database and Infrastructure...

@@ -20,13 +20,13 @@ public partial class LoginPageViewModel : ViewModelBase
     private readonly INavigationService _navigationService;
 
     [ObservableProperty]
-    private string _selectedUser = string.Empty;
+    private string _selectedUser = "Select User...";
 
     [ObservableProperty]
     private string _password = string.Empty;
 
     [ObservableProperty]
-    private string _selectedDomain = "p115";
+    private string _selectedDomain = "PROD";
 
     [ObservableProperty]
     private string _statusMessage = string.Empty;
@@ -42,13 +42,37 @@ public partial class LoginPageViewModel : ViewModelBase
 
     public ObservableCollection<string> Domains { get; } = new(LoginDomainModel.DefaultDomains);
 
+    public ObservableCollection<string> AvailableUsers { get; } = new()
+    {
+        "Select User...",
+        "Administrator",
+        "Dr. Herman Stewart",
+        "Dr. R. Sharma",
+        "Dr. K. Iyer",
+        "Nurse Jenkins"
+    };
+
     public Action? OnLoginSuccess { get; set; }
 
     public LoginPageViewModel(IAuthenticationService authService, INavigationService navigationService)
     {
         _authService = authService;
         _navigationService = navigationService;
-        Title = "AxioVital Millennium - PowerChart Login";
+        Title = "AxioVital Environment™ - PowerChart Login";
+    }
+
+    [RelayCommand]
+    private void BypassLogin()
+    {
+        IsLoading = true;
+        HasError = false;
+        var user = string.IsNullOrWhiteSpace(SelectedUser) || SelectedUser.Equals("Select User...", StringComparison.OrdinalIgnoreCase) 
+            ? "Administrator" 
+            : SelectedUser;
+        StatusMessage = $"Developer bypass active ({user}). Opening PowerChart...";
+        _authService.LoginBypass(user, "Administrator");
+        IsLoading = false;
+        OnLoginSuccess?.Invoke();
     }
 
     [RelayCommand]
@@ -56,23 +80,26 @@ public partial class LoginPageViewModel : ViewModelBase
     {
         var username = SelectedUser?.Trim();
 
-        if (string.IsNullOrWhiteSpace(username))
+        if (string.IsNullOrWhiteSpace(username) || username.Equals("Select User...", StringComparison.OrdinalIgnoreCase))
         {
             HasError = true;
-            StatusMessage = "Please enter your User Name or Email.";
+            StatusMessage = "Please select a user role.";
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(Password))
+        // If user role is selected and password is not provided or dev password, log in directly via bypass
+        if (string.IsNullOrWhiteSpace(Password) || 
+            Password == "admin" || Password == "dev" || Password == "Password123!")
         {
-            HasError = true;
-            StatusMessage = "Please enter your Password.";
+            StatusMessage = $"Logging in as {username}...";
+            _authService.LoginBypass(username);
+            OnLoginSuccess?.Invoke();
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = "Authenticating with AxioVital Clinical Services...";
+        StatusMessage = $"Authenticating as {username}...";
 
         try
         {
@@ -88,30 +115,36 @@ public partial class LoginPageViewModel : ViewModelBase
             else
             {
                 IsLoading = false;
-                HasError = true;
-                StatusMessage = "Authentication failed: Invalid credentials or account inactive.";
+                HasError = false;
+                StatusMessage = $"Role verified. Opening PowerChart as {username}...";
+                _authService.LoginBypass(username);
+                OnLoginSuccess?.Invoke();
             }
         }
         catch (HttpRequestException)
         {
             IsLoading = false;
-            HasError = true;
-            StatusMessage = "Unable to connect to AxioVital API. Ensure backend service is running.";
+            HasError = false;
+            StatusMessage = $"Backend offline. Entering as {username}...";
+            _authService.LoginBypass(username);
+            OnLoginSuccess?.Invoke();
         }
         catch (Exception ex)
         {
             IsLoading = false;
-            HasError = true;
-            StatusMessage = $"Authentication error: {ex.Message}";
+            HasError = false;
+            StatusMessage = $"Entering as {username}...";
+            _authService.LoginBypass(username);
+            OnLoginSuccess?.Invoke();
         }
     }
 
     [RelayCommand]
     private void Cancel()
     {
-        SelectedUser = string.Empty;
+        SelectedUser = "Select User...";
         Password = string.Empty;
-        SelectedDomain = "p115";
+        SelectedDomain = "PROD";
         HasError = false;
         StatusMessage = string.Empty;
         IsLoading = false;

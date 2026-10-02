@@ -169,11 +169,20 @@ public partial class MainPage : Page
             {
                 PatientProfileViewControl.MedicationListRequested += (sender, args) => OpenMedicationListPopup();
             }
+            if (PatientActionsMenuButton != null)
+            {
+                PatientActionsMenuButton.Click += (sender, args) => ToggleCernerFocusView();
+            }
         };
 
         this.KeyDown += (s, e) =>
         {
-            if (e.Key == Windows.System.VirtualKey.F12)
+            if (e.Key == Windows.System.VirtualKey.F11)
+            {
+                ToggleCernerFocusView();
+                e.Handled = true;
+            }
+            else if (e.Key == Windows.System.VirtualKey.F12)
             {
                 if (IsDeveloperPanelOpen)
                 {
@@ -258,6 +267,20 @@ public partial class MainPage : Page
         {
             AnimateViewEntrance(fe);
         }
+    }
+
+    private bool _isCernerFocusView = false;
+
+    public void ToggleCernerFocusView()
+    {
+        _isCernerFocusView = !_isCernerFocusView;
+        var vis = _isCernerFocusView ? Visibility.Collapsed : Visibility.Visible;
+
+        if (TopRibbonBarGrid != null) TopRibbonBarGrid.Visibility = vis;
+        if (SubNavBarGrid != null) SubNavBarGrid.Visibility = vis;
+        if (CategoryBarGrid != null) CategoryBarGrid.Visibility = vis;
+        if (TabStripBarGrid != null) TabStripBarGrid.Visibility = vis;
+        if (PermanentFooterBar != null) PermanentFooterBar.Visibility = vis;
     }
 
     private void AnimateViewEntrance(FrameworkElement element)
@@ -2253,7 +2276,7 @@ public partial class MainPage : Page
         }
     }
 
-    public void UpdatePatientBanner(string name, string mrn = "AVX-SL-A1H4XE", string dob = "3/22/1984", string age = "39 years", string sex = "Female", string allergies = "Allergies: shellfish", string doseWt = "Dose Wt: 80.000 kg (04/25/2021)", string healthLife = "HealtheLife: No", string ltd = "LTD:", string clinic = "Clinic: 01XTQ", string codeStatus = "Code Status: Active", string loc = "Loc: GLW-01", string nominee = "Nominee: Mr. Ajan singh", string fin = "Inpatient FIN: 00095526415 [Admit Dt: 10/6/2020 3:14:12 PM CDT]")
+    public void UpdatePatientBanner(string name, string mrn = "AVX-SL-A1H4XE", string dob = "3/22/1984", string age = "39 years", string sex = "Female", string allergies = "Allergies: shellfish", string doseWt = "Dose Wt: 80.000 kg (04/25/2021)", string healthLife = "HealtheLife: No", string ltd = "LTD", string clinic = "Clinic: O1XTQ", string codeStatus = "Code Status: Active", string loc = "Loc: GLW-01", string nominee = "Nominee: Mr. Ajan singh", string fin = "Inpatient FIN: 00096528415 [Admit Dt: 10/8/2020 3:14:12 PM CDT]")
     {
         if (BannerPatientNameText != null) BannerPatientNameText.Text = name;
         if (BannerAllergiesText != null) BannerAllergiesText.Text = allergies;
@@ -2405,6 +2428,69 @@ public partial class MainPage : Page
     public PatientClinicalProfile GetClinicalProfileForPatient(string query)
     {
         string norm = (query ?? "JOHN DOE").Trim().ToUpperInvariant();
+
+        if (norm.Contains("JOHN") || norm.Contains("DOE") || string.IsNullOrWhiteSpace(query))
+        {
+            return new PatientClinicalProfile
+            {
+                Name = "JOHN DOE",
+                Mrn = "AVX-SL-A1H4XE",
+                Dob = "3/22/1984",
+                Age = "39 years",
+                Gender = "Female",
+                BloodType = "A+",
+                Phone = "(416) 555-0192",
+                Address = "742 Evergreen Terrace, Toronto, ON",
+                Status = "Active Inpatient",
+                AttendingMd = "Dr. Sarah Miller, MD",
+                Allergies = "Allergies: shellfish",
+                DoseWt = "Dose Wt: 80.000 kg (04/25/2021)",
+                HealtheLife = "HealtheLife: No",
+                Clinic = "Clinic: O1XTQ",
+                CodeStatus = "Code Status: Active",
+                Location = "Loc: GLW-01",
+                Nominee = "Nominee: Mr. Ajan singh",
+                Fin = "Inpatient FIN: 00096528415 [Admit Dt: 10/8/2020 3:14:12 PM CDT]",
+                ImplantLot = "",
+                DermalMatrix = "",
+                OpDescription = "",
+                Comments = "",
+                OtherComments = "I am signing this report at the direction of administration, in the absence of Cerner Surgeon 1.",
+                Notes = new List<(string, string, string, string)>
+                {
+                    ("Post-Operative Progress Note", "Today 08:30 AM", "Dr. Sarah Miller, MD", "Patient is alert, oriented x4. Surgical site clean, dry and intact. Pain well controlled on oral analgesics. Tolerating regular diet."),
+                    ("Pre-Anesthetic Evaluation", "Yesterday 04:15 PM", "Dr. Alan Reed, MD (Anesthesiology)", "ASA Class II. Airway Mallampati Class 1. No contraindications to general endotracheal anesthesia."),
+                    ("Nursing Admission Assessment", "10/06/2025 03:30 PM", "Jane Doe, RN", "Vitals stable upon unit arrival. Fall risk assessment score: Low. Allergy bracelet applied.")
+                },
+                AllergyList = new List<(string, string, string, string)>
+                {
+                    ("Shellfish", "Anaphylaxis / Hives", "Severe", "Food"),
+                    ("Penicillin", "Maculopapular Rash", "Moderate", "Drug"),
+                    ("Latex", "Contact Dermatitis", "Mild", "Environmental")
+                },
+                Diagnoses = new List<(string, string, string, string, string)>
+                {
+                    ("K40.90", "Unilateral inguinal hernia, without obstruction or gangrene", "Principal", "10/06/2025", "Active"),
+                    ("I10", "Essential (primary) hypertension", "Chronic", "04/12/2018", "Active"),
+                    ("E78.5", "Hyperlipidemia, unspecified", "Secondary", "09/19/2020", "Active")
+                },
+                Medications = new List<(string, string, string, string, string)>
+                {
+                    ("Cefazolin IV", "2 g", "Intravenous", "Q8H x 3 doses", "Active"),
+                    ("Acetaminophen PO", "650 mg", "Oral", "Q6H PRN Pain", "Active"),
+                    ("Lisinopril PO", "10 mg", "Oral", "Daily (Morning)", "Active"),
+                    ("Enoxaparin SubQ", "40 mg", "Subcutaneous", "Daily (DVT Prophylaxis)", "Active")
+                },
+                Histories = new List<(string, string)>
+                {
+                    ("Past Medical History", "Hypertension (diagnosed 2018), Hyperlipidemia."),
+                    ("Past Surgical History", "Appendectomy (2004), Right knee arthroscopy (2015)."),
+                    ("Family History", "Father: Myocardial infarction at age 62. Mother: Type 2 Diabetes."),
+                    ("Social History", "Non-smoker, occasional social alcohol, denies illicit substances.")
+                },
+                Insurance = ("Sun Life Financial Healthcare", "POL-99281-01", "GRP-7741", "Self (John Doe)", "Comprehensive Major Medical")
+            };
+        }
 
         if (norm.Contains("MOCK") || norm.Contains("AXIO"))
         {

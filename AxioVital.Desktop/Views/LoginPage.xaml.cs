@@ -32,16 +32,23 @@ public sealed partial class LoginPage : Page
 
         this.Loaded += (s, e) =>
         {
-            // Set focus to Password box if username is already filled, else username
-            if (string.IsNullOrWhiteSpace(ViewModel.SelectedUser))
-            {
-                UserInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
-            }
-            else
-            {
-                PasswordInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
-            }
+            UserInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
         };
+    }
+
+    private void UserInput_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox cb && cb.SelectedItem is string selected && !string.IsNullOrWhiteSpace(selected))
+        {
+            if (ViewModel != null)
+            {
+                ViewModel.SelectedUser = selected;
+                if (!selected.Equals("Select User...", StringComparison.OrdinalIgnoreCase))
+                {
+                    PasswordInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+                }
+            }
+        }
     }
 
     private void PasswordInput_PasswordChanged(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
@@ -56,6 +63,11 @@ public sealed partial class LoginPage : Page
     {
         if (e.Key == VirtualKey.Enter)
         {
+            if (sender is ComboBox cb && cb.IsEditable && !string.IsNullOrWhiteSpace(cb.Text))
+            {
+                ViewModel.SelectedUser = cb.Text.Trim();
+            }
+
             if (ViewModel.LoginCommand.CanExecute(null))
             {
                 ViewModel.LoginCommand.Execute(null);

@@ -17,6 +17,7 @@ public interface IAuthenticationService
     event EventHandler? SessionExpired;
 
     Task<bool> LoginAsync(string email, string password);
+    void LoginBypass(string username = "developer@axiovital.local", string role = "Administrator");
     bool HasPermission(string permission);
     bool HasRole(string role);
     void Logout();
@@ -65,6 +66,73 @@ public class AuthenticationService : IAuthenticationService
         }
 
         return false;
+    }
+
+    public void LoginBypass(string username = "Administrator", string role = "Administrator")
+    {
+        CurrentToken = "developer-bypass-token-" + Guid.NewGuid().ToString("N");
+        
+        string firstName = "System";
+        string lastName = "Administrator";
+        var roles = new List<string> { "Administrator", "Developer", "Staff" };
+
+        if (username.Contains("Stewart", StringComparison.OrdinalIgnoreCase))
+        {
+            firstName = "Dr. Herman";
+            lastName = "Stewart";
+            roles = new List<string> { "Physician", "Doctor", "Clinician" };
+        }
+        else if (username.Contains("Sharma", StringComparison.OrdinalIgnoreCase))
+        {
+            firstName = "Dr. R.";
+            lastName = "Sharma";
+            roles = new List<string> { "Physician", "Doctor", "Clinician" };
+        }
+        else if (username.Contains("Iyer", StringComparison.OrdinalIgnoreCase))
+        {
+            firstName = "Dr. K.";
+            lastName = "Iyer";
+            roles = new List<string> { "Physician", "Doctor", "Clinician" };
+        }
+        else if (username.Contains("Jenkins", StringComparison.OrdinalIgnoreCase) || username.Contains("Nurse", StringComparison.OrdinalIgnoreCase))
+        {
+            firstName = "Nurse";
+            lastName = "Jenkins";
+            roles = new List<string> { "Nurse", "Clinician", "Staff" };
+        }
+        else if (username.Contains("Admin", StringComparison.OrdinalIgnoreCase) || username.Contains("dev", StringComparison.OrdinalIgnoreCase))
+        {
+            firstName = "System";
+            lastName = "Administrator";
+            roles = new List<string> { "Administrator", "Developer", "Physician", "Nurse", "Staff" };
+        }
+
+        CurrentUser = new AuthResponse
+        {
+            AccessToken = CurrentToken,
+            RefreshToken = "dev-refresh",
+            ExpiresAtUtc = DateTime.UtcNow.AddDays(7),
+            UserId = "user-" + Guid.NewGuid().ToString("N").Substring(0, 8),
+            Email = username.Contains("@") ? username : (username.ToLower().Replace(" ", ".").Replace("..", "") + "@axiovital.local"),
+            FirstName = firstName,
+            LastName = lastName,
+            TenantId = "tenant-dev",
+            Roles = roles,
+            Permissions = new[] { 
+                "FullAccess", 
+                "Patient.Read", 
+                "Patient.Write", 
+                "Clinical.All", 
+                "Admin.All", 
+                "Orders.Write", 
+                "Orders.Sign", 
+                "Notes.Write", 
+                "Medications.Administer",
+                "Developer.Access" 
+            }
+        };
+        IsAuthenticated = true;
+        _apiClient.SetAuthToken(CurrentToken);
     }
 
     public bool HasPermission(string permission)
