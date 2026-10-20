@@ -77,8 +77,17 @@
     </Page.Resources>
 
     <Grid Padding="24,24,24,20">
-        <!-- 1. Top Left Header Brand (Globe Icon + AxioVital Text) -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="8">
+        <!-- 1. Top Left Header Brand (Removed per user request) -->
+        <StackPanel Visibility="Collapsed" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="8">
+            <Button
+                Click="OnBackToWelcomeClick"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="6,4"
+                CornerRadius="4"
+                ToolTipService.ToolTip="Return to Welcome Screen">
+                <FontIcon Glyph="&#xE72B;" FontSize="13" Foreground="#B0DCF4" />
+            </Button>
             <Image
                 Source="ms-appx:///Assets/environment-icon.png"
                 Width="18"
@@ -94,10 +103,11 @@
                 FontFamily="Segoe UI, Arial" />
         </StackPanel>
 
-        <!-- 1b. Top Right Actions: Developer Bypass & Workstation Maintenance / Exit -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="8">
-            <!-- Developer Direct Login Bypass Button -->
+        <!-- 1b. Top Right Actions: Workstation Maintenance / Exit -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="8" Margin="0,0,140,0">
+            <!-- Developer Direct Login Bypass Button (Removed per user request) -->
             <Button
+                Visibility="Collapsed"
                 Command="{Binding BypassLoginCommand}"
                 Background="#064869"
                 Foreground="#E1F2FB"
@@ -284,8 +294,9 @@
                         FontWeight="Normal" />
                 </StackPanel>
 
-                <!-- Developer Direct Login Bypass Button on Form -->
+                <!-- Developer Direct Login Bypass Button on Form (Removed per user request) -->
                 <Button
+                    Visibility="Collapsed"
                     Content="⚡ Direct Login (Developer Bypass)"
                     Command="{Binding BypassLoginCommand}"
                     HorizontalAlignment="Center"

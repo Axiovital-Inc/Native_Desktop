@@ -98,6 +98,9 @@ public sealed partial class MainWindow : Window
     private const int SW_SHOW = 5;
 
     private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    private const uint SWP_NOSIZE = 0x0001;
+    private const uint SWP_NOMOVE = 0x0002;
+    private const uint SWP_NOZORDER = 0x0004;
     private const uint SWP_SHOWWINDOW = 0x0040;
     private const uint SWP_FRAMECHANGED = 0x0020;
 
@@ -136,6 +139,14 @@ public sealed partial class MainWindow : Window
         }
         catch { }
 
+        // Configure modern unified title bar (flush at screen top, matching Antigravity structure)
+        try
+        {
+            this.ExtendsContentIntoTitleBar = true;
+            SetTitleBarTheme(true);
+        }
+        catch { }
+
         // Install global low-level keyboard hook
         _hookProc = HookCallback;
         _keyboardHookId = SetHook(_hookProc);
@@ -158,8 +169,8 @@ public sealed partial class MainWindow : Window
             RestoreWindowsTaskbar();
         };
 
-        // Launch initial view: AxioVital Millennium Login Page
-        RootFrame.Navigate(typeof(LoginPage));
+        // Launch initial view: AxioVital Welcome Screen
+        RootFrame.Navigate(typeof(WelcomePage));
 
         // Wire session expiration handling to navigate back to LoginPage with notification
         var authService = App.Services.GetService<AxioVital.Desktop.Services.IAuthenticationService>();
@@ -197,11 +208,101 @@ public sealed partial class MainWindow : Window
                 }
             };
         }
+
+        // Keep top ribbon and caption button visibility in sync with window presenter state
+        this.AppWindow.Changed += (s, e) =>
+        {
+            if (e.DidPresenterChange)
+            {
+                if (this.AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen || App.IsKioskMode)
+                {
+                    HideTitleBarCaptionButtons();
+                }
+                else
+                {
+                    bool isDark = !(RootFrame?.Content is Views.MainPage);
+                    SetTitleBarTheme(isDark);
+                }
+            }
+
+            if (e.DidSizeChange || e.DidPresenterChange)
+            {
+                if (RootFrame?.Content is Views.MainPage mp)
+                {
+                    mp.UpdateTitleBarRightInset();
+                }
+            }
+        };
     }
 
     public void NavigateTo(Type pageType)
     {
         RootFrame.Navigate(pageType);
+        if (this.AppWindow?.Presenter.Kind == AppWindowPresenterKind.FullScreen || App.IsKioskMode)
+        {
+            HideTitleBarCaptionButtons();
+        }
+    }
+
+    public void HideTitleBarCaptionButtons()
+    {
+        try
+        {
+            if (AppWindowTitleBar.IsCustomizationSupported() && this.AppWindow?.TitleBar != null)
+            {
+                var titleBar = this.AppWindow.TitleBar;
+                titleBar.ButtonForegroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonHoverForegroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonPressedForegroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonInactiveForegroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonHoverBackgroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonPressedBackgroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            }
+        }
+        catch { }
+    }
+
+    public void SetTitleBarTheme(bool isDarkTheme)
+    {
+        try
+        {
+            if (AppWindowTitleBar.IsCustomizationSupported() && this.AppWindow?.TitleBar != null)
+            {
+                if (this.AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen || App.IsKioskMode)
+                {
+                    HideTitleBarCaptionButtons();
+                    return;
+                }
+
+                var titleBar = this.AppWindow.TitleBar;
+                titleBar.ExtendsContentIntoTitleBar = true;
+                titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+                titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+
+                if (isDarkTheme)
+                {
+                    titleBar.ButtonForegroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 204, 204, 204);
+                    titleBar.ButtonHoverBackgroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 50, 50, 54);
+                    titleBar.ButtonHoverForegroundColor = Microsoft.UI.Colors.White;
+                    titleBar.ButtonPressedBackgroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 35, 35, 38);
+                    titleBar.ButtonPressedForegroundColor = Microsoft.UI.Colors.White;
+                    titleBar.ButtonInactiveForegroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 120, 120, 120);
+                }
+                else
+                {
+                    // Clean light theme caption buttons for white / #F2F3F5 navbar
+                    titleBar.ButtonForegroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 33, 37, 41);
+                    titleBar.ButtonHoverBackgroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 226, 230, 234);
+                    titleBar.ButtonHoverForegroundColor = Microsoft.UI.Colors.Black;
+                    titleBar.ButtonPressedBackgroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 208, 212, 218);
+                    titleBar.ButtonPressedForegroundColor = Microsoft.UI.Colors.Black;
+                    titleBar.ButtonInactiveForegroundColor = Microsoft.UI.ColorHelper.FromArgb(255, 130, 135, 140);
+                }
+            }
+        }
+        catch { }
     }
 
     private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
@@ -635,35 +736,93 @@ public sealed partial class MainWindow : Window
         catch { }
     }
 
-    public void ToggleFullScreen()
+    public void EnterFullScreen()
     {
-        if (App.IsKioskMode)
+        try
         {
-            // In enterprise kiosk mode, cannot toggle out of fullscreen
-            return;
-        }
+            // 1. Completely hide caption buttons in WinUI 3 AppWindowTitleBar
+            HideTitleBarCaptionButtons();
 
-        if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen)
-        {
-            AppWindow.SetPresenter(AppWindowPresenterKind.Default);
+            // 2. Set AppWindow Presenter to FullScreen
+            if (this.AppWindow != null && this.AppWindow.Presenter.Kind != AppWindowPresenterKind.FullScreen)
+            {
+                this.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+            }
+
+            // 3. Strip Win32 styles so Windows DWM does not draw caption buttons
+            int style = GetWindowLong(_hwnd, GWL_STYLE);
+            style &= ~WS_SYSMENU;
+            style &= ~WS_MINIMIZEBOX;
+            style &= ~WS_MAXIMIZEBOX;
+            style &= ~WS_CAPTION;
+            SetWindowLong(_hwnd, GWL_STYLE, style);
+            SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+
+            // 4. Update active MainPage layout if present
+            if (RootFrame?.Content is Views.MainPage mp)
+            {
+                if (!mp.IsPageFullScreen)
+                {
+                    mp.EnterPageFullScreen();
+                }
+                else
+                {
+                    mp.UpdateTitleBarRightInset();
+                }
+            }
         }
-        else
-        {
-            AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-        }
+        catch { }
     }
 
     public void ExitFullScreen()
     {
-        if (App.IsKioskMode)
+        if (App.IsKioskMode) return;
+
+        try
         {
-            // Suppressed in enterprise kiosk mode
-            return;
+            // 1. Restore AppWindow Presenter to Default
+            if (this.AppWindow != null && this.AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen)
+            {
+                this.AppWindow.SetPresenter(AppWindowPresenterKind.Default);
+            }
+
+            // 2. Restore Win32 styles
+            int style = GetWindowLong(_hwnd, GWL_STYLE);
+            style |= WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_CAPTION;
+            SetWindowLong(_hwnd, GWL_STYLE, style);
+            SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+
+            // 3. Restore caption button theme
+            bool isDark = !(RootFrame?.Content is Views.MainPage);
+            SetTitleBarTheme(isDark);
+
+            // 4. Update active MainPage layout if present
+            if (RootFrame?.Content is Views.MainPage mp)
+            {
+                if (mp.IsPageFullScreen)
+                {
+                    mp.ExitPageFullScreen();
+                }
+                else
+                {
+                    mp.UpdateTitleBarRightInset();
+                }
+            }
         }
+        catch { }
+    }
+
+    public void ToggleFullScreen()
+    {
+        if (App.IsKioskMode) return;
 
         if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen)
         {
-            AppWindow.SetPresenter(AppWindowPresenterKind.Default);
+            ExitFullScreen();
+        }
+        else
+        {
+            EnterFullScreen();
         }
     }
 
@@ -728,6 +887,12 @@ public sealed partial class MainWindow : Window
                     e.Handled = true;
                     return;
                 }
+                if (mainPage.IsPageFullScreen)
+                {
+                    mainPage.ExitPageFullScreen();
+                    e.Handled = true;
+                    return;
+                }
             }
 
             if (App.IsKioskMode)
@@ -759,6 +924,11 @@ public sealed partial class MainWindow : Window
                 mainPage.TogglePersonSearch();
                 e.Handled = true;
             }
+        }
+        else if (e.Key == VirtualKey.F11)
+        {
+            ToggleFullScreen();
+            e.Handled = true;
         }
         else if (e.Key == VirtualKey.Q && Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
         {

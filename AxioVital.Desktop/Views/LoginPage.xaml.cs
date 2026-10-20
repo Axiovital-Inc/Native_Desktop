@@ -32,6 +32,7 @@ public sealed partial class LoginPage : Page
 
         this.Loaded += (s, e) =>
         {
+            App.MainWindowInstance?.SetTitleBarTheme(true);
             UserInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
         };
     }
@@ -79,5 +80,20 @@ public sealed partial class LoginPage : Page
     private void OnMaintenanceButtonClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
         App.MainWindowInstance?.ToggleMaintenanceConsole();
+    }
+
+    private void OnBackToWelcomeClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        if (this.Frame != null)
+        {
+            if (this.Frame.CanGoBack)
+            {
+                this.Frame.GoBack();
+            }
+            else
+            {
+                this.Frame.Navigate(typeof(WelcomePage));
+            }
+        }
     }
 }

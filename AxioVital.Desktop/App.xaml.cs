@@ -164,6 +164,7 @@ public partial class App : Application
         services.AddTransient<HomeViewModel>();
         services.AddTransient<LoginViewModel>();
         services.AddTransient<LoginPageViewModel>();
+        services.AddTransient<WelcomeViewModel>();
     }
 
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)

@@ -18,8 +18,13 @@ $csprojPath = Join-Path $projectDir "AxioVital.Desktop.csproj"
 $publishDir = Join-Path $projectDir "bin\publish"
 
 # Ensure dotnet is on PATH
-$env:DOTNET_ROOT = "$env:LOCALAPPDATA\Microsoft\dotnet"
-$env:Path = "$env:LOCALAPPDATA\Microsoft\dotnet;$env:Path"
+if (Test-Path "$env:LOCALAPPDATA\dotnet\dotnet.exe") {
+    $env:DOTNET_ROOT = "$env:LOCALAPPDATA\dotnet"
+    $env:Path = "$env:LOCALAPPDATA\dotnet;$env:Path"
+} elseif (Test-Path "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe") {
+    $env:DOTNET_ROOT = "$env:LOCALAPPDATA\Microsoft\dotnet"
+    $env:Path = "$env:LOCALAPPDATA\Microsoft\dotnet;$env:Path"
+}
 
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host "  AxioVital Desktop Build Script" -ForegroundColor Cyan

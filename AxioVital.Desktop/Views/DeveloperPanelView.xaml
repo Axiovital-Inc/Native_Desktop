@@ -339,8 +339,8 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- Bottom Left: Circular Badge 'N' -->
-                    <Border Grid.Row="1" Padding="12,8">
+                    <!-- Bottom Left: Circular Badge 'N' (Removed per user request) -->
+                    <Border Visibility="Collapsed" Grid.Row="1" Padding="12,8">
                         <Border Width="26" Height="26" Background="#1E1E1E" CornerRadius="13" HorizontalAlignment="Left">
                             <TextBlock Text="N" FontSize="12" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>

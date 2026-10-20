@@ -163,6 +163,26 @@ public partial class MainPage : Page
 
         this.Loaded += (s, e) =>
         {
+            try
+            {
+                if (App.MainWindowInstance != null && AppTitleDragArea != null)
+                {
+                    App.MainWindowInstance.SetTitleBar(AppTitleDragArea);
+                }
+                UpdateTitleBarRightInset();
+                App.MainWindowInstance?.SetTitleBarTheme(false);
+
+                if (this.XamlRoot != null)
+                {
+                    this.XamlRoot.Changed += (sender, args) => UpdateTitleBarRightInset();
+                }
+                if (TopRibbonBarGrid != null)
+                {
+                    TopRibbonBarGrid.SizeChanged += (sender, args) => UpdateTitleBarRightInset();
+                }
+            }
+            catch { }
+
             UpdateUserIdentityDisplay();
             SearchBox?.Focus(FocusState.Programmatic);
             if (PatientProfileViewControl != null)
@@ -179,7 +199,7 @@ public partial class MainPage : Page
         {
             if (e.Key == Windows.System.VirtualKey.F11)
             {
-                ToggleCernerFocusView();
+                OnFullScreenButtonClick(this, new RoutedEventArgs());
                 e.Handled = true;
             }
             else if (e.Key == Windows.System.VirtualKey.F12)
@@ -202,6 +222,11 @@ public partial class MainPage : Page
             else if (e.Key == Windows.System.VirtualKey.Escape && IsCarePathwaysOpen)
             {
                 CloseCarePathwaysView();
+                e.Handled = true;
+            }
+            else if (e.Key == Windows.System.VirtualKey.Escape && _isPageFullScreen)
+            {
+                ExitPageFullScreen();
                 e.Handled = true;
             }
         };
@@ -769,6 +794,89 @@ public partial class MainPage : Page
         // Placeholder for admin
     }
 
+    private void OnFullScreenButtonClick(object sender, RoutedEventArgs e)
+    {
+        TogglePageFullScreen();
+    }
+
+    private void OnQuickSearchButtonClick(object sender, RoutedEventArgs e)
+    {
+        ToggleQuickPanel();
+    }
+
+    private void OnMoreOptionsButtonClick(object sender, RoutedEventArgs e)
+    {
+        ToggleDeveloperPanel();
+    }
+
+    public void ToggleDeveloperPanel()
+    {
+        if (IsDeveloperPanelOpen)
+        {
+            CloseDeveloperPanel();
+        }
+        else
+        {
+            OpenDeveloperPanel();
+        }
+    }
+
+    public void UpdateTitleBarRightInset()
+    {
+        try
+        {
+            bool isFullScreenOrKiosk = App.IsKioskMode ||
+                (App.MainWindowInstance?.AppWindow?.Presenter.Kind == Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen) ||
+                _isPageFullScreen;
+
+            if (isFullScreenOrKiosk)
+            {
+                if (CaptionControlsSpacerCol != null)
+                {
+                    CaptionControlsSpacerCol.Width = new GridLength(0);
+                }
+                if (CaptionButtonsSpacer != null)
+                {
+                    CaptionButtonsSpacer.Width = 0;
+                    CaptionButtonsSpacer.Visibility = Visibility.Collapsed;
+                }
+                if (TopRibbonRightPanel != null)
+                {
+                    TopRibbonRightPanel.Margin = new Thickness(0, 0, 8, 0);
+                }
+            }
+            else
+            {
+                double insetDips = 188;
+                if (App.MainWindowInstance?.AppWindow?.TitleBar != null)
+                {
+                    int physicalRightInset = App.MainWindowInstance.AppWindow.TitleBar.RightInset;
+                    if (physicalRightInset > 0)
+                    {
+                        double scale = this.XamlRoot?.RasterizationScale ?? 1.25;
+                        double calculatedDips = physicalRightInset / scale;
+                        insetDips = Math.Max(160, Math.Ceiling(calculatedDips));
+                    }
+                }
+
+                if (CaptionControlsSpacerCol != null)
+                {
+                    CaptionControlsSpacerCol.Width = new GridLength(insetDips);
+                }
+                if (CaptionButtonsSpacer != null)
+                {
+                    CaptionButtonsSpacer.Width = insetDips;
+                    CaptionButtonsSpacer.Visibility = Visibility.Visible;
+                }
+                if (TopRibbonRightPanel != null)
+                {
+                    TopRibbonRightPanel.Margin = new Thickness(0, 0, 10, 0);
+                }
+            }
+        }
+        catch { }
+    }
+
     private void OnNotificationsTabPointerPressed(object sender, PointerRoutedEventArgs e)
     {
         ShowNotificationsView();
@@ -1056,33 +1164,57 @@ public partial class MainPage : Page
 
     private bool _isPageFullScreen = false;
 
+    public bool IsPageFullScreen => _isPageFullScreen;
+
     private void OnFullScreenPointerPressed(object sender, PointerRoutedEventArgs e)
     {
         TogglePageFullScreen();
     }
 
-    public void TogglePageFullScreen()
+    public void EnterPageFullScreen()
     {
-        _isPageFullScreen = !_isPageFullScreen;
+        _isPageFullScreen = true;
 
-        var vis = _isPageFullScreen ? Visibility.Collapsed : Visibility.Visible;
-        if (TopRibbonBarGrid != null) TopRibbonBarGrid.Visibility = vis;
-        if (SubNavBarGrid != null) SubNavBarGrid.Visibility = vis;
-        if (CategoryBarGrid != null) CategoryBarGrid.Visibility = vis;
-        if (DarkHeaderBarGrid != null) DarkHeaderBarGrid.Visibility = vis;
-        if (TabStripBarGrid != null) TabStripBarGrid.Visibility = vis;
+        if (TopRibbonBarGrid != null) TopRibbonBarGrid.Visibility = Visibility.Collapsed;
+        if (SubNavBarGrid != null) SubNavBarGrid.Visibility = Visibility.Collapsed;
+        if (CategoryBarGrid != null) CategoryBarGrid.Visibility = Visibility.Collapsed;
+        if (DarkHeaderBarGrid != null) DarkHeaderBarGrid.Visibility = Visibility.Collapsed;
+        if (TabStripBarGrid != null) TabStripBarGrid.Visibility = Visibility.Collapsed;
+        if (PermanentFooterBar != null) PermanentFooterBar.Visibility = Visibility.Collapsed;
+
+        if (App.MainWindowInstance != null && App.MainWindowInstance.AppWindow?.Presenter.Kind != Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen)
+        {
+            App.MainWindowInstance.EnterFullScreen();
+        }
     }
 
     public void ExitPageFullScreen()
     {
+        _isPageFullScreen = false;
+
+        if (TopRibbonBarGrid != null) TopRibbonBarGrid.Visibility = Visibility.Visible;
+        if (SubNavBarGrid != null) SubNavBarGrid.Visibility = Visibility.Visible;
+        if (CategoryBarGrid != null) CategoryBarGrid.Visibility = Visibility.Visible;
+        if (DarkHeaderBarGrid != null) DarkHeaderBarGrid.Visibility = Visibility.Visible;
+        if (TabStripBarGrid != null) TabStripBarGrid.Visibility = Visibility.Visible;
+        if (PermanentFooterBar != null) PermanentFooterBar.Visibility = Visibility.Visible;
+
+        if (App.MainWindowInstance != null && App.MainWindowInstance.AppWindow?.Presenter.Kind == Microsoft.UI.Windowing.AppWindowPresenterKind.FullScreen)
+        {
+            App.MainWindowInstance.ExitFullScreen();
+        }
+        UpdateTitleBarRightInset();
+    }
+
+    public void TogglePageFullScreen()
+    {
         if (_isPageFullScreen)
         {
-            _isPageFullScreen = false;
-            if (TopRibbonBarGrid != null) TopRibbonBarGrid.Visibility = Visibility.Visible;
-            if (SubNavBarGrid != null) SubNavBarGrid.Visibility = Visibility.Visible;
-            if (CategoryBarGrid != null) CategoryBarGrid.Visibility = Visibility.Visible;
-            if (DarkHeaderBarGrid != null) DarkHeaderBarGrid.Visibility = Visibility.Visible;
-            if (TabStripBarGrid != null) TabStripBarGrid.Visibility = Visibility.Visible;
+            ExitPageFullScreen();
+        }
+        else
+        {
+            EnterPageFullScreen();
         }
     }
 
@@ -1289,6 +1421,15 @@ public partial class MainPage : Page
 
     private void OnTopRibbonHelpFlyoutOpened(object sender, object e)
     {
+        if (TopRibbonHelpButton != null)
+        {
+            TopRibbonHelpButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 212, 232, 245));
+        }
+        if (TopRibbonHelpText != null)
+        {
+            TopRibbonHelpText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 10, 37, 64));
+        }
+
         if (EditorPlaygroundSubFlyout != null && EditorPlaygroundSubFlyout.IsOpen)
         {
             EditorPlaygroundSubFlyout.Hide();
@@ -1305,6 +1446,18 @@ public partial class MainPage : Page
         if (HelpEditorPlaygroundIcon != null)
         {
             HelpEditorPlaygroundIcon.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 100, 116, 139));
+        }
+    }
+
+    private void OnTopRibbonHelpFlyoutClosed(object sender, object e)
+    {
+        if (TopRibbonHelpButton != null)
+        {
+            TopRibbonHelpButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        }
+        if (TopRibbonHelpText != null)
+        {
+            TopRibbonHelpText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 51, 51, 51));
         }
     }
 

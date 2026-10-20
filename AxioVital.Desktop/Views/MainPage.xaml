@@ -32,18 +32,32 @@
         </Grid.RowDefinitions>
 
         <!-- ==================== 0. TOP RIBBON OPTIONS BAR ==================== -->
-        <Grid x:Name="TopRibbonBarGrid" Grid.Row="0" Background="#F2F3F5" Padding="10,3,10,3" BorderBrush="#D5D9E0" BorderThickness="0,0,0,1" MinHeight="28">
+        <Grid x:Name="TopRibbonBarGrid" Grid.Row="0" Background="#F2F3F5" Padding="6,0,0,0" BorderBrush="#D5D9E0" BorderThickness="0,0,0,1" Height="35">
             <Grid.Resources>
+                <!-- Clean light theme button brush overrides -->
+                <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E5E7EB" />
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D1D5DB" />
+                <SolidColorBrush x:Key="ButtonForeground" Color="#333333" />
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#111111" />
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#111111" />
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+
                 <Style x:Key="TopRibbonMenuItemStyle" TargetType="Button">
                     <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Foreground" Value="#333333" />
                     <Setter Property="BorderBrush" Value="Transparent" />
-                    <Setter Property="BorderThickness" Value="1" />
-                    <Setter Property="CornerRadius" Value="3" />
-                    <Setter Property="Padding" Value="8,2" />
-                    <Setter Property="Margin" Value="0" />
-                    <Setter Property="Height" Value="22" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="CornerRadius" Value="4" />
+                    <Setter Property="Padding" Value="7,3" />
+                    <Setter Property="Margin" Value="1,0" />
+                    <Setter Property="Height" Value="26" />
                     <Setter Property="MinHeight" Value="0" />
                     <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Arial" />
                     <Setter Property="VerticalAlignment" Value="Center" />
                     <Setter Property="VerticalContentAlignment" Value="Center" />
                     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -51,19 +65,24 @@
             </Grid.Resources>
 
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="CaptionControlsSpacerCol" Width="188" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <!-- AxioVital App Brand Logo -->
+                <Image Source="ms-appx:///Assets/environment-icon.png" Width="15" Height="15" Margin="4,0,6,0" VerticalAlignment="Center" Stretch="Uniform" />
+
                 <Button x:Name="TopRibbonHomeButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnHomeButtonClick">
-                    <TextBlock Text="Home" Foreground="#111111" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonHomeText" Text="Home" Foreground="#111111" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
                 </Button>
                 <Button x:Name="TopRibbonLedgerButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnLedgerButtonClick">
-                    <TextBlock Text="Ledger" Foreground="#333333" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonLedgerText" Text="Ledger" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                 </Button>
                 <Button x:Name="TopRibbonAmbulatoryButton" Style="{StaticResource TopRibbonMenuItemStyle}">
-                    <TextBlock x:Name="TopRibbonAmbulatoryText" Text="Ambulatory" Foreground="#333333" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonAmbulatoryText" Text="Ambulatory" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
                         <Flyout x:Name="TopRibbonAmbulatoryFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonAmbulatoryFlyoutOpened" Closed="OnTopRibbonAmbulatoryFlyoutClosed">
                             <Flyout.FlyoutPresenterStyle>
@@ -104,7 +123,7 @@
                     </Button.Flyout>
                 </Button>
                 <Button x:Name="TopRibbonClinicalButton" Style="{StaticResource TopRibbonMenuItemStyle}">
-                    <TextBlock x:Name="TopRibbonClinicalText" Text="Clinical" Foreground="#333333" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonClinicalText" Text="Clinical" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
                         <Flyout x:Name="TopRibbonClinicalFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonClinicalFlyoutOpened" Closed="OnTopRibbonClinicalFlyoutClosed">
                             <Flyout.FlyoutPresenterStyle>
@@ -224,15 +243,15 @@
                     </Button.Flyout>
                 </Button>
                 <Button x:Name="TopRibbonNotificationsButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnNotificationsButtonClick">
-                    <TextBlock x:Name="TopRibbonNotificationsText" Text="Notifications" Foreground="#333333" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonNotificationsText" Text="Notifications" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                 </Button>
                 <Button x:Name="TopRibbonAdminButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnAdminButtonClick">
-                    <TextBlock Text="Admin" Foreground="#333333" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonAdminText" Text="Admin" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                 </Button>
                 <Button x:Name="TopRibbonHelpButton" Style="{StaticResource TopRibbonMenuItemStyle}">
-                    <TextBlock Text="Help" Foreground="#333333" FontSize="12.5" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonHelpText" Text="Help" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
-                        <Flyout x:Name="TopRibbonHelpFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonHelpFlyoutOpened">
+                        <Flyout x:Name="TopRibbonHelpFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonHelpFlyoutOpened" Closed="OnTopRibbonHelpFlyoutClosed">
                             <Flyout.FlyoutPresenterStyle>
                                 <Style TargetType="FlyoutPresenter">
                                     <Setter Property="Padding" Value="0" />
@@ -412,27 +431,72 @@
                 </Button>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <!-- Authenticated Operator/Provider Identity Badge -->
-                <Border Background="#E2E8F0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,2" VerticalAlignment="Center" Margin="0,0,4,0">
-                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE77B;" FontSize="11" Foreground="#0A4C84" VerticalAlignment="Center" />
-                        <TextBlock x:Name="LoggedInUserTextBlock" Text="Not Logged In" FontSize="11" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center" />
-                        <Border Background="#0A4C84" CornerRadius="2" Padding="4,1" VerticalAlignment="Center">
-                            <TextBlock x:Name="LoggedInUserRoleTextBlock" Text="USER" FontSize="9.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
-                        </Border>
+            <!-- Column 1: Antigravity-style Centered Drag Area & Window Title -->
+            <Grid x:Name="AppTitleDragArea" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent">
+                <TextBlock Text="AxioVital — Clinical Workstation"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="11.5"
+                           Foreground="#64748B"
+                           FontFamily="Segoe UI Variable Text, Segoe UI, Arial"
+                           IsHitTestVisible="False" />
+            </Grid>
+
+            <!-- Column 2: Antigravity-style Right Quick Action Tools & Workstation Controls -->
+            <StackPanel x:Name="TopRibbonRightPanel" Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                <!-- Preserved identity blocks (collapsed) -->
+                <Border Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="LoggedInUserTextBlock" Text="Not Logged In" />
+                        <TextBlock x:Name="LoggedInUserRoleTextBlock" Text="USER" />
                     </StackPanel>
                 </Border>
 
-                <FontIcon Glyph="&#xE7F4;" FontSize="12" Foreground="#555555" ToolTipService.ToolTip="Notifications" />
-                <Button Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnLockWorkstationClick" ToolTipService.ToolTip="Lock Workstation / Logout">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="#555555" />
-                        <TextBlock Text="Lock" FontSize="11" Foreground="#555555" VerticalAlignment="Center" />
+                <!-- Fullscreen Toggle Button -->
+                <Button x:Name="TopRibbonFullScreenButton"
+                        Style="{StaticResource TopRibbonMenuItemStyle}"
+                        Click="OnFullScreenButtonClick"
+                        ToolTipService.ToolTip="Toggle Full Screen (F11)">
+                    <FontIcon Glyph="&#xE740;" FontSize="11.5" Foreground="#555555" />
+                </Button>
+
+                <!-- Quick Search / Command Palette (Ctrl+Q) Button -->
+                <Button x:Name="TopRibbonSearchButton"
+                        Style="{StaticResource TopRibbonMenuItemStyle}"
+                        Click="OnQuickSearchButtonClick"
+                        ToolTipService.ToolTip="Quick Search / Command Palette (Ctrl+Q)">
+                    <FontIcon Glyph="&#xE721;" FontSize="11.5" Foreground="#555555" />
+                </Button>
+
+                <!-- Subtle Vertical Divider -->
+                <Rectangle Width="1" Height="14" Fill="#CBD5E1" Margin="4,0,4,0" VerticalAlignment="Center" />
+
+                <!-- Workstation Lock / Logout Button -->
+                <Button x:Name="TopRibbonLockButton"
+                        Style="{StaticResource TopRibbonMenuItemStyle}"
+                        Click="OnLockWorkstationClick"
+                        ToolTipService.ToolTip="Lock Workstation / Logout">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE72E;" FontSize="11.5" Foreground="#555555" />
+                        <TextBlock Text="Lock" FontSize="11.5" Foreground="#555555" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <FontIcon Glyph="&#xE712;" FontSize="12" Foreground="#555555" ToolTipService.ToolTip="Settings" />
+
+                <!-- Workstation Options & Settings Button -->
+                <Button x:Name="TopRibbonMoreOptionsButton"
+                        Style="{StaticResource TopRibbonMenuItemStyle}"
+                        Click="OnMoreOptionsButtonClick"
+                        ToolTipService.ToolTip="Workstation Options &amp; Developer Tools">
+                    <FontIcon Glyph="&#xE712;" FontSize="12" Foreground="#555555" />
+                </Button>
             </StackPanel>
+
+            <!-- Column 3: Dedicated Native Window Caption Buttons Area (Minimize, Maximize, Close) -->
+            <Border x:Name="CaptionButtonsSpacer"
+                    Grid.Column="3"
+                    Width="188"
+                    Background="Transparent"
+                    IsHitTestVisible="False" />
         </Grid>
 
         <!-- ==================== 1. SUB NAV BAR 2 ==================== -->

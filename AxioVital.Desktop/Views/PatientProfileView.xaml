@@ -347,8 +347,8 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!-- Bottom Left Circle Badge 'N' -->
-            <Border Grid.Row="2" Background="Transparent" Padding="14,4,14,8" VerticalAlignment="Bottom" HorizontalAlignment="Left">
+            <!-- Bottom Left Circle Badge 'N' (Removed per user request) -->
+            <Border Visibility="Collapsed" Grid.Row="2" Background="Transparent" Padding="14,4,14,8" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                 <Grid Width="24" Height="24">
                     <Ellipse Fill="#051D2D" Width="24" Height="24" />
                     <TextBlock Text="N" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
@@ -387,8 +387,8 @@
                 <FontIcon Glyph="&#xE76C;" FontSize="10.5" Foreground="#BACBD4" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
 
-            <!-- Bottom Left Circle Badge 'N' -->
-            <Border Grid.Row="2" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6">
+            <!-- Bottom Left Circle Badge 'N' (Removed per user request) -->
+            <Border Visibility="Collapsed" Grid.Row="2" Background="Transparent" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6">
                 <Grid Width="18" Height="18">
                     <Ellipse Fill="#051D2D" Width="18" Height="18" />
                     <TextBlock Text="N" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
