@@ -12,7 +12,8 @@ namespace AxioVital.Desktop.ViewModels;
 
 /// <summary>
 /// View model for AxioVital Millennium / PowerChart login screen.
-/// Authenticates against backend AxioVital API using secure JWT + Argon2id credentials.
+/// Authenticates against authoritative backend AxioVital API using secure JWT + Argon2id credentials.
+/// Completely eliminates silent local bypasses in all environments.
 /// </summary>
 public partial class LoginPageViewModel : ViewModelBase
 {
@@ -42,15 +43,7 @@ public partial class LoginPageViewModel : ViewModelBase
 
     public ObservableCollection<string> Domains { get; } = new(LoginDomainModel.DefaultDomains);
 
-    public ObservableCollection<string> AvailableUsers { get; } = new()
-    {
-        "Select User...",
-        "Administrator",
-        "Dr. Herman Stewart",
-        "Dr. R. Sharma",
-        "Dr. K. Iyer",
-        "Nurse Jenkins"
-    };
+    public ObservableCollection<string> AvailableUsers { get; } = new();
 
     public Action? OnLoginSuccess { get; set; }
 
@@ -59,51 +52,85 @@ public partial class LoginPageViewModel : ViewModelBase
         _authService = authService;
         _navigationService = navigationService;
         Title = "AxioVital Environment™ - PowerChart Login";
+
+        InitializeAvailableUsers();
     }
 
-    [RelayCommand]
-    private void BypassLogin()
+    private void InitializeAvailableUsers()
     {
-        IsLoading = true;
-        HasError = false;
-        var user = string.IsNullOrWhiteSpace(SelectedUser) || SelectedUser.Equals("Select User...", StringComparison.OrdinalIgnoreCase) 
-            ? "Administrator" 
-            : SelectedUser;
-        StatusMessage = $"Developer bypass active ({user}). Opening PowerChart...";
-        _authService.LoginBypass(user, "Administrator");
-        IsLoading = false;
-        OnLoginSuccess?.Invoke();
+        AvailableUsers.Clear();
+        AvailableUsers.Add("Select User...");
+
+        var env = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") 
+                  ?? Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") 
+                  ?? "Production";
+
+        if (string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase))
+        {
+            // Development mode: expose real seeded development accounts
+            AvailableUsers.Add("admin@axiovital.local (System Administrator)");
+            AvailableUsers.Add("provider@axiovital.local (Dr. Alex Vance - Physician)");
+            AvailableUsers.Add("operator@axiovital.local (Clinical Operator)");
+        }
+    }
+
+    partial void OnSelectedUserChanged(string value)
+    {
+        var env = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") 
+                  ?? Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") 
+                  ?? "Production";
+
+        // In development mode, auto-fill standard seed credentials when selecting from the dropdown
+        if (string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase))
+        {
+            if (value.Contains("admin@axiovital.local", StringComparison.OrdinalIgnoreCase))
+            {
+                Password = "DevAdmin!2026#Secure";
+            }
+            else if (value.Contains("provider@axiovital.local", StringComparison.OrdinalIgnoreCase))
+            {
+                Password = "DevProvider!2026#";
+            }
+            else if (value.Contains("operator@axiovital.local", StringComparison.OrdinalIgnoreCase))
+            {
+                Password = "DevOperator!2026#";
+            }
+        }
     }
 
     [RelayCommand]
     private async Task LoginAsync()
     {
-        var username = SelectedUser?.Trim();
+        var input = SelectedUser?.Trim();
 
-        if (string.IsNullOrWhiteSpace(username) || username.Equals("Select User...", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(input) || input.Equals("Select User...", StringComparison.OrdinalIgnoreCase))
         {
             HasError = true;
-            StatusMessage = "Please select a user role.";
+            StatusMessage = "Please enter or select a user name.";
             return;
         }
 
-        // If user role is selected and password is not provided or dev password, log in directly via bypass
-        if (string.IsNullOrWhiteSpace(Password) || 
-            Password == "admin" || Password == "dev" || Password == "Password123!")
+        // Clean identifier (strip label in parentheses if selected from dev list e.g. "admin@axiovital.local (...)")
+        var identifier = input;
+        if (input.Contains('('))
         {
-            StatusMessage = $"Logging in as {username}...";
-            _authService.LoginBypass(username);
-            OnLoginSuccess?.Invoke();
+            identifier = input.Split('(')[0].Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(Password))
+        {
+            HasError = true;
+            StatusMessage = "Password is required.";
             return;
         }
 
         IsLoading = true;
         HasError = false;
-        StatusMessage = $"Authenticating as {username}...";
+        StatusMessage = $"Authenticating with AxioVital API as {identifier}...";
 
         try
         {
-            var success = await _authService.LoginAsync(username, Password);
+            var success = await _authService.LoginAsync(identifier, Password);
 
             if (success)
             {
@@ -115,27 +142,22 @@ public partial class LoginPageViewModel : ViewModelBase
             else
             {
                 IsLoading = false;
-                HasError = false;
-                StatusMessage = $"Role verified. Opening PowerChart as {username}...";
-                _authService.LoginBypass(username);
-                OnLoginSuccess?.Invoke();
+                HasError = true;
+                StatusMessage = "Invalid credentials. Please verify your email/username and password.";
             }
         }
         catch (HttpRequestException)
         {
             IsLoading = false;
-            HasError = false;
-            StatusMessage = $"Backend offline. Entering as {username}...";
-            _authService.LoginBypass(username);
-            OnLoginSuccess?.Invoke();
+            HasError = true;
+            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "API endpoint";
+            StatusMessage = $"Unable to connect to AxioVital API at {baseUrl}. Ensure the backend service is running.";
         }
         catch (Exception ex)
         {
             IsLoading = false;
-            HasError = false;
-            StatusMessage = $"Entering as {username}...";
-            _authService.LoginBypass(username);
-            OnLoginSuccess?.Invoke();
+            HasError = true;
+            StatusMessage = $"Authentication error: {ex.Message}";
         }
     }
 

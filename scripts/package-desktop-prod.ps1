@@ -11,14 +11,20 @@
 #>
 
 param(
-    [Parameter(Mandatory=$true)]
-    [string]$ApiUrl,
+    [Parameter(Mandatory=$false)]
+    [string]$ApiUrl = "https://www.quantaforze.com",
 
     [Parameter(Mandatory=$false)]
     [string]$Platform = "x64"
 )
 
 $ErrorActionPreference = "Stop"
+
+# Ensure dotnet SDK is accessible
+if (Test-Path "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe") {
+    $env:DOTNET_ROOT = "$env:LOCALAPPDATA\Microsoft\dotnet"
+    $env:PATH = "$env:LOCALAPPDATA\Microsoft\dotnet;$env:PATH"
+}
 
 Write-Host "========================================================================" -ForegroundColor Cyan
 Write-Host "AxioVital Desktop Production Packaging Pipeline" -ForegroundColor Cyan
@@ -29,21 +35,32 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $ProjectRoot = Split-Path -Parent $ScriptDir
 $DesktopDir = Join-Path $ProjectRoot "AxioVital.Desktop"
 $AppSettingsPath = Join-Path $DesktopDir "appsettings.json"
+$AppSettingsProdPath = Join-Path $DesktopDir "appsettings.Production.json"
 
-# Step 1: Update appsettings.json with Production API URL
-Write-Host "--> [1/4] Updating Desktop client appsettings.json..." -ForegroundColor Yellow
-$Config = @{
+# Step 1: Update appsettings.Production.json with Production API URL
+Write-Host "--> [1/4] Updating Desktop client production appsettings..." -ForegroundColor Yellow
+$ProdConfig = @{
     Logging = @{
         LogLevel = @{
-            Default = "Information"
+            Default = "Warning"
+            Microsoft = "Error"
+            AxioVital = "Information"
         }
     }
     Api = @{
         BaseUrl = $ApiUrl
+        TimeoutSeconds = 30
+        RetryCount = 3
+    }
+    Kiosk = @{
+        Enabled = $false
+        AutoRestartOnCrash = $true
+        LockdownTitleBar = $true
+        DedicatedKioskUser = "AxioVitalKiosk"
     }
 } | ConvertTo-Json -Depth 5
 
-Set-Content -Path $AppSettingsPath -Value $Config -Encoding UTF8
+Set-Content -Path $AppSettingsProdPath -Value $ProdConfig -Encoding UTF8
 
 # Step 2: Restore Dependencies
 Write-Host "--> [2/4] Restoring NuGet Packages..." -ForegroundColor Yellow
@@ -60,6 +77,10 @@ dotnet publish "$DesktopDir\AxioVital.Desktop.csproj" `
     -p:PublishSingleFile=true `
     -p:EnableCompressionInSingleFile=true `
     -o $OutputDir
+
+# Copy configuration files alongside executable for explicit runtime settings
+Copy-Item $AppSettingsPath $OutputDir -Force
+Copy-Item $AppSettingsProdPath $OutputDir -Force
 
 # Step 4: Verify Executable Output
 $ExePath = Join-Path $OutputDir "AxioVital.Desktop.exe"

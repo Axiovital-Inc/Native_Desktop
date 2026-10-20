@@ -75,7 +75,7 @@ public partial class App : Application
 
             var defaultSettings = new System.Collections.Generic.Dictionary<string, string?>
             {
-                { "Api:BaseUrl", "https://www.axiovital.com" },
+                { "Api:BaseUrl", "https://www.quantaforze.com" },
                 { "Api:TimeoutSeconds", "30" },
                 { "Kiosk:Enabled", "false" },
                 { "Serilog:MinimumLevel:Default", "Information" }
@@ -147,7 +147,7 @@ public partial class App : Application
         // HTTP Client for API communication
         services.AddHttpClient("AxioVitalApi", client =>
         {
-            var apiBaseUrl = Configuration["Api:BaseUrl"] ?? "https://www.axiovital.com";
+            var apiBaseUrl = Configuration["Api:BaseUrl"] ?? "https://www.quantaforze.com";
             if (!apiBaseUrl.EndsWith("/"))
             {
                 apiBaseUrl += "/";

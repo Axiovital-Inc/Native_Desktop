@@ -46,6 +46,10 @@ public sealed partial class LoginPage : Page
                 ViewModel.SelectedUser = selected;
                 if (!selected.Equals("Select User...", StringComparison.OrdinalIgnoreCase))
                 {
+                    if (!string.IsNullOrEmpty(ViewModel.Password) && PasswordInput != null)
+                    {
+                        PasswordInput.Password = ViewModel.Password;
+                    }
                     PasswordInput?.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
                 }
             }

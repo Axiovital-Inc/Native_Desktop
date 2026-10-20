@@ -105,23 +105,6 @@
 
         <!-- 1b. Top Right Actions: Workstation Maintenance / Exit -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="8" Margin="0,0,140,0">
-            <!-- Developer Direct Login Bypass Button (Removed per user request) -->
-            <Button
-                Visibility="Collapsed"
-                Command="{Binding BypassLoginCommand}"
-                Background="#064869"
-                Foreground="#E1F2FB"
-                BorderBrush="#257299"
-                BorderThickness="1"
-                Padding="10,4"
-                CornerRadius="0"
-                ToolTipService.ToolTip="Bypass login and open workstation directly as Administrator (Offline / Dev Mode)">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon Glyph="&#xE7EF;" FontSize="12" Foreground="#8FD3F4" />
-                    <TextBlock Text="Developer Bypass" FontSize="11.5" FontWeight="SemiBold" Foreground="#E1F2FB" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-
             <!-- Workstation Maintenance & Exit Button -->
             <Button
                 Background="#064869"
@@ -191,7 +174,9 @@
                     FontFamily="Segoe UI, Arial" />
                 <ComboBox
                     x:Name="UserInput"
+                    IsEditable="True"
                     ItemsSource="{Binding AvailableUsers}"
+                    Text="{Binding SelectedUser, Mode=TwoWay}"
                     SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
                     SelectionChanged="UserInput_SelectionChanged"
                     KeyDown="OnInputKeyDown"
@@ -293,23 +278,6 @@
                         FontFamily="Segoe UI, Arial"
                         FontWeight="Normal" />
                 </StackPanel>
-
-                <!-- Developer Direct Login Bypass Button on Form (Removed per user request) -->
-                <Button
-                    Visibility="Collapsed"
-                    Content="⚡ Direct Login (Developer Bypass)"
-                    Command="{Binding BypassLoginCommand}"
-                    HorizontalAlignment="Center"
-                    Margin="0,14,0,0"
-                    Padding="12,4"
-                    Background="#054A6E"
-                    Foreground="#A8D8F0"
-                    BorderBrush="#257299"
-                    BorderThickness="1"
-                    CornerRadius="0"
-                    FontSize="11"
-                    FontFamily="Segoe UI, Arial"
-                    ToolTipService.ToolTip="Skip backend authentication and enter clinical workstation directly as Developer / Administrator" />
 
             </StackPanel>
         </Grid>

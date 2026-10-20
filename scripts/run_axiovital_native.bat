@@ -38,8 +38,8 @@ if errorlevel 1 (
 echo.
 
 :: ---- Step 2: Check / Start Backend API ----
-echo [2/4] Checking AxioVital Backend API: https://www.axiovital.com...
-curl.exe -s https://www.axiovital.com/health 2>nul | findstr /i "Healthy" >nul
+echo [2/4] Checking AxioVital Backend API: http://localhost:5000...
+curl.exe -s http://localhost:5000/health 2>nul | findstr /i "Healthy" >nul
 if not errorlevel 1 (
     echo   Backend API is already running and Healthy!
     goto launch_desktop
@@ -60,7 +60,7 @@ if %RETRIES% GEQ 30 (
     goto launch_desktop
 )
 ping -n 2 127.0.0.1 >nul
-curl.exe -s https://www.axiovital.com/health 2>nul | findstr /i "Healthy" >nul
+curl.exe -s http://localhost:5000/health 2>nul | findstr /i "Healthy" >nul
 if errorlevel 1 (
     set /a RETRIES+=1
     goto wait_loop
@@ -84,8 +84,8 @@ echo.
 echo ============================================================
 echo   AxioVital Native System is running!
 echo.
-echo   Backend API:    https://www.axiovital.com
-echo   Swagger UI:     https://www.axiovital.com/swagger
+echo   Backend API:    http://localhost:5000
+echo   Swagger UI:     http://localhost:5000/swagger
 echo   Desktop App:    AxioVital.Desktop.exe (WinUI 3)
 echo.
 echo   Press any key to stop all processes and exit...

@@ -89,7 +89,7 @@ public sealed partial class MaintenanceConsoleOverlay : UserControl
             TxtMemoryUsage.Text = $"{curProc.WorkingSet64 / (1024 * 1024)} MB";
             TxtUptime.Text = $"{DateTime.UtcNow - curProc.StartTime.ToUniversalTime():hh\\:mm\\:ss}";
             TxtKioskEnforced.Text = App.IsKioskMode ? "YES (LOCKED WORKSTATION)" : "NO (DEV / DESKTOP)";
-            TxtApiBaseUrl.Text = App.Configuration?["Api:BaseUrl"] ?? "https://www.axiovital.com";
+            TxtApiBaseUrl.Text = App.Configuration?["Api:BaseUrl"] ?? "https://www.quantaforze.com";
 
             try
             {
@@ -192,7 +192,7 @@ public sealed partial class MaintenanceConsoleOverlay : UserControl
 
         try
         {
-            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "https://www.axiovital.com";
+            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "https://www.quantaforze.com";
             var healthUrl = baseUrl.TrimEnd('/') + "/health";
 
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };

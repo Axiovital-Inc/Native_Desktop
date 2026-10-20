@@ -23,7 +23,7 @@
 param(
     [string]$DesktopPath = "",
     [string]$BackendPath = "",
-    [string]$ApiUrl = "https://www.axiovital.com",
+    [string]$ApiUrl = "https://www.quantaforze.com",
     [string]$KioskDataDir = "C:\ProgramData\AxioVital\Kiosk"
 )
 

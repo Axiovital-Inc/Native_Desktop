@@ -75,9 +75,10 @@ axiovital-native-frontend/
 │   ├── Widgets/                     # Clinical popups & medication lists
 │   ├── Resources/                   # Global XAML styling & brushes
 │   ├── Assets/                      # Logos, icons, branding
-│   ├── appsettings.json             # Default API configuration
-│   ├── appsettings.Development.json # Development API configuration (https://www.axiovital.com)
-│   └── appsettings.Production.json  # Production AWS API configuration (https://api.axiovital.health)
+│   ├── appsettings.json             # Default API configuration (https://www.quantaforze.com)
+│   ├── appsettings.Development.json # Development API configuration (http://localhost:5000)
+│   ├── appsettings.Staging.json     # Staging API configuration (https://staging.quantaforze.com)
+│   └── appsettings.Production.json  # Production API configuration (https://www.quantaforze.com)
 ├── axiovital-installer/             # Standalone installer wizard (WinForms)
 ├── tests/
 │   └── AxioVital.Desktop.Tests/     # Client unit & contract serialization tests
@@ -106,19 +107,20 @@ dotnet restore AxioVital.Native.Frontend.sln
 ```
 
 ### 2. Configure Backend API Endpoint
-Edit `AxioVital.Desktop/appsettings.json` or create `appsettings.Development.json`:
+Local development automatically reads `appsettings.Development.json`:
 ```json
 {
   "Logging": {
     "LogLevel": {
-      "Default": "Information"
+      "Default": "Debug"
     }
   },
   "Api": {
-    "BaseUrl": "https://www.axiovital.com"
+    "BaseUrl": "http://localhost:5000"
   }
 }
 ```
+For production builds, `appsettings.Production.json` routes to `https://www.quantaforze.com`.
 
 ### 3. Build & Run Desktop Application
 Run the build script to index PRI resources and launch:

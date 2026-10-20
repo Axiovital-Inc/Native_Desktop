@@ -9,7 +9,7 @@
 [CmdletBinding()]
 param(
     [string]$KioskUser = "AxioVital-Operator",
-    [string]$BackendApiUrl = "https://www.axiovital.com"
+    [string]$BackendApiUrl = "https://www.quantaforze.com"
 )
 
 $results = [System.Collections.Generic.List[PSCustomObject]]::new()
