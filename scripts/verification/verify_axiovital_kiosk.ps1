@@ -23,7 +23,7 @@
 [CmdletBinding()]
 param(
     [string]$OperatorUser = "",
-    [string]$BackendApiUrl = "http://localhost:5000",
+    [string]$BackendApiUrl = "https://www.axiovital.com",
     [string]$KioskDataDir = "C:\ProgramData\AxioVital\Kiosk"
 )
 

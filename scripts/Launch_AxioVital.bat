@@ -21,8 +21,8 @@ if exist "%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe" (
     set "BACKEND_EXE=%SCRIPT_DIR%..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.exe"
 )
 
-echo [1/2] Checking Backend Service on http://localhost:5000...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$h = try { (Invoke-WebRequest -Uri 'http://localhost:5000/health' -TimeoutSec 2 -UseBasicParsing).StatusCode } catch { 0 }; if ($h -ne 200 -and (Test-Path '%BACKEND_EXE%')) { Start-Process '%BACKEND_EXE%' -ArgumentList '--urls http://localhost:5000' -WindowStyle Hidden }"
+echo [1/2] Checking Backend Service on https://www.axiovital.com...
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$h = try { (Invoke-WebRequest -Uri 'https://www.axiovital.com/health' -TimeoutSec 2 -UseBasicParsing).StatusCode } catch { 0 }; if ($h -ne 200 -and (Test-Path '%BACKEND_EXE%')) { Start-Process '%BACKEND_EXE%' -ArgumentList '--urls https://www.axiovital.com' -WindowStyle Hidden }"
 
 echo [2/2] Launching AxioVital in Full-Screen Kiosk Mode...
 if exist "%DESKTOP_EXE%" (

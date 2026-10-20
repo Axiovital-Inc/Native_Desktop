@@ -56,8 +56,8 @@ echo.
 :: 3. Check Backend API
 :check_backend
 echo.
-echo [2/3] Checking Backend API on http://localhost:5000...
-curl.exe -s http://localhost:5000/health 2>nul | findstr /i "Healthy" >nul
+echo [2/3] Checking Backend API on https://www.axiovital.com...
+curl.exe -s https://www.axiovital.com/health 2>nul | findstr /i "Healthy" >nul
 if not errorlevel 1 (
     echo   [OK] Backend API is running and HEALTHY!
     goto launch_desktop
@@ -74,7 +74,7 @@ if %RETRIES% geq 25 (
     goto launch_desktop
 )
 ping -n 2 127.0.0.1 >nul
-curl.exe -s http://localhost:5000/health 2>nul | findstr /i "Healthy" >nul
+curl.exe -s https://www.axiovital.com/health 2>nul | findstr /i "Healthy" >nul
 if errorlevel 1 (
     set /a RETRIES+=1
     goto wait_backend
@@ -129,8 +129,8 @@ echo.
 echo ====================================================================
 echo   AxioVital Native Status Summary
 echo ====================================================================
-echo   Backend API:    http://localhost:5000 (Health: OK)
-echo   Swagger UI:     http://localhost:5000/swagger
+echo   Backend API:    https://www.axiovital.com (Health: OK)
+echo   Swagger UI:     https://www.axiovital.com/swagger
 echo   Desktop Binary: %DESKTOP_EXE%
 echo   Logs Directory: %LOG_DIR%
 echo.

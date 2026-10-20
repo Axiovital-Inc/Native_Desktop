@@ -76,7 +76,7 @@ axiovital-native-frontend/
 │   ├── Resources/                   # Global XAML styling & brushes
 │   ├── Assets/                      # Logos, icons, branding
 │   ├── appsettings.json             # Default API configuration
-│   ├── appsettings.Development.json # Local dev API configuration (http://localhost:5000)
+│   ├── appsettings.Development.json # Development API configuration (https://www.axiovital.com)
 │   └── appsettings.Production.json  # Production AWS API configuration (https://api.axiovital.health)
 ├── axiovital-installer/             # Standalone installer wizard (WinForms)
 ├── tests/
@@ -115,7 +115,7 @@ Edit `AxioVital.Desktop/appsettings.json` or create `appsettings.Development.jso
     }
   },
   "Api": {
-    "BaseUrl": "https://localhost:5001"
+    "BaseUrl": "https://www.axiovital.com"
   }
 }
 ```

@@ -23,7 +23,7 @@
 param(
     [string]$DesktopPath = "",
     [string]$BackendPath = "",
-    [string]$ApiUrl = "http://localhost:5000",
+    [string]$ApiUrl = "https://www.axiovital.com",
     [string]$KioskDataDir = "C:\ProgramData\AxioVital\Kiosk"
 )
 
