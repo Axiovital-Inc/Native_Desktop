@@ -25,10 +25,26 @@ if exist "%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe" (
 )
 
 echo [1/2] Checking Backend Service on http://localhost:5000...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$h = try { (Invoke-WebRequest -Uri 'http://localhost:5000/health' -TimeoutSec 2 -UseBasicParsing).StatusCode } catch { 0 }; if ($h -ne 200 -and (Test-Path '%BACKEND_DLL%')) { Start-Process '%DOTNET_EXE%' -ArgumentList '\"%BACKEND_DLL%\" --urls http://localhost:5000' -WindowStyle Hidden }"
-
-echo Waiting for backend to respond...
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ready = $false; for ($i=0; $i -lt 15; $i++) { try { if ((Invoke-WebRequest -Uri 'http://localhost:5000/health' -TimeoutSec 2 -UseBasicParsing).StatusCode -eq 200) { $ready = $true; break } } catch {}; Start-Sleep -Milliseconds 800 }; if ($ready) { Write-Host 'Backend is healthy!' } else { Write-Host 'Backend startup pending...' }"
+curl.exe -s http://localhost:5000/health 2>nul | findstr /i "Healthy" >nul
+if errorlevel 1 (
+    echo Starting Backend Service on port 5000...
+    start "AxioVital API Backend" /min cmd /c "cd /d "%SCRIPT_DIR%..\..\Native_Backend\AxioVital.Api" 2>nul || cd /d "%SCRIPT_DIR%Native_Backend\AxioVital.Api" 2>nul && set "DOTNET_ROOT=%DOTNET_ROOT%" && set "PATH=%PATH%" && "%DOTNET_EXE%" "%BACKEND_DLL%" --urls http://localhost:5000"
+    
+    echo Waiting for backend service to become ready...
+    for /L %%i in (1,1,10) do (
+        ping -n 2 127.0.0.1 >nul
+        curl.exe -s http://localhost:5000/health 2>nul | findstr /i "Healthy" >nul
+        if not errorlevel 1 goto backend_ready
+    )
+    echo [WARN] Backend startup took longer than expected. Continuing...
+    goto backend_done
+    
+    :backend_ready
+    echo [OK] Backend Service is ready!
+    :backend_done
+) else (
+    echo [OK] Backend Service is already running and healthy.
+)
 
 echo [2/2] Launching AxioVital in Full-Screen Kiosk Mode...
 if exist "%DESKTOP_EXE%" (

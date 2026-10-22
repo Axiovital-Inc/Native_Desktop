@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -148,9 +150,32 @@ public partial class LoginPageViewModel : ViewModelBase
         }
         catch (HttpRequestException)
         {
+            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
+            if (baseUrl.Contains("localhost") || baseUrl.Contains("127.0.0.1"))
+            {
+                StatusMessage = "Connecting to local service (starting backend)...";
+                bool started = await TryStartLocalBackendAsync();
+                if (started)
+                {
+                    StatusMessage = "Backend online. Verifying credentials...";
+                    try
+                    {
+                        var retrySuccess = await _authService.LoginAsync(identifier, Password);
+                        if (retrySuccess)
+                        {
+                            IsLoading = false;
+                            HasError = false;
+                            StatusMessage = "Authentication verified. Opening PowerChart...";
+                            OnLoginSuccess?.Invoke();
+                            return;
+                        }
+                    }
+                    catch { }
+                }
+            }
+
             IsLoading = false;
             HasError = true;
-            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "API endpoint";
             StatusMessage = $"Unable to connect to AxioVital API at {baseUrl}. Ensure the backend service is running.";
         }
         catch (Exception ex)
@@ -159,6 +184,90 @@ public partial class LoginPageViewModel : ViewModelBase
             HasError = true;
             StatusMessage = $"Authentication error: {ex.Message}";
         }
+    }
+
+    public static async Task<bool> TryStartLocalBackendAsync()
+    {
+        try
+        {
+            var baseDir = AppContext.BaseDirectory;
+            var candidates = new[]
+            {
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                Path.GetFullPath(Path.Combine(baseDir, @"Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                @"C:\Users\HP\AxiovitalNative\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll"
+            };
+
+            string? targetDll = null;
+            foreach (var c in candidates)
+            {
+                if (File.Exists(c))
+                {
+                    targetDll = c;
+                    break;
+                }
+            }
+
+            if (targetDll == null) return false;
+
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var dotnetExe = Path.Combine(localAppData, @"Microsoft\dotnet\dotnet.exe");
+            if (!File.Exists(dotnetExe))
+            {
+                dotnetExe = "dotnet";
+            }
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = dotnetExe,
+                Arguments = $"\"{targetDll}\" --urls http://localhost:5000",
+                WorkingDirectory = Path.GetDirectoryName(targetDll),
+                UseShellExecute = true,
+                WindowStyle = ProcessWindowStyle.Minimized
+            };
+            startInfo.EnvironmentVariables["DOTNET_ROOT"] = Path.Combine(localAppData, @"Microsoft\dotnet");
+            startInfo.EnvironmentVariables["DOTNET_ENVIRONMENT"] = "Development";
+            startInfo.EnvironmentVariables["ASPNETCORE_ENVIRONMENT"] = "Development";
+
+            Process.Start(startInfo);
+
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(800) };
+            for (int i = 0; i < 15; i++)
+            {
+                await Task.Delay(500);
+                try
+                {
+                    var res = await httpClient.GetAsync("http://localhost:5000/health");
+                    if (res.IsSuccessStatusCode)
+                    {
+                        return true;
+                    }
+                }
+                catch { }
+            }
+        }
+        catch { }
+
+        return false;
+    }
+
+    public static void AutoStartBackendService()
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(500) };
+                var res = await httpClient.GetAsync("http://localhost:5000/health");
+                if (res.IsSuccessStatusCode) return;
+            }
+            catch
+            {
+                await TryStartLocalBackendAsync();
+            }
+        });
     }
 
     [RelayCommand]

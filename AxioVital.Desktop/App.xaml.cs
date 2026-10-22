@@ -122,6 +122,13 @@ public partial class App : Application
             MainWindowInstance = win;
             _mainWindow.Activate();
             Log.Information("AxioVital Desktop main window activated successfully.");
+
+            // If configured for local development, pre-warm or auto-start local backend service in background
+            var configuredApiUrl = Configuration?["Api:BaseUrl"] ?? "";
+            if (configuredApiUrl.Contains("localhost") || configuredApiUrl.Contains("127.0.0.1"))
+            {
+                LoginPageViewModel.AutoStartBackendService();
+            }
         }
         catch (Exception ex)
         {
