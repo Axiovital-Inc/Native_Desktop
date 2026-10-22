@@ -189,10 +189,6 @@ public partial class MainPage : Page
             {
                 PatientProfileViewControl.MedicationListRequested += (sender, args) => OpenMedicationListPopup();
             }
-            if (PatientActionsMenuButton != null)
-            {
-                PatientActionsMenuButton.Click += (sender, args) => ToggleCernerFocusView();
-            }
         };
 
         this.KeyDown += (s, e) =>
@@ -1410,7 +1406,11 @@ public partial class MainPage : Page
     {
         if (sender is Border b && b.Tag is string actionTag)
         {
-            if (PatientActionsMenuButton?.Flyout != null)
+            if (PatientActionsFlyout != null)
+            {
+                PatientActionsFlyout.Hide();
+            }
+            else if (PatientActionsMenuButton?.Flyout != null)
             {
                 PatientActionsMenuButton.Flyout.Hide();
             }

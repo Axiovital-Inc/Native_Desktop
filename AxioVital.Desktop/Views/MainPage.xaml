@@ -824,10 +824,10 @@
             <!-- Column 5: Vertical Separator & Hamburger Button -->
             <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
                 <Rectangle Width="1" Fill="#2A6B94" Height="28" Margin="6,0,6,0" VerticalAlignment="Center" />
-                <Button Background="Transparent" BorderThickness="0" Padding="4" VerticalAlignment="Center" x:Name="PatientActionsMenuButton">
+                <Button Background="Transparent" BorderThickness="0" Padding="4" VerticalAlignment="Center" x:Name="PatientActionsMenuButton" ToolTipService.ToolTip="Patient Actions">
                     <FontIcon Glyph="&#xE700;" FontSize="15" Foreground="White" />
                     <Button.Flyout>
-                        <Flyout Placement="BottomEdgeAlignedRight">
+                        <Flyout x:Name="PatientActionsFlyout" Placement="BottomEdgeAlignedRight">
                             <Flyout.FlyoutPresenterStyle>
                                 <Style TargetType="FlyoutPresenter">
                                     <Setter Property="Padding" Value="0" />
