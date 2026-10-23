@@ -13,6 +13,18 @@ set "PATH=%LOCALAPPDATA%\Microsoft\dotnet;%PATH%"
 set "DOTNET_ENVIRONMENT=Development"
 set "ASPNETCORE_ENVIRONMENT=Development"
 
+:: ---- Resolve Working Directories ----
+set "SCRIPT_DIR=%~dp0"
+if exist "%SCRIPT_DIR%..\..\Native_Backend" (
+    set "REPO_ROOT=%SCRIPT_DIR%..\..\"
+    set "BACKEND_DIR=%SCRIPT_DIR%..\..\Native_Backend"
+    set "DESKTOP_DIR=%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish"
+) else (
+    set "REPO_ROOT=%SCRIPT_DIR%"
+    set "BACKEND_DIR=%SCRIPT_DIR%Native_Backend"
+    set "DESKTOP_DIR=%SCRIPT_DIR%Native_Desktop\AxioVital.Desktop\bin\publish"
+)
+
 :: ---- Step 1: Verify Docker Containers ----
 echo [1/4] Checking Docker infrastructure: PostgreSQL, Redis...
 docker info >nul 2>&1
@@ -46,7 +58,7 @@ if not errorlevel 1 (
 )
 
 echo   Starting AxioVital Backend API...
-start "AxioVital Backend API" /min cmd /c "cd /d "%~dp0Native_Backend" && set "PATH=%LOCALAPPDATA%\Microsoft\dotnet;%PATH%" && set "DOTNET_ROOT=%LOCALAPPDATA%\Microsoft\dotnet" && dotnet run --project AxioVital.Api --configuration Release --no-build"
+start "AxioVital Backend API" /min cmd /c "cd /d "%BACKEND_DIR%" && set "PATH=%LOCALAPPDATA%\Microsoft\dotnet;%PATH%" && set "DOTNET_ROOT=%LOCALAPPDATA%\Microsoft\dotnet" && dotnet run --project AxioVital.Api --configuration Release --no-build"
 echo   Backend API starting in background...
 echo.
 
@@ -73,10 +85,10 @@ echo.
 echo [4/4] Launching AxioVital Desktop...
 
 :: Unblock SmartScreen on first run
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-ChildItem -Path '%~dp0Native_Desktop\AxioVital.Desktop\bin\publish' -Recurse | Unblock-File" 2>nul
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-ChildItem -Path '%DESKTOP_DIR%' -Recurse | Unblock-File" 2>nul
 
 :: Launch via explorer to ensure active interactive desktop session
-explorer.exe "%~dp0Native_Desktop\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe"
+explorer.exe "%DESKTOP_DIR%\AxioVital.Desktop.exe"
 
 ping -n 3 127.0.0.1 >nul
 

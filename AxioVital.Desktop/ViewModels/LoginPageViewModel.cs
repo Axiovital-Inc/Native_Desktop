@@ -186,6 +186,13 @@ public partial class LoginPageViewModel : ViewModelBase
         }
     }
 
+    private static string GetConfiguredHealthUrl()
+    {
+        var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
+        if (!baseUrl.EndsWith("/")) baseUrl += "/";
+        return baseUrl + "health";
+    }
+
     public static async Task<bool> TryStartLocalBackendAsync()
     {
         try
@@ -233,13 +240,15 @@ public partial class LoginPageViewModel : ViewModelBase
 
             Process.Start(startInfo);
 
+            var healthUrl = GetConfiguredHealthUrl();
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(800) };
+
             for (int i = 0; i < 15; i++)
             {
                 await Task.Delay(500);
                 try
                 {
-                    var res = await httpClient.GetAsync("http://localhost:5000/health");
+                    var res = await httpClient.GetAsync(healthUrl);
                     if (res.IsSuccessStatusCode)
                     {
                         return true;
@@ -259,16 +268,22 @@ public partial class LoginPageViewModel : ViewModelBase
         {
             try
             {
-                using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(500) };
-                var res = await httpClient.GetAsync("http://localhost:5000/health");
+                var healthUrl = GetConfiguredHealthUrl();
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(1500) };
+                var res = await httpClient.GetAsync(healthUrl);
                 if (res.IsSuccessStatusCode) return;
             }
             catch
             {
-                await TryStartLocalBackendAsync();
+                var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
+                if (baseUrl.Contains("localhost") || baseUrl.Contains("127.0.0.1"))
+                {
+                    await TryStartLocalBackendAsync();
+                }
             }
         });
     }
+
 
     [RelayCommand]
     private void Cancel()

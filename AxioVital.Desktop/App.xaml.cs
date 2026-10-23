@@ -168,6 +168,7 @@ public partial class App : Application
         services.AddSingleton<IApiClient, ApiClient>();
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<IPatientClientService, PatientClientService>();
+        services.AddSingleton<IDocumentClientService, DocumentClientService>();
         services.AddSingleton<IMaintenanceSecurityService, MaintenanceSecurityService>();
 
         // ViewModels

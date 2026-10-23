@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+using AxioVital.Desktop.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -39,13 +42,62 @@ public sealed partial class FileManagerView : UserControl
     private string? _searchTerm = null;
     private bool _isGridView = true;
     private FileItem? _selectedFile = null;
+    private Guid? _currentPatientId = null;
 
     public FileManagerView()
     {
         this.InitializeComponent();
+        _ = LoadFilesAsync();
+    }
+
+    public void SetPatientContext(string? patientName, string? mrn, Guid? patientId = null)
+    {
+        _currentPatientId = patientId;
+        if (PatientInfoBadgeText != null)
+        {
+            PatientInfoBadgeText.Text = !string.IsNullOrWhiteSpace(patientName)
+                ? $"Patient: {patientName} (MRN: {mrn})"
+                : "Patient: All Clinical Documents";
+        }
+        _ = LoadFilesAsync();
+    }
+
+    public async Task LoadFilesAsync()
+    {
+        try
+        {
+            var docService = App.Services?.GetService<IDocumentClientService>();
+            if (docService != null)
+            {
+                var remoteDocs = await docService.GetDocumentsAsync(patientId: _currentPatientId);
+                if (remoteDocs != null && remoteDocs.Count > 0)
+                {
+                    _allFiles = remoteDocs.Select(d => new FileItem
+                    {
+                        Id = d.Id.ToString(),
+                        FileName = d.FileName,
+                        FileExtension = d.FileExtension,
+                        ContentType = d.ContentType,
+                        FileSizeBytes = d.FileSizeBytes,
+                        Category = d.Category,
+                        UploadedBy = !string.IsNullOrWhiteSpace(d.UploadedByName) ? d.UploadedByName : "Cloud Storage",
+                        UploadedAt = d.CreatedAtUtc,
+                        Description = d.Description ?? string.Empty,
+                        LocalPath = string.Empty
+                    }).ToList();
+
+                    ApplyFilters();
+                    return;
+                }
+            }
+        }
+        catch { }
+
+        // Fallback to sample medical mock data if offline or no cloud documents yet
         LoadMockData();
         ApplyFilters();
     }
+
 
     private void LoadMockData()
     {
@@ -599,6 +651,29 @@ public sealed partial class FileManagerView : UserControl
                     LocalPath = file.Path
                 };
 
+                // Sync with AWS Cloud API
+                try
+                {
+                    var docService = App.Services?.GetService<IDocumentClientService>();
+                    if (docService != null)
+                    {
+                        var uploaded = await docService.UploadDocumentAsync(
+                            file.Path,
+                            cat,
+                            newItem.Description,
+                            tags: null,
+                            patientId: _currentPatientId);
+
+                        if (uploaded != null)
+                        {
+                            newItem.Id = uploaded.Id.ToString();
+                            newItem.UploadedBy = !string.IsNullOrWhiteSpace(uploaded.UploadedByName) ? uploaded.UploadedByName : newItem.UploadedBy;
+                            newItem.UploadedAt = uploaded.CreatedAtUtc;
+                        }
+                    }
+                }
+                catch { }
+
                 _allFiles.Insert(0, newItem);
                 ApplyFilters();
                 ShowPreview(newItem);
@@ -626,40 +701,119 @@ public sealed partial class FileManagerView : UserControl
         }
     }
 
-    private void OnDownloadClicked(object sender, RoutedEventArgs e)
+    private async void OnDownloadClicked(object sender, RoutedEventArgs e)
     {
         if (_selectedFile != null)
         {
-            // Download / Export notification
-        }
-    }
-
-    private void OnViewInViewerClicked(object sender, RoutedEventArgs e)
-    {
-        if (_selectedFile != null && !string.IsNullOrEmpty(_selectedFile.LocalPath))
-        {
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                if (Guid.TryParse(_selectedFile.Id, out var docId))
                 {
-                    FileName = _selectedFile.LocalPath,
-                    UseShellExecute = true
-                });
+                    var docService = App.Services?.GetService<IDocumentClientService>();
+                    if (docService != null)
+                    {
+                        var bytes = await docService.DownloadDocumentAsync(docId);
+                        if (bytes != null && bytes.Length > 0)
+                        {
+                            var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                            var downloadsDir = Path.Combine(userProfile, "Downloads");
+                            if (!Directory.Exists(downloadsDir)) downloadsDir = AppContext.BaseDirectory;
+                            var destPath = Path.Combine(downloadsDir, _selectedFile.FileName);
+                            await File.WriteAllBytesAsync(destPath, bytes);
+                            _selectedFile.LocalPath = destPath;
+
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                            {
+                                FileName = destPath,
+                                UseShellExecute = true
+                            });
+                            return;
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(_selectedFile.LocalPath) && File.Exists(_selectedFile.LocalPath))
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = _selectedFile.LocalPath,
+                        UseShellExecute = true
+                    });
+                }
             }
             catch { }
         }
     }
 
-    private void OnDeleteClicked(object sender, RoutedEventArgs e)
+    private async void OnViewInViewerClicked(object sender, RoutedEventArgs e)
     {
         if (_selectedFile != null)
         {
-            _allFiles.Remove(_selectedFile);
+            if (!string.IsNullOrEmpty(_selectedFile.LocalPath) && File.Exists(_selectedFile.LocalPath))
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = _selectedFile.LocalPath,
+                        UseShellExecute = true
+                    });
+                    return;
+                }
+                catch { }
+            }
+
+            if (Guid.TryParse(_selectedFile.Id, out var docId))
+            {
+                try
+                {
+                    var docService = App.Services?.GetService<IDocumentClientService>();
+                    if (docService != null)
+                    {
+                        var previewUrl = await docService.GetPreviewUrlAsync(docId);
+                        if (!string.IsNullOrEmpty(previewUrl))
+                        {
+                            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                            {
+                                FileName = previewUrl,
+                                UseShellExecute = true
+                            });
+                            return;
+                        }
+
+                        OnDownloadClicked(sender, e);
+                    }
+                }
+                catch { }
+            }
+        }
+    }
+
+    private async void OnDeleteClicked(object sender, RoutedEventArgs e)
+    {
+        if (_selectedFile != null)
+        {
+            var target = _selectedFile;
+            if (Guid.TryParse(target.Id, out var docId))
+            {
+                try
+                {
+                    var docService = App.Services?.GetService<IDocumentClientService>();
+                    if (docService != null)
+                    {
+                        await docService.DeleteDocumentAsync(docId);
+                    }
+                }
+                catch { }
+            }
+
+            _allFiles.Remove(target);
             _selectedFile = null;
             OnClosePreviewClicked(sender, e);
             ApplyFilters();
         }
     }
+
 
     private void OnBackToChartClicked(object sender, RoutedEventArgs e)
     {

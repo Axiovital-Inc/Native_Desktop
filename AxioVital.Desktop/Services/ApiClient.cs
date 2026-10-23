@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading;
@@ -14,6 +15,9 @@ public interface IApiClient
     event EventHandler? UnauthorizedResponseReceived;
     Task<TResponse?> GetAsync<TResponse>(string endpoint, CancellationToken cancellationToken = default);
     Task<TResponse?> PostAsync<TRequest, TResponse>(string endpoint, TRequest request, CancellationToken cancellationToken = default);
+    Task<TResponse?> PostMultipartAsync<TResponse>(string endpoint, MultipartFormDataContent content, CancellationToken cancellationToken = default);
+    Task<byte[]?> GetByteArrayAsync(string endpoint, CancellationToken cancellationToken = default);
+    Task<bool> DeleteAsync(string endpoint, CancellationToken cancellationToken = default);
     void SetAuthToken(string token);
     void ClearAuthToken();
 }
@@ -40,25 +44,95 @@ public class ApiClient : IApiClient
 
     public async Task<TResponse?> GetAsync<TResponse>(string endpoint, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.GetAsync(endpoint, cancellationToken);
-        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        try
         {
-            UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+            var response = await _httpClient.GetAsync(endpoint, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+                return default;
+            }
+            if (!response.IsSuccessStatusCode) return default;
+            return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
+        }
+        catch
+        {
             return default;
         }
-        if (!response.IsSuccessStatusCode) return default;
-        return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
     }
 
     public async Task<TResponse?> PostAsync<TRequest, TResponse>(string endpoint, TRequest request, CancellationToken cancellationToken = default)
     {
-        var response = await _httpClient.PostAsJsonAsync(endpoint, request, cancellationToken);
-        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+        try
         {
-            UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+            var response = await _httpClient.PostAsJsonAsync(endpoint, request, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+                return default;
+            }
+            if (!response.IsSuccessStatusCode) return default;
+            return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
+        }
+        catch
+        {
             return default;
         }
-        if (!response.IsSuccessStatusCode) return default;
-        return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
+    }
+
+    public async Task<TResponse?> PostMultipartAsync<TResponse>(string endpoint, MultipartFormDataContent content, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await _httpClient.PostAsync(endpoint, content, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+                return default;
+            }
+            if (!response.IsSuccessStatusCode) return default;
+            return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
+        }
+        catch
+        {
+            return default;
+        }
+    }
+
+    public async Task<byte[]?> GetByteArrayAsync(string endpoint, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await _httpClient.GetAsync(endpoint, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+                return null;
+            }
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> DeleteAsync(string endpoint, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var response = await _httpClient.DeleteAsync(endpoint, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                UnauthorizedResponseReceived?.Invoke(this, EventArgs.Empty);
+                return false;
+            }
+            return response.IsSuccessStatusCode;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }

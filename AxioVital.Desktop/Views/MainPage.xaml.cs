@@ -1078,6 +1078,7 @@ public partial class MainPage : Page
     {
         if (FileManagerOverlay != null)
         {
+            FileManagerViewControl?.SetPatientContext(_currentSelectedPatientName, _currentSelectedMrn, _currentSelectedPatientId);
             FileManagerOverlay.Visibility = Visibility.Visible;
             AnimateViewEntrance(FileManagerOverlay);
         }
@@ -2448,6 +2449,8 @@ public partial class MainPage : Page
     }
 
     private string _currentSelectedPatientName = "JOHN DOE";
+    private string _currentSelectedMrn = "AVX-SL-A1H4XE";
+    private Guid? _currentSelectedPatientId = null;
 
     public void ShowPatientProfile(PatientDto patient)
     {
@@ -2474,6 +2477,8 @@ public partial class MainPage : Page
         };
 
         _currentSelectedPatientName = profile.Name;
+        _currentSelectedMrn = profile.Mrn;
+        _currentSelectedPatientId = patient.Id;
 
         UpdatePatientBanner(
             name: profile.Name,
@@ -2542,6 +2547,8 @@ public partial class MainPage : Page
     {
         var profile = GetClinicalProfileForPatient(patientName);
         _currentSelectedPatientName = profile.Name;
+        _currentSelectedMrn = profile.Mrn;
+        _currentSelectedPatientId = null;
 
         // Update Top Demographic Banner
         UpdatePatientBanner(
