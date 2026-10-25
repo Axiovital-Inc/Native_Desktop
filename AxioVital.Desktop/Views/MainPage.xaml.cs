@@ -792,7 +792,14 @@ public partial class MainPage : Page
 
     private void OnFullScreenButtonClick(object sender, RoutedEventArgs e)
     {
-        TogglePageFullScreen();
+        if (App.IsKioskMode)
+        {
+            App.MainWindowInstance?.ToggleKioskMode();
+        }
+        else
+        {
+            TogglePageFullScreen();
+        }
     }
 
     private void OnQuickSearchButtonClick(object sender, RoutedEventArgs e)

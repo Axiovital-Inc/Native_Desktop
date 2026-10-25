@@ -29,7 +29,7 @@ public partial class App : Application
     /// In this mode, the window is enforced full-screen borderless, system hotkey escapes are suppressed,
     /// and normal window minimize/maximize/close actions are disabled.
     /// </summary>
-    public static bool IsKioskMode { get; private set; }
+    public static bool IsKioskMode { get; set; }
 
     /// <summary>
     /// Gets the active main window instance.

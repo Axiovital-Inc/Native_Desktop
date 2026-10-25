@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window
     private const int VK_CONTROL = 0x11;
     private const int VK_MENU = 0x12; // Alt
     private const int VK_ESCAPE = 0x1B;
+    private const int VK_K = 0x4B;
     private const int VK_M = 0x4D;
     private const int VK_Q = 0x51;
     private const int VK_LWIN = 0x5B;
@@ -98,6 +99,7 @@ public sealed partial class MainWindow : Window
     private const int SW_SHOW = 5;
 
     private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    private static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
     private const uint SWP_NOSIZE = 0x0001;
     private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOZORDER = 0x0004;
@@ -233,6 +235,9 @@ public sealed partial class MainWindow : Window
                 }
             }
         };
+
+        // Initialize Kiosk Mode Badge UI
+        UpdateKioskBadgeUi();
     }
 
     public void NavigateTo(Type pageType)
@@ -336,6 +341,13 @@ public sealed partial class MainWindow : Window
             if (hookStruct.vkCode == VK_M && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
             {
                 this.DispatcherQueue.TryEnqueue(ToggleMaintenanceConsole);
+                return (IntPtr)1; // Suppress keystroke
+            }
+
+            // 1b. Intercept Ctrl+Shift+K for temporary Kiosk Mode toggle
+            if (hookStruct.vkCode == VK_K && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 && (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+            {
+                this.DispatcherQueue.TryEnqueue(ToggleKioskMode);
                 return (IntPtr)1; // Suppress keystroke
             }
 
@@ -776,7 +788,11 @@ public sealed partial class MainWindow : Window
 
     public void ExitFullScreen()
     {
-        if (App.IsKioskMode) return;
+        if (App.IsKioskMode)
+        {
+            SwitchToNormalMode();
+            return;
+        }
 
         try
         {
@@ -814,7 +830,11 @@ public sealed partial class MainWindow : Window
 
     public void ToggleFullScreen()
     {
-        if (App.IsKioskMode) return;
+        if (App.IsKioskMode)
+        {
+            ToggleKioskMode();
+            return;
+        }
 
         if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen)
         {
@@ -939,4 +959,161 @@ public sealed partial class MainWindow : Window
             }
         }
     }
+
+    #region Temporary Kiosk Mode Toggle & Controls
+
+    public void ToggleKioskMode()
+    {
+        if (App.IsKioskMode)
+        {
+            SwitchToNormalMode();
+        }
+        else
+        {
+            SwitchToKioskMode();
+        }
+    }
+
+    public void SwitchToNormalMode()
+    {
+        try
+        {
+            App.IsKioskMode = false;
+            _maintenanceExitAllowed = true;
+
+            RestoreWindowsTaskbar();
+
+            // 1. Remove TopMost from extended style
+            int exStyle = GetWindowLong(_hwnd, GWL_EXSTYLE);
+            exStyle &= ~WS_EX_TOPMOST;
+            SetWindowLong(_hwnd, GWL_EXSTYLE, exStyle);
+
+            // 2. Restore standard window styles (caption, thick border, minimize, maximize, sysmenu)
+            int style = GetWindowLong(_hwnd, GWL_STYLE);
+            style |= WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU;
+            SetWindowLong(_hwnd, GWL_STYLE, style);
+
+            // 3. Set presenter to Default (overlapped window)
+            if (this.AppWindow != null)
+            {
+                if (this.AppWindow.Presenter.Kind != AppWindowPresenterKind.Default)
+                {
+                    this.AppWindow.SetPresenter(AppWindowPresenterKind.Default);
+                }
+
+                // 4. Center window on screen with standard window dimensions
+                int screenWidth = GetSystemMetrics(SM_CXSCREEN);
+                int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+                int width = Math.Min(1440, (int)(screenWidth * 0.85));
+                int height = Math.Min(900, (int)(screenHeight * 0.85));
+                int x = Math.Max(0, (screenWidth - width) / 2);
+                int y = Math.Max(0, (screenHeight - height) / 2);
+
+                SetWindowPos(_hwnd, HWND_NOTOPMOST, x, y, width, height, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+            }
+
+            // 5. Restore title bar theme and caption buttons
+            bool isDark = !(RootFrame?.Content is Views.MainPage);
+            SetTitleBarTheme(isDark);
+
+            // 6. Update active MainPage layout if present
+            if (RootFrame?.Content is Views.MainPage mp)
+            {
+                mp.ExitPageFullScreen();
+                mp.UpdateTitleBarRightInset();
+            }
+
+            UpdateKioskBadgeUi();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[KioskToggle] Error switching to normal mode: {ex.Message}");
+        }
+    }
+
+    public void SwitchToKioskMode()
+    {
+        try
+        {
+            App.IsKioskMode = true;
+            _maintenanceExitAllowed = false;
+
+            EnforceLockedFullScreen();
+            HideTitleBarCaptionButtons();
+
+            if (RootFrame?.Content is Views.MainPage mp)
+            {
+                mp.UpdateTitleBarRightInset();
+            }
+
+            UpdateKioskBadgeUi();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[KioskToggle] Error switching to kiosk mode: {ex.Message}");
+        }
+    }
+
+    public void UpdateKioskBadgeUi()
+    {
+        try
+        {
+            if (BtnExitKioskMode == null || KioskModeToggleText == null || KioskModeToggleIcon == null)
+            {
+                return;
+            }
+
+            if (App.IsKioskMode)
+            {
+                KioskModeToggleText.Text = "Exit Kiosk Mode";
+                KioskModeToggleIcon.Glyph = "\uE737"; // Leave / Windowed
+                BtnExitKioskMode.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 2, 132, 199)); // #0284C7
+                
+                if (KioskModeControlBadge != null)
+                {
+                    KioskModeControlBadge.Margin = new Thickness(0, 6, 12, 0);
+                }
+                if (BtnRestoreKioskBadge != null)
+                {
+                    BtnRestoreKioskBadge.Margin = new Thickness(0, 6, 12, 0);
+                }
+            }
+            else
+            {
+                KioskModeToggleText.Text = "Enter Kiosk Mode";
+                KioskModeToggleIcon.Glyph = "\uE740"; // FullScreen / Maximize
+                BtnExitKioskMode.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 5, 150, 105)); // #059669 Emerald
+                
+                // In normal mode, system caption buttons take top-right ~188px
+                if (KioskModeControlBadge != null)
+                {
+                    KioskModeControlBadge.Margin = new Thickness(0, 6, 192, 0);
+                }
+                if (BtnRestoreKioskBadge != null)
+                {
+                    BtnRestoreKioskBadge.Margin = new Thickness(0, 6, 192, 0);
+                }
+            }
+        }
+        catch { }
+    }
+
+    private void OnKioskModeToggleClicked(object sender, RoutedEventArgs e)
+    {
+        ToggleKioskMode();
+    }
+
+    private void OnMinimizeKioskBadgeClicked(object sender, RoutedEventArgs e)
+    {
+        if (KioskModeControlBadge != null) KioskModeControlBadge.Visibility = Visibility.Collapsed;
+        if (BtnRestoreKioskBadge != null) BtnRestoreKioskBadge.Visibility = Visibility.Visible;
+    }
+
+    private void OnRestoreKioskBadgeClicked(object sender, RoutedEventArgs e)
+    {
+        if (KioskModeControlBadge != null) KioskModeControlBadge.Visibility = Visibility.Visible;
+        if (BtnRestoreKioskBadge != null) BtnRestoreKioskBadge.Visibility = Visibility.Collapsed;
+    }
+
+    #endregion
 }
