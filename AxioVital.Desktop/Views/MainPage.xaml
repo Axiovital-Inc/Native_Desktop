@@ -122,7 +122,7 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
-                <Button x:Name="TopRibbonClinicalButton" Style="{StaticResource TopRibbonMenuItemStyle}">
+                <Button x:Name="TopRibbonClinicalButton" Visibility="Collapsed" Style="{StaticResource TopRibbonMenuItemStyle}">
                     <TextBlock x:Name="TopRibbonClinicalText" Text="Clinical" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
                         <Flyout x:Name="TopRibbonClinicalFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonClinicalFlyoutOpened" Closed="OnTopRibbonClinicalFlyoutClosed">
@@ -523,7 +523,7 @@
                 </Border>
 
                 <!-- Care Workflow Tab Button -->
-                <Border x:Name="CareWorkflowTabBorder" Padding="0,0,0,3" PointerPressed="OnCareWorkflowTabPointerPressed" Background="Transparent">
+                <Border x:Name="CareWorkflowTabBorder" Visibility="Collapsed" Padding="0,0,0,3" PointerPressed="OnCareWorkflowTabPointerPressed" Background="Transparent">
                     <TextBlock x:Name="CareWorkflowTabText" Text="Care Workflow" Foreground="#333333" FontSize="12.5" FontWeight="Normal" />
                 </Border>
 
@@ -923,6 +923,7 @@
             <views:NotificationsView x:Name="NotificationsViewControl" Visibility="Collapsed" />
             <views:DischargeListView x:Name="DischargeListViewControl" Visibility="Collapsed" />
             <views:ReferralsTransferListView x:Name="ReferralsTransferListViewControl" Visibility="Collapsed" />
+            <views:PatientDashboardView x:Name="PatientDashboardViewControl" Visibility="Collapsed" />
         </Grid>
 
 

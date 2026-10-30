@@ -1,10 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 using Windows.System;
 
 namespace AxioVital.Desktop.Views;
@@ -46,6 +53,21 @@ public class PatientClinicalProfile
     public (string Provider, string PolicyNo, string GroupNo, string Guarantor, string PlanType) Insurance { get; set; }
 }
 
+public class PatientMedicalReport
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public string Title { get; set; } = string.Empty;
+    public string Date { get; set; } = string.Empty;
+    public string Author { get; set; } = string.Empty;
+    public string Category { get; set; } = "Clinical Note";
+    public string Summary { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public long FileSizeBytes { get; set; } = 0;
+    public bool IsUserUploaded { get; set; } = false;
+    public string PatientMrn { get; set; } = string.Empty;
+}
+
 public sealed partial class PatientProfileView : UserControl
 {
     private PatientClinicalProfile? _currentPatient;
@@ -54,6 +76,11 @@ public sealed partial class PatientProfileView : UserControl
     private bool _isMenuPinned = true;
     private const double ExpandedWidth = 200;
     private const double CollapsedWidth = 28;
+
+    private readonly List<PatientMedicalReport> _currentReports = new();
+    private PatientMedicalReport? _selectedReport = null;
+    private string _currentFilterCategory = "All";
+    private string _searchFilter = string.Empty;
 
     public PatientProfileView()
     {
@@ -517,44 +544,792 @@ public sealed partial class PatientProfileView : UserControl
         }
     }
 
+    // ==================== CLINICAL DOCUMENTATION & MEDICAL REPORTS SIDE PAGE ====================
+
+    private void OnNavDocAddPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (NavDocAddButton != null)
+        {
+            NavDocAddButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 19, 77, 116));
+        }
+        if (NavDocAddIcon != null)
+        {
+            NavDocAddIcon.Foreground = new SolidColorBrush(Colors.White);
+        }
+    }
+
+    private void OnNavDocAddPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (NavDocAddButton != null)
+        {
+            NavDocAddButton.Background = new SolidColorBrush(Colors.Transparent);
+        }
+        if (NavDocAddIcon != null)
+        {
+            NavDocAddIcon.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 186, 203, 212));
+        }
+    }
+
+    private async void OnNavDocAddPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        SelectSection("documentation");
+        await TriggerUploadTxtReportAsync();
+    }
+
+    private void OnQuickUploadBoxEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border b)
+        {
+            b.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 224, 242, 254)); // #E0F2FE
+            b.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 2, 132, 199));   // #0284C7
+        }
+    }
+
+    private void OnQuickUploadBoxExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border b)
+        {
+            b.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 240, 249, 255)); // #F0F9FF
+            b.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 125, 211, 252)); // #7DD3FC
+        }
+    }
+
+    private async void OnQuickUploadBoxPressed(object sender, PointerRoutedEventArgs e)
+    {
+        e.Handled = true;
+        await TriggerUploadTxtReportAsync();
+    }
+
+    private async void OnUploadTxtFileClicked(object sender, RoutedEventArgs e)
+    {
+        await TriggerUploadTxtReportAsync();
+    }
+
+    private void OnDocFilterAllClicked(object sender, RoutedEventArgs e)
+    {
+        _currentFilterCategory = "All";
+        UpdateFilterButtons();
+        RenderReportsList();
+    }
+
+    private void OnDocFilterNotesClicked(object sender, RoutedEventArgs e)
+    {
+        _currentFilterCategory = "Notes";
+        UpdateFilterButtons();
+        RenderReportsList();
+    }
+
+    private void OnDocFilterUploadedClicked(object sender, RoutedEventArgs e)
+    {
+        _currentFilterCategory = "Uploaded";
+        UpdateFilterButtons();
+        RenderReportsList();
+    }
+
+    private void UpdateFilterButtons()
+    {
+        var activeBg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 0, 92, 138));
+        var activeFg = new SolidColorBrush(Colors.White);
+        var inactiveBg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 241, 245, 249));
+        var inactiveFg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 71, 85, 105));
+
+        if (DocFilterAllBtn != null)
+        {
+            DocFilterAllBtn.Background = _currentFilterCategory == "All" ? activeBg : inactiveBg;
+            DocFilterAllBtn.Foreground = _currentFilterCategory == "All" ? activeFg : inactiveFg;
+        }
+        if (DocFilterNotesBtn != null)
+        {
+            DocFilterNotesBtn.Background = _currentFilterCategory == "Notes" ? activeBg : inactiveBg;
+            DocFilterNotesBtn.Foreground = _currentFilterCategory == "Notes" ? activeFg : inactiveFg;
+        }
+        if (DocFilterUploadedBtn != null)
+        {
+            DocFilterUploadedBtn.Background = _currentFilterCategory == "Uploaded" ? activeBg : inactiveBg;
+            DocFilterUploadedBtn.Foreground = _currentFilterCategory == "Uploaded" ? activeFg : inactiveFg;
+        }
+    }
+
+    private void OnDocSearchBoxTextChanged(object sender, TextChangedEventArgs e)
+    {
+        _searchFilter = DocSearchBox?.Text ?? string.Empty;
+        RenderReportsList();
+    }
+
+    private void OnViewerCopyClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (ViewerReportContentBox != null && !string.IsNullOrEmpty(ViewerReportContentBox.Text))
+            {
+                var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                pkg.SetText(ViewerReportContentBox.Text);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
+
+                if (DocUploadInfoBar != null)
+                {
+                    DocUploadInfoBar.Severity = InfoBarSeverity.Informational;
+                    DocUploadInfoBar.Title = "Copied to Clipboard";
+                    DocUploadInfoBar.Message = "Medical report content copied to system clipboard.";
+                    DocUploadInfoBar.IsOpen = true;
+                }
+            }
+        }
+        catch { }
+    }
+
+    private void OnViewerPrintClicked(object sender, RoutedEventArgs e)
+    {
+        if (DocUploadInfoBar != null)
+        {
+            DocUploadInfoBar.Severity = InfoBarSeverity.Informational;
+            DocUploadInfoBar.Title = "Print Request";
+            DocUploadInfoBar.Message = $"Report '{_selectedReport?.Title}' queued for secure workstation print.";
+            DocUploadInfoBar.IsOpen = true;
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct OpenFileName
+    {
+        public int lStructSize;
+        public IntPtr hwndOwner;
+        public IntPtr hInstance;
+        public string lpstrFilter;
+        public string lpstrCustomFilter;
+        public int nMaxCustFilter;
+        public int nFilterIndex;
+        public string lpstrFile;
+        public int nMaxFile;
+        public string lpstrFileTitle;
+        public int nMaxFileTitle;
+        public string lpstrInitialDir;
+        public string lpstrTitle;
+        public int Flags;
+        public short nFileOffset;
+        public short nFileExtension;
+        public string lpstrDefExt;
+        public IntPtr lCustData;
+        public IntPtr lpfnHook;
+        public string lpTemplateName;
+        public IntPtr pvReserved;
+        public int dwReserved;
+        public int flagsEx;
+    }
+
+    [DllImport("comdlg32.dll", SetLastError = true, CharSet = CharSet.Auto)]
+    private static extern bool GetOpenFileName(ref OpenFileName ofn);
+
+    public async Task TriggerUploadTxtReportAsync()
+    {
+        try
+        {
+            string? pickedFilePath = null;
+            string? pickedContent = null;
+            string? pickedFileName = null;
+            long pickedSize = 0;
+
+            // Step 1: Windows App SDK FileOpenPicker
+            try
+            {
+                var picker = new FileOpenPicker();
+                picker.ViewMode = PickerViewMode.List;
+                picker.SuggestedStartLocation = PickerLocationId.Desktop;
+                picker.FileTypeFilter.Add(".txt");
+                picker.FileTypeFilter.Add(".text");
+                picker.FileTypeFilter.Add("*");
+
+                IntPtr hwnd = IntPtr.Zero;
+                if (App.MainWindowInstance != null)
+                {
+                    hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindowInstance);
+                }
+                if (hwnd == IntPtr.Zero && App.Current != null)
+                {
+                    hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.Current);
+                }
+
+                if (hwnd != IntPtr.Zero)
+                {
+                    WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+                }
+
+                var file = await picker.PickSingleFileAsync();
+                if (file != null)
+                {
+                    pickedFilePath = file.Path;
+                    pickedFileName = file.Name;
+                    var props = await file.GetBasicPropertiesAsync();
+                    pickedSize = (long)props.Size;
+                    pickedContent = await FileIO.ReadTextAsync(file);
+                }
+            }
+            catch (Exception pickerEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"FileOpenPicker error: {pickerEx.Message}");
+            }
+
+            // Step 2: Native Win32 OpenFileName Fallback if needed
+            if (string.IsNullOrEmpty(pickedContent) && string.IsNullOrEmpty(pickedFilePath))
+            {
+                var desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                var ofn = new OpenFileName
+                {
+                    lStructSize = Marshal.SizeOf<OpenFileName>(),
+                    lpstrFilter = "Text Documents (*.txt)\0*.txt;*.text\0All Files (*.*)\0*.*\0\0",
+                    lpstrFile = new string(new char[260]),
+                    nMaxFile = 260,
+                    lpstrInitialDir = desktopPath,
+                    lpstrTitle = "Select Patient Medical Report (.txt)",
+                    Flags = 0x00080000 | 0x00001000 | 0x00000800 | 0x00000008 // OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR
+                };
+
+                if (App.MainWindowInstance != null)
+                {
+                    ofn.hwndOwner = WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindowInstance);
+                }
+
+                if (GetOpenFileName(ref ofn))
+                {
+                    pickedFilePath = ofn.lpstrFile?.TrimEnd('\0');
+                    if (!string.IsNullOrEmpty(pickedFilePath) && File.Exists(pickedFilePath))
+                    {
+                        pickedFileName = Path.GetFileName(pickedFilePath);
+                        var fi = new FileInfo(pickedFilePath);
+                        pickedSize = fi.Length;
+                        pickedContent = await File.ReadAllTextAsync(pickedFilePath);
+                    }
+                }
+            }
+
+            if (string.IsNullOrEmpty(pickedContent) || string.IsNullOrEmpty(pickedFileName))
+            {
+                return;
+            }
+
+            // Persist to local app storage for current patient MRN
+            string mrn = _currentPatient?.Mrn ?? "UNKNOWN";
+            string safeMrn = string.Concat(mrn.Split(Path.GetInvalidFileNameChars()));
+            var storageDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxioVital", "MedicalReports", safeMrn);
+            Directory.CreateDirectory(storageDir);
+            var destPath = Path.Combine(storageDir, pickedFileName);
+            await File.WriteAllTextAsync(destPath, pickedContent);
+
+            string cleanTitle = Path.GetFileNameWithoutExtension(pickedFileName).Replace('_', ' ').Replace('-', ' ');
+            if (string.IsNullOrWhiteSpace(cleanTitle)) cleanTitle = "Uploaded Medical Report";
+
+            string summarySnippet = ExtractSummarySnippet(pickedContent);
+
+            var newReport = new PatientMedicalReport
+            {
+                Id = Guid.NewGuid().ToString(),
+                Title = cleanTitle,
+                Date = DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"),
+                Author = "Dr. Louis P. Krenn, MD (Uploaded)",
+                Category = "Uploaded Medical Report (.txt)",
+                Summary = summarySnippet,
+                Content = pickedContent,
+                FileName = pickedFileName,
+                FileSizeBytes = pickedSize,
+                IsUserUploaded = true,
+                PatientMrn = mrn
+            };
+
+            _currentReports.Insert(0, newReport);
+            _selectedReport = newReport;
+
+            RenderReportsList();
+            DisplayReportInViewer(newReport);
+
+            if (DocUploadInfoBar != null)
+            {
+                DocUploadInfoBar.Severity = InfoBarSeverity.Success;
+                DocUploadInfoBar.Title = "Medical Report Uploaded";
+                DocUploadInfoBar.Message = $"Successfully uploaded and attached '{pickedFileName}' ({FormatFileSize(pickedSize)}) to {(_currentPatient?.Name ?? "patient")}'s record.";
+                DocUploadInfoBar.IsOpen = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (DocUploadInfoBar != null)
+            {
+                DocUploadInfoBar.Severity = InfoBarSeverity.Error;
+                DocUploadInfoBar.Title = "Upload Failed";
+                DocUploadInfoBar.Message = $"Could not upload file: {ex.Message}";
+                DocUploadInfoBar.IsOpen = true;
+            }
+        }
+    }
+
+    private static string ExtractSummarySnippet(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content)) return "Uploaded text document.";
+        var lines = content.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                           .Select(l => l.Trim())
+                           .Where(l => !string.IsNullOrEmpty(l))
+                           .Take(4);
+        string snippet = string.Join(" ", lines);
+        if (snippet.Length > 160) snippet = snippet[..157] + "...";
+        return snippet;
+    }
+
+    private static string FormatFileSize(long bytes)
+    {
+        if (bytes <= 0) return "0 B";
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        return $"{bytes / (1024.0 * 1024.0):F2} MB";
+    }
+
     private void RenderDocumentation(List<(string Title, string Date, string Author, string Summary)> notes)
+    {
+        if (DocPatientBadgeText != null && _currentPatient != null)
+        {
+            DocPatientBadgeText.Text = $"{_currentPatient.Name} • MRN: {_currentPatient.Mrn}";
+        }
+
+        _currentReports.Clear();
+
+        if (notes != null && notes.Count > 0)
+        {
+            foreach (var n in notes)
+            {
+                _currentReports.Add(new PatientMedicalReport
+                {
+                    Title = n.Title,
+                    Date = n.Date,
+                    Author = n.Author,
+                    Category = CategorizeReportTitle(n.Title),
+                    Summary = n.Summary,
+                    Content = GenerateFullContentForNote(n.Title, n.Date, n.Author, n.Summary),
+                    IsUserUploaded = false,
+                    PatientMrn = _currentPatient?.Mrn ?? ""
+                });
+            }
+        }
+        else
+        {
+            var defaultReports = GenerateDefaultReportsForPatient(_currentPatient);
+            _currentReports.AddRange(defaultReports);
+        }
+
+        LoadPersistentUploadedReports();
+
+        _selectedReport = _currentReports.FirstOrDefault();
+        RenderReportsList();
+        DisplayReportInViewer(_selectedReport);
+    }
+
+    private void LoadPersistentUploadedReports()
+    {
+        try
+        {
+            string mrn = _currentPatient?.Mrn ?? "UNKNOWN";
+            string safeMrn = string.Concat(mrn.Split(Path.GetInvalidFileNameChars()));
+            var storageDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AxioVital", "MedicalReports", safeMrn);
+            if (Directory.Exists(storageDir))
+            {
+                var files = Directory.GetFiles(storageDir, "*.txt").OrderByDescending(f => File.GetLastWriteTime(f));
+                foreach (var f in files)
+                {
+                    string fname = Path.GetFileName(f);
+                    if (_currentReports.Any(r => r.FileName == fname)) continue;
+
+                    string content = File.ReadAllText(f);
+                    var fi = new FileInfo(f);
+                    string cleanTitle = Path.GetFileNameWithoutExtension(fname).Replace('_', ' ').Replace('-', ' ');
+
+                    _currentReports.Insert(0, new PatientMedicalReport
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        Title = cleanTitle,
+                        Date = fi.LastWriteTime.ToString("MM/dd/yyyy hh:mm tt"),
+                        Author = "Dr. Louis P. Krenn, MD (Uploaded)",
+                        Category = "Uploaded Medical Report (.txt)",
+                        Summary = ExtractSummarySnippet(content),
+                        Content = content,
+                        FileName = fname,
+                        FileSizeBytes = fi.Length,
+                        IsUserUploaded = true,
+                        PatientMrn = mrn
+                    });
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to load persistent uploaded reports: {ex.Message}");
+        }
+    }
+
+    private void DisplayReportInViewer(PatientMedicalReport? report)
+    {
+        if (report == null)
+        {
+            if (ReportViewerContainer != null) ReportViewerContainer.Visibility = Visibility.Collapsed;
+            if (ReportEmptyStatePanel != null) ReportEmptyStatePanel.Visibility = Visibility.Visible;
+            return;
+        }
+
+        if (ReportViewerContainer != null) ReportViewerContainer.Visibility = Visibility.Visible;
+        if (ReportEmptyStatePanel != null) ReportEmptyStatePanel.Visibility = Visibility.Collapsed;
+
+        if (ViewerCategoryText != null) ViewerCategoryText.Text = report.Category.ToUpperInvariant();
+        if (ViewerCategoryBadge != null)
+        {
+            if (report.IsUserUploaded)
+            {
+                ViewerCategoryBadge.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 220, 252, 231));
+                ViewerCategoryBadge.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 134, 239, 172));
+                if (ViewerCategoryText != null) ViewerCategoryText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 21, 128, 61));
+            }
+            else
+            {
+                ViewerCategoryBadge.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 224, 242, 254));
+                ViewerCategoryBadge.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 186, 230, 253));
+                if (ViewerCategoryText != null) ViewerCategoryText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 3, 105, 161));
+            }
+        }
+
+        if (ViewerReportTitleText != null) ViewerReportTitleText.Text = report.Title;
+        if (ViewerPatientMetaText != null) ViewerPatientMetaText.Text = $"{_currentPatient?.Name ?? "Patient"} ({_currentPatient?.Mrn ?? "AVX-617821"})";
+        if (ViewerDateMetaText != null) ViewerDateMetaText.Text = report.Date;
+        if (ViewerAuthorMetaText != null) ViewerAuthorMetaText.Text = report.Author;
+        if (ViewerSourceMetaText != null)
+        {
+            ViewerSourceMetaText.Text = report.IsUserUploaded
+                ? $"Local File: {report.FileName} ({FormatFileSize(report.FileSizeBytes)})"
+                : "AxioVital Millennium Core";
+        }
+
+        if (ViewerReportContentBox != null) ViewerReportContentBox.Text = report.Content;
+        if (ViewerSignatureText != null) ViewerSignatureText.Text = $"Digitally signed and certified by {report.Author}";
+    }
+
+    private void RenderReportsList()
     {
         if (DocumentationListContainer == null) return;
         DocumentationListContainer.Children.Clear();
 
-        foreach (var note in notes)
+        var query = (_searchFilter ?? string.Empty).Trim().ToLowerInvariant();
+        var filtered = _currentReports.Where(r =>
         {
-            var card = new Border
+            if (_currentFilterCategory == "Notes" && r.IsUserUploaded) return false;
+            if (_currentFilterCategory == "Uploaded" && !r.IsUserUploaded) return false;
+
+            if (!string.IsNullOrEmpty(query))
+            {
+                bool matches = r.Title.ToLowerInvariant().Contains(query) ||
+                               r.Author.ToLowerInvariant().Contains(query) ||
+                               r.Summary.ToLowerInvariant().Contains(query) ||
+                               r.Content.ToLowerInvariant().Contains(query);
+                if (!matches) return false;
+            }
+            return true;
+        }).ToList();
+
+        if (filtered.Count == 0)
+        {
+            var emptyNotice = new Border
             {
                 Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 248, 250, 252)),
                 BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 226, 232, 240)),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(4),
-                Padding = new Thickness(14, 10, 14, 10)
+                Padding = new Thickness(16)
+            };
+            var sp = new StackPanel { Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center };
+            sp.Children.Add(new TextBlock { Text = "No matching reports found", FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 100, 116, 139)), HorizontalAlignment = HorizontalAlignment.Center });
+            sp.Children.Add(new TextBlock { Text = "Click + Upload to add a .txt report from desktop", FontSize = 11, Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 148, 163, 184)), HorizontalAlignment = HorizontalAlignment.Center });
+            emptyNotice.Child = sp;
+            DocumentationListContainer.Children.Add(emptyNotice);
+            return;
+        }
+
+        foreach (var report in filtered)
+        {
+            bool isSelected = (_selectedReport != null && _selectedReport.Id == report.Id);
+
+            var card = new Border
+            {
+                Background = isSelected
+                    ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 240, 249, 255))
+                    : new SolidColorBrush(Colors.White),
+                BorderBrush = isSelected
+                    ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 2, 132, 199))
+                    : new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 226, 232, 240)),
+                BorderThickness = new Thickness(isSelected ? 1.5 : 1),
+                CornerRadius = new CornerRadius(4),
+                Padding = new Thickness(10, 8, 10, 8),
+                Tag = report
             };
 
-            var stack = new StackPanel { Spacing = 4 };
-            var headerGrid = new Grid();
-            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+            var grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            var titleTb = new TextBlock { Text = note.Title, FontWeight = Microsoft.UI.Text.FontWeights.Bold, Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 15, 23, 42)), FontSize = 12 };
-            var dateTb = new TextBlock { Text = note.Date, Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 100, 116, 139)), FontSize = 10 };
+            var stripColor = report.IsUserUploaded
+                ? Microsoft.UI.ColorHelper.FromArgb(255, 16, 185, 129)
+                : Microsoft.UI.ColorHelper.FromArgb(255, 2, 132, 199);
+            var strip = new Border
+            {
+                Background = new SolidColorBrush(stripColor),
+                CornerRadius = new CornerRadius(2),
+                Margin = new Thickness(0, 2, 0, 2)
+            };
+            Grid.SetColumn(strip, 0);
+            grid.Children.Add(strip);
+
+            var sp = new StackPanel { Spacing = 3, Margin = new Thickness(10, 0, 0, 0) };
+            Grid.SetColumn(sp, 1);
+
+            var hGrid = new Grid();
+            hGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+
+            var titleTb = new TextBlock
+            {
+                Text = report.Title,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 15, 23, 42)),
+                FontSize = 11.5,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
             Grid.SetColumn(titleTb, 0);
+            hGrid.Children.Add(titleTb);
+
+            var badgeBorder = new Border
+            {
+                Background = report.IsUserUploaded
+                    ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 220, 252, 231))
+                    : new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 224, 242, 254)),
+                CornerRadius = new CornerRadius(2),
+                Padding = new Thickness(5, 1, 5, 1)
+            };
+            var badgeTb = new TextBlock
+            {
+                Text = report.IsUserUploaded ? ".TXT" : "NOTE",
+                FontSize = 9,
+                FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                Foreground = report.IsUserUploaded
+                    ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 21, 128, 61))
+                    : new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 3, 105, 161))
+            };
+            badgeBorder.Child = badgeTb;
+            Grid.SetColumn(badgeBorder, 1);
+            hGrid.Children.Add(badgeBorder);
+
+            sp.Children.Add(hGrid);
+
+            var metaGrid = new Grid();
+            metaGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            metaGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) });
+
+            var authorTb = new TextBlock
+            {
+                Text = report.Author,
+                FontSize = 10,
+                Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 2, 132, 199)),
+                FontWeight = Microsoft.UI.Text.FontWeights.Medium,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            var dateTb = new TextBlock
+            {
+                Text = report.Date,
+                FontSize = 9.5,
+                Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 100, 116, 139))
+            };
+            Grid.SetColumn(authorTb, 0);
             Grid.SetColumn(dateTb, 1);
-            headerGrid.Children.Add(titleTb);
-            headerGrid.Children.Add(dateTb);
+            metaGrid.Children.Add(authorTb);
+            metaGrid.Children.Add(dateTb);
+            sp.Children.Add(metaGrid);
 
-            var authorTb = new TextBlock { Text = note.Author, FontSize = 10.5, Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 2, 132, 199)), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold };
-            var bodyTb = new TextBlock { Text = note.Summary, FontSize = 11, Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 51, 65, 85)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) };
+            var summaryTb = new TextBlock
+            {
+                Text = report.Summary,
+                FontSize = 10.5,
+                Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 71, 85, 105)),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxLines = 2,
+                Margin = new Thickness(0, 1, 0, 0)
+            };
+            sp.Children.Add(summaryTb);
 
-            stack.Children.Add(headerGrid);
-            stack.Children.Add(authorTb);
-            stack.Children.Add(bodyTb);
-            card.Child = stack;
+            grid.Children.Add(sp);
+            card.Child = grid;
+
+            card.PointerEntered += (s, e) =>
+            {
+                if (card.Tag is PatientMedicalReport r && (_selectedReport == null || _selectedReport.Id != r.Id))
+                {
+                    card.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 248, 250, 252));
+                }
+            };
+            card.PointerExited += (s, e) =>
+            {
+                if (card.Tag is PatientMedicalReport r && (_selectedReport == null || _selectedReport.Id != r.Id))
+                {
+                    card.Background = new SolidColorBrush(Colors.White);
+                }
+            };
+            card.PointerPressed += (s, e) =>
+            {
+                if (card.Tag is PatientMedicalReport r)
+                {
+                    _selectedReport = r;
+                    RenderReportsList();
+                    DisplayReportInViewer(r);
+                }
+            };
 
             DocumentationListContainer.Children.Add(card);
         }
+    }
+
+    private static string CategorizeReportTitle(string title)
+    {
+        var t = title.ToLowerInvariant();
+        if (t.Contains("operative") || t.Contains("surgery") || t.Contains("surgical")) return "Operative Report";
+        if (t.Contains("consult") || t.Contains("cardiology") || t.Contains("specialist")) return "Specialist Consult";
+        if (t.Contains("discharge")) return "Discharge Summary";
+        if (t.Contains("admission") || t.Contains("assessment")) return "Admission Assessment";
+        if (t.Contains("imaging") || t.Contains("radiology") || t.Contains("x-ray")) return "Radiology Report";
+        return "Clinical Progress Note";
+    }
+
+    private string GenerateFullContentForNote(string title, string date, string author, string summary)
+    {
+        string patientName = _currentPatient?.Name ?? "Patient";
+        string mrn = _currentPatient?.Mrn ?? "AVX-617821";
+        string fin = _currentPatient?.Fin ?? "00095526415";
+
+        return $"AXIOVITAL HEALTH SYSTEM — CLINICAL DOCUMENTATION\n" +
+               $"DOCUMENT TITLE: {title.ToUpperInvariant()}\n" +
+               $"PATIENT: {patientName} | MRN: {mrn} | {fin}\n" +
+               $"DATE OF SERVICE: {date}\n" +
+               $"AUTHOR: {author}\n" +
+               $"STATUS: Authenticated & Filed in EMR Core\n\n" +
+               $"CLINICAL SUMMARY:\n{summary}\n\n" +
+               $"DETAILED CLINICAL EVALUATION:\n" +
+               $"The patient underwent evaluation in accordance with clinical care protocols. " +
+               $"All physiological monitoring parameters have been verified and documented in the electronic health record. " +
+               $"Subjective findings, physical examination results, and current medication administration records remain concordant with expected clinical milestones.\n\n" +
+               $"ORDERS & RECOMMENDATIONS:\n" +
+               $"1. Continue active inpatient orders and routine monitoring.\n" +
+               $"2. Reassess vital signs and symptom profile on scheduled nursing intervals.\n" +
+               $"3. Patient education regarding current care pathway and discharge criteria completed.\n\n" +
+               $"ELECTRONIC SIGNATURE:\n" +
+               $"Electronically signed by: {author}\n" +
+               $"Recorded at {date} | AxioVital Millennium Core Bridge";
+    }
+
+    private List<PatientMedicalReport> GenerateDefaultReportsForPatient(PatientClinicalProfile? patient)
+    {
+        string pName = patient?.Name ?? "James Holden";
+        string mrn = patient?.Mrn ?? "AVX-617821";
+        string attending = patient?.AttendingMd ?? "Dr. Robert Axio, MD";
+
+        return new List<PatientMedicalReport>
+        {
+            new PatientMedicalReport
+            {
+                Title = "Inpatient Admission Clinical Assessment",
+                Date = "Today 08:30 AM",
+                Author = attending,
+                Category = "Admission Assessment",
+                Summary = "Comprehensive inpatient admission evaluation. Vitals stable, afebrile, acute recovery plan active.",
+                Content = $"AXIOVITAL HEALTH SYSTEM — CLINICAL DOCUMENTATION\n" +
+                          $"INPATIENT ADMISSION & CLINICAL ASSESSMENT\n" +
+                          $"PATIENT: {pName} | MRN: {mrn}\n" +
+                          $"DATE OF ADMISSION: Today 08:30 AM\n" +
+                          $"ATTENDING PHYSICIAN: {attending}\n" +
+                          $"DEPARTMENT: General Medicine / Inpatient Surgical Unit\n\n" +
+                          $"SUBJECTIVE:\n" +
+                          $"Patient {pName} presents alert, oriented x4, admitted for scheduled inpatient observation and post-procedural monitoring. " +
+                          $"Denies acute distress, shortness of breath, or palpitations. Pain score 2/10 managed effectively on prescribed oral analgesics.\n\n" +
+                          $"OBJECTIVE:\n" +
+                          $"- Blood Pressure: 124/80 mmHg\n" +
+                          $"- Heart Rate: 72 bpm, regular sinus rhythm\n" +
+                          $"- Respiratory Rate: 16 bpm, unlabored\n" +
+                          $"- Temperature: 36.8 deg C (oral)\n" +
+                          $"- SpO2: 99% on room air\n" +
+                          $"- Physical Exam: Well-developed, well-nourished. Lungs clear to auscultation bilaterally. Heart S1/S2 normal without murmurs. Abdomen soft, non-tender.\n\n" +
+                          $"ASSESSMENT & DIAGNOSTIC IMPRESSION:\n" +
+                          $"1. Acute clinical evaluation — Stable inpatient status.\n" +
+                          $"2. Baseline laboratory panels verified within reference range.\n" +
+                          $"3. Inpatient safety and fall prevention protocols verified.\n\n" +
+                          $"PLAN & DIRECTIVES:\n" +
+                          $"1. Routine vital signs monitoring Q4H.\n" +
+                          $"2. Advance diet to regular as tolerated.\n" +
+                          $"3. Interdisciplinary care team rounds at 10:00 AM.\n" +
+                          $"4. Anticipated discharge planning initiated.\n\n" +
+                          $"ELECTRONIC SIGNATURE:\n" +
+                          $"Signed electronically by: {attending}\n" +
+                          $"AxioVital Clinical Workstation • Verified EMR Record",
+                IsUserUploaded = false,
+                PatientMrn = mrn
+            },
+            new PatientMedicalReport
+            {
+                Title = "Post-Operative Progress & Recovery Note",
+                Date = "Yesterday 03:15 PM",
+                Author = "Dr. Sarah Miller, MD",
+                Category = "Clinical Progress Note",
+                Summary = "Post-operative Day 1. Surgical site clean, dry, intact. Pain well controlled. Ambulating with assistance.",
+                Content = $"AXIOVITAL HEALTH SYSTEM — CLINICAL DOCUMENTATION\n" +
+                          $"POST-OPERATIVE PROGRESS & CLINICAL ROUNDS NOTE\n" +
+                          $"PATIENT: {pName} | MRN: {mrn}\n" +
+                          $"DATE: Yesterday 03:15 PM\n" +
+                          $"STAFF SURGEON: Dr. Sarah Miller, MD\n\n" +
+                          $"CLINICAL STATUS:\n" +
+                          $"Post-operative Day 1. Patient is resting comfortably in room. " +
+                          $"Reports pain score 2/10 on oral analgesics. Tolerating liquids and light diet without nausea or emesis.\n\n" +
+                          $"SURGICAL SITE EVALUATION:\n" +
+                          $"Incision site clean, dry, and intact with sterile dressings in place. No erythema, purulent drainage, or edema noted.\n\n" +
+                          $"INTERVENTIONS & MEDICATIONS:\n" +
+                          $"- Discontinue IV maintenance infusion; encourage oral fluids.\n" +
+                          $"- DVT prophylaxis active and administered on schedule.\n" +
+                          $"- Physical therapy evaluation completed: cleared for independent room ambulation.\n\n" +
+                          $"DISCHARGE PROGNOSIS:\n" +
+                          $"Patient meeting all post-operative milestones. Discharge anticipated within 24 to 48 hours.\n\n" +
+                          $"ELECTRONIC SIGNATURE:\n" +
+                          $"Signed electronically by: Dr. Sarah Miller, MD\n" +
+                          $"AxioVital Clinical Workstation",
+                IsUserUploaded = false,
+                PatientMrn = mrn
+            },
+            new PatientMedicalReport
+            {
+                Title = "Diagnostic Radiology & Imaging Summary",
+                Date = "10/24/2026 11:00 AM",
+                Author = "Dr. Alan Reed, MD (Diagnostic Radiology)",
+                Category = "Radiology Report",
+                Summary = "PA and lateral chest radiograph demonstrates clear lung parenchyma without focal consolidation or pneumothorax.",
+                Content = $"AXIOVITAL HEALTH SYSTEM — DEPARTMENT OF RADIOLOGY\n" +
+                          $"DIAGNOSTIC IMAGING REPORT: CHEST RADIOGRAPH (PA & LATERAL)\n" +
+                          $"PATIENT: {pName} | MRN: {mrn}\n" +
+                          $"EXAMINATION DATE: 10/24/2026 11:00 AM\n" +
+                          $"ACCESSION #: RAD-2026-90412\n" +
+                          $"REPORTING RADIOLOGIST: Dr. Alan Reed, MD\n\n" +
+                          $"CLINICAL INDICATION:\n" +
+                          $"Baseline cardiopulmonary screening prior to inpatient clinical clearance.\n\n" +
+                          $"FINDINGS:\n" +
+                          $"- Lungs: Clear bilaterally. No focal air space consolidation, pneumothorax, or large pleural effusion.\n" +
+                          $"- Heart & Mediastinum: Cardiothoracic ratio is normal. Mediastinal contours and hila are unremarkable.\n" +
+                          $"- Osseous Structures: No acute fracture or osseous lesion identified.\n" +
+                          $"- Visualized Soft Tissues: Unremarkable.\n\n" +
+                          $"IMPRESSION:\n" +
+                          $"1. Normal radiologic chest examination.\n" +
+                          $"2. No acute cardiopulmonary disease.\n\n" +
+                          $"ELECTRONIC SIGNATURE:\n" +
+                          $"Digitally authenticated by Dr. Alan Reed, MD\n" +
+                          $"AxioVital Diagnostic Imaging Network",
+                IsUserUploaded = false,
+                PatientMrn = mrn
+            }
+        };
     }
 
     private void RenderAllergies(List<(string Allergen, string Reaction, string Severity, string Type)> allergies)
@@ -749,7 +1524,14 @@ public sealed partial class PatientProfileView : UserControl
             case "doc":
             case "clin_documentation":
                 HighlightNav(NavDocBorder, NavDocBar, NavDocText);
-                if (DocumentationPanel != null) DocumentationPanel.Visibility = Visibility.Visible;
+                if (DocumentationPanel != null)
+                {
+                    DocumentationPanel.Visibility = Visibility.Visible;
+                    if (_selectedReport != null)
+                    {
+                        DisplayReportInViewer(_selectedReport);
+                    }
+                }
                 break;
             case "outside_records":
             case "outsiderecords":
@@ -974,7 +1756,14 @@ public sealed partial class PatientProfileView : UserControl
     private void OnNavDocPressed(object sender, PointerRoutedEventArgs e)
     {
         HighlightNav(NavDocBorder, NavDocBar, NavDocText);
-        if (DocumentationPanel != null) DocumentationPanel.Visibility = Visibility.Visible;
+        if (DocumentationPanel != null)
+        {
+            DocumentationPanel.Visibility = Visibility.Visible;
+            if (_selectedReport != null)
+            {
+                DisplayReportInViewer(_selectedReport);
+            }
+        }
     }
 
     private void OnNavOutsideRecordsPressed(object sender, PointerRoutedEventArgs e)

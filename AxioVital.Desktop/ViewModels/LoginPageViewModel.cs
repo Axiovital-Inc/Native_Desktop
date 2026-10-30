@@ -41,7 +41,13 @@ public partial class LoginPageViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isLoading;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DevBypassVisibility))]
+    private bool _isDevelopmentMode;
+
     public Visibility ErrorMessageVisibility => (!string.IsNullOrEmpty(StatusMessage)) ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility DevBypassVisibility => IsDevelopmentMode ? Visibility.Visible : Visibility.Collapsed;
 
     public ObservableCollection<string> Domains { get; } = new(LoginDomainModel.DefaultDomains);
 
@@ -54,6 +60,16 @@ public partial class LoginPageViewModel : ViewModelBase
         _authService = authService;
         _navigationService = navigationService;
         Title = "AxioVital Environment™ - PowerChart Login";
+
+        var env = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") 
+                  ?? Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") 
+                  ?? "Production";
+
+        IsDevelopmentMode = string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase);
+        if (IsDevelopmentMode)
+        {
+            SelectedDomain = "DEV";
+        }
 
         InitializeAvailableUsers();
     }
@@ -119,6 +135,27 @@ public partial class LoginPageViewModel : ViewModelBase
             identifier = input.Split('(')[0].Trim();
         }
 
+        // In development mode, auto-fill default password if blank for seeded accounts
+        var env = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") 
+                  ?? Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") 
+                  ?? "Production";
+
+        if (string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(Password))
+        {
+            if (identifier.Contains("admin@axiovital.local", StringComparison.OrdinalIgnoreCase))
+            {
+                Password = "DevAdmin!2026#Secure";
+            }
+            else if (identifier.Contains("provider@axiovital.local", StringComparison.OrdinalIgnoreCase))
+            {
+                Password = "DevProvider!2026#";
+            }
+            else if (identifier.Contains("operator@axiovital.local", StringComparison.OrdinalIgnoreCase))
+            {
+                Password = "DevOperator!2026#";
+            }
+        }
+
         if (string.IsNullOrWhiteSpace(Password))
         {
             HasError = true;
@@ -148,8 +185,9 @@ public partial class LoginPageViewModel : ViewModelBase
                 StatusMessage = "Invalid credentials. Please verify your email/username and password.";
             }
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
+            Serilog.Log.Warning(ex, "LoginAsync encountered HttpRequestException connecting to API.");
             var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
             if (baseUrl.Contains("localhost") || baseUrl.Contains("127.0.0.1"))
             {
@@ -170,7 +208,10 @@ public partial class LoginPageViewModel : ViewModelBase
                             return;
                         }
                     }
-                    catch { }
+                    catch (Exception retryEx)
+                    {
+                        Serilog.Log.Warning(retryEx, "Retry login after starting local backend failed.");
+                    }
                 }
             }
 
@@ -180,10 +221,26 @@ public partial class LoginPageViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            Serilog.Log.Error(ex, "Unexpected authentication error during LoginAsync.");
             IsLoading = false;
             HasError = true;
             StatusMessage = $"Authentication error: {ex.Message}";
         }
+    }
+
+    [RelayCommand]
+    private void DevBypass()
+    {
+        var input = SelectedUser?.Trim();
+        var identifier = (!string.IsNullOrWhiteSpace(input) && !input.Equals("Select User...", StringComparison.OrdinalIgnoreCase))
+            ? (input.Contains('(') ? input.Split('(')[0].Trim() : input)
+            : "admin@axiovital.local";
+
+        _authService.LoginBypass(identifier, "Administrator");
+        IsLoading = false;
+        HasError = false;
+        StatusMessage = "Authenticated via local development bypass. Opening PowerChart...";
+        OnLoginSuccess?.Invoke();
     }
 
     private static string GetConfiguredHealthUrl()
@@ -198,30 +255,52 @@ public partial class LoginPageViewModel : ViewModelBase
         try
         {
             var baseDir = AppContext.BaseDirectory;
-            var candidates = new[]
+            var candidatePaths = new System.Collections.Generic.List<string>
             {
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\..\Native_Backend\AxioVital.Api\bin\Debug\net9.0\AxioVital.Api.dll")),
                 Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\Native_Backend\AxioVital.Api\bin\Debug\net9.0\AxioVital.Api.dll")),
                 Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\Native_Backend\AxioVital.Api\bin\Debug\net9.0\AxioVital.Api.dll")),
                 Path.GetFullPath(Path.Combine(baseDir, @"..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                Path.GetFullPath(Path.Combine(baseDir, @"Native_Backend\AxioVital.Api\bin\Debug\net9.0\AxioVital.Api.dll")),
                 Path.GetFullPath(Path.Combine(baseDir, @"Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll")),
+                @"C:\Users\HP\AxiovitalNative\Native_Backend\AxioVital.Api\bin\Debug\net9.0\AxioVital.Api.dll",
                 @"C:\Users\HP\AxiovitalNative\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll"
             };
 
-            string? targetDll = null;
-            foreach (var c in candidates)
+            var existingCandidates = candidatePaths.Where(File.Exists).ToList();
+            if (existingCandidates.Count == 0)
             {
-                if (File.Exists(c))
+                Serilog.Log.Warning("TryStartLocalBackendAsync: No AxioVital.Api.dll found in candidates.");
+                return false;
+            }
+
+            // Prefer the most recently built DLL
+            var targetDll = existingCandidates.OrderByDescending(File.GetLastWriteTimeUtc).First();
+
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var dotnetCandidateRoots = new[]
+            {
+                Path.Combine(localAppData, @"dotnet"),
+                Path.Combine(localAppData, @"Microsoft\dotnet"),
+                Environment.GetEnvironmentVariable("DOTNET_ROOT") ?? string.Empty
+            };
+
+            string dotnetRoot = string.Empty;
+            string dotnetExe = string.Empty;
+
+            foreach (var root in dotnetCandidateRoots)
+            {
+                if (!string.IsNullOrEmpty(root) && File.Exists(Path.Combine(root, "dotnet.exe")))
                 {
-                    targetDll = c;
+                    dotnetRoot = root;
+                    dotnetExe = Path.Combine(root, "dotnet.exe");
                     break;
                 }
             }
 
-            if (targetDll == null) return false;
-
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var dotnetExe = Path.Combine(localAppData, @"Microsoft\dotnet\dotnet.exe");
-            if (!File.Exists(dotnetExe))
+            if (string.IsNullOrEmpty(dotnetExe))
             {
                 dotnetExe = "dotnet";
             }
@@ -231,19 +310,29 @@ public partial class LoginPageViewModel : ViewModelBase
                 FileName = dotnetExe,
                 Arguments = $"\"{targetDll}\" --urls http://localhost:5000",
                 WorkingDirectory = Path.GetDirectoryName(targetDll),
-                UseShellExecute = true,
-                WindowStyle = ProcessWindowStyle.Minimized
+                UseShellExecute = false,
+                CreateNoWindow = true
             };
-            startInfo.EnvironmentVariables["DOTNET_ROOT"] = Path.Combine(localAppData, @"Microsoft\dotnet");
+
+            if (!string.IsNullOrEmpty(dotnetRoot) && Directory.Exists(dotnetRoot))
+            {
+                startInfo.EnvironmentVariables["DOTNET_ROOT"] = dotnetRoot;
+            }
             startInfo.EnvironmentVariables["DOTNET_ENVIRONMENT"] = "Development";
             startInfo.EnvironmentVariables["ASPNETCORE_ENVIRONMENT"] = "Development";
 
-            Process.Start(startInfo);
+            Serilog.Log.Information("Launching local backend from {TargetDll} using {DotnetExe}...", targetDll, dotnetExe);
+            var process = Process.Start(startInfo);
+            if (process == null)
+            {
+                Serilog.Log.Warning("Process.Start returned null for local backend.");
+                return false;
+            }
 
             var healthUrl = GetConfiguredHealthUrl();
-            using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(800) };
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(1000) };
 
-            for (int i = 0; i < 15; i++)
+            for (int i = 0; i < 20; i++)
             {
                 await Task.Delay(500);
                 try
@@ -251,13 +340,19 @@ public partial class LoginPageViewModel : ViewModelBase
                     var res = await httpClient.GetAsync(healthUrl);
                     if (res.IsSuccessStatusCode)
                     {
+                        Serilog.Log.Information("Local backend online and healthy at {HealthUrl}.", healthUrl);
                         return true;
                     }
                 }
                 catch { }
             }
+
+            Serilog.Log.Warning("Local backend did not respond healthy within timeout at {HealthUrl}.", healthUrl);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, "TryStartLocalBackendAsync failed with exception.");
+        }
 
         return false;
     }
@@ -278,6 +373,7 @@ public partial class LoginPageViewModel : ViewModelBase
                 var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
                 if (baseUrl.Contains("localhost") || baseUrl.Contains("127.0.0.1"))
                 {
+                    Serilog.Log.Information("AutoStartBackendService: Initializing local backend service in background...");
                     await TryStartLocalBackendAsync();
                 }
             }
@@ -290,7 +386,7 @@ public partial class LoginPageViewModel : ViewModelBase
     {
         SelectedUser = "Select User...";
         Password = string.Empty;
-        SelectedDomain = "PROD";
+        SelectedDomain = IsDevelopmentMode ? "DEV" : "PROD";
         HasError = false;
         StatusMessage = string.Empty;
         IsLoading = false;

@@ -142,6 +142,15 @@ public partial class MainPage : Page
             };
         }
 
+        // Hook up Message Center events
+        if (MessageCenterViewControl != null)
+        {
+            MessageCenterViewControl.PatientSelected += (s, patientName) =>
+            {
+                ShowPatientProfileByName(patientName);
+            };
+        }
+
         // Hook up Customised Organizer events
         if (CustomisedViewControl != null)
         {
@@ -151,8 +160,9 @@ public partial class MainPage : Page
             };
         }
 
-        // Open Patient Profile view directly on launch
+        // Open Patient Profile and Dashboard view directly on launch
         ShowPatientProfileByName("JOHN DOE");
+        ShowDashboardView();
 
         // Initialize Live Clock in Permanent Footer
         UpdateFooterDateTime();
@@ -188,6 +198,10 @@ public partial class MainPage : Page
             if (PatientProfileViewControl != null)
             {
                 PatientProfileViewControl.MedicationListRequested += (sender, args) => OpenMedicationListPopup();
+            }
+            if (NotificationsViewControl != null)
+            {
+                NotificationsViewControl.CloseRequested += (sender, args) => ShowPatientProfileByName("JOHN DOE");
             }
         };
 
@@ -283,6 +297,7 @@ public partial class MainPage : Page
         if (NotificationsViewControl != null) NotificationsViewControl.Visibility = (targetView == NotificationsViewControl) ? Visibility.Visible : Visibility.Collapsed;
         if (DischargeListViewControl != null) DischargeListViewControl.Visibility = (targetView == DischargeListViewControl) ? Visibility.Visible : Visibility.Collapsed;
         if (ReferralsTransferListViewControl != null) ReferralsTransferListViewControl.Visibility = (targetView == ReferralsTransferListViewControl) ? Visibility.Visible : Visibility.Collapsed;
+        if (PatientDashboardViewControl != null) PatientDashboardViewControl.Visibility = (targetView == PatientDashboardViewControl) ? Visibility.Visible : Visibility.Collapsed;
 
         if (targetView is FrameworkElement fe)
         {
@@ -731,7 +746,7 @@ public partial class MainPage : Page
     public void ShowDashboardView()
     {
         HighlightRibbonTabWithAnimation(DashboardCategoryTabBorder, DashboardCategoryTabText);
-        OpenOrActivateTab("dashboard", "Clinical Dashboard", "Dashboard", AnalyticsViewControl);
+        OpenOrActivateTab("dashboard", "Patient Dashboard", "Dashboard", PatientDashboardViewControl);
     }
 
     public void ShowCarePathwaysView()
@@ -2480,7 +2495,13 @@ public partial class MainPage : Page
             CodeStatus = "Code Status: Full Code",
             Location = "Loc: Main Facility",
             Nominee = "Nominee: Primary Contact",
-            Fin = $"Inpatient FIN: {patient.Id.ToString()[..8].ToUpperInvariant()}"
+            Fin = $"Inpatient FIN: {patient.Id.ToString()[..8].ToUpperInvariant()}",
+            Notes = new List<(string, string, string, string)>
+            {
+                ("Inpatient Admission Assessment", "Today 08:30 AM", patient.AttendingPhysician ?? "Dr. Robert Axio, MD", $"Patient {patient.FullName} admitted for clinical evaluation. Vitals stable, acute care protocol active."),
+                ("Post-Operative Progress Note", "Yesterday 03:15 PM", "Dr. Sarah Miller, MD", "Patient is alert, oriented x4. Surgical site clean, dry and intact. Pain well controlled on oral analgesics."),
+                ("Diagnostic Radiology & Imaging", "10/24/2026 11:00 AM", "Dr. Alan Reed, MD", "PA and lateral chest radiograph demonstrates clear lung fields without consolidation.")
+            }
         };
 
         _currentSelectedPatientName = profile.Name;

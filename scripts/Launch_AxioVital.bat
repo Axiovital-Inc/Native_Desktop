@@ -15,7 +15,10 @@ set "BACKEND_DIR="
 
 :: Locate .NET executable
 set "DOTNET_EXE="
-if exist "%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe" (
+if exist "%LOCALAPPDATA%\dotnet\dotnet.exe" (
+    set "DOTNET_EXE=%LOCALAPPDATA%\dotnet\dotnet.exe"
+    set "DOTNET_ROOT=%LOCALAPPDATA%\dotnet"
+) else if exist "%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe" (
     set "DOTNET_EXE=%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe"
     set "DOTNET_ROOT=%LOCALAPPDATA%\Microsoft\dotnet"
 ) else if exist "C:\Program Files\dotnet\dotnet.exe" (
@@ -41,6 +44,10 @@ if exist "%SCRIPT_DIR%..\AxioVital.Desktop\bin\publish\AxioVital.Desktop.exe" (
     set "DESKTOP_DIR=%SCRIPT_DIR%..\AxioVital.Desktop\bin\Release\net9.0-windows10.0.19041.0\win-x64"
     set "BACKEND_DLL=%SCRIPT_DIR%..\..\Native_Backend\AxioVital.Api\bin\Release\net9.0\AxioVital.Api.dll"
     set "BACKEND_DIR=%SCRIPT_DIR%..\..\Native_Backend\AxioVital.Api"
+)
+
+if not exist "%BACKEND_DLL%" if exist "%BACKEND_DIR%\bin\Debug\net9.0\AxioVital.Api.dll" (
+    set "BACKEND_DLL=%BACKEND_DIR%\bin\Debug\net9.0\AxioVital.Api.dll"
 )
 
 echo [1/2] Checking Backend Service on http://localhost:5000...

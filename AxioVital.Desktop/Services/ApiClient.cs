@@ -74,6 +74,11 @@ public class ApiClient : IApiClient
             if (!response.IsSuccessStatusCode) return default;
             return await response.Content.ReadFromJsonAsync<TResponse>(cancellationToken: cancellationToken);
         }
+        catch (HttpRequestException)
+        {
+            // Propagate network/connection exceptions so callers can distinguish between bad credentials and server offline
+            throw;
+        }
         catch
         {
             return default;

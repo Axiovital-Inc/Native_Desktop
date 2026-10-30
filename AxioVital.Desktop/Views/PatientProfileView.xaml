@@ -110,9 +110,19 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Border x:Name="NavDocBar" Grid.Column="0" Background="Transparent" />
                             <TextBlock x:Name="NavDocText" Grid.Column="1" Text="Documentation" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavDocAddButton" Grid.Column="2"
+                                    Width="18" Height="18" Margin="0,0,6,0"
+                                    Background="Transparent" CornerRadius="2"
+                                    ToolTipService.ToolTip="Upload Medical Report (.txt) from Desktop"
+                                    PointerPressed="OnNavDocAddPressed"
+                                    PointerEntered="OnNavDocAddPointerEntered"
+                                    PointerExited="OnNavDocAddPointerExited">
+                                <FontIcon x:Name="NavDocAddIcon" Glyph="&#xE710;" FontSize="9.5" Foreground="#BACBD4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
                         </Grid>
                     </Border>
 
@@ -606,13 +616,302 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 5. DOCUMENTATION VIEW -->
-                <ScrollViewer x:Name="DocumentationPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
-                    <StackPanel Spacing="14" MaxWidth="850" HorizontalAlignment="Left">
-                        <TextBlock Text="Clinical Documentation &amp; Notes" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <StackPanel x:Name="DocumentationListContainer" Spacing="10" />
-                    </StackPanel>
-                </ScrollViewer>
+                <!-- 5. DOCUMENTATION VIEW (Medical Reports & Clinical Notes) -->
+                <Grid x:Name="DocumentationPanel" Visibility="Collapsed" Background="#FFFFFF">
+                    <Grid.RowDefinitions>
+                        <!-- Header and Action Bar -->
+                        <RowDefinition Height="Auto" />
+                        <!-- InfoBar / Notification -->
+                        <RowDefinition Height="Auto" />
+                        <!-- Main Content Split Workspace -->
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header & Action Bar -->
+                    <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12,20,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Title & Patient Subtitle -->
+                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="15" Foreground="#005C8A" />
+                                    <TextBlock Text="Clinical Documentation &amp; Medical Reports" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                                    <Border Background="#E0F2FE" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="10" Padding="8,1,8,1" Margin="4,0,0,0">
+                                        <TextBlock x:Name="DocPatientBadgeText" Text="Patient Chart" FontSize="11" FontWeight="SemiBold" Foreground="#0369A1" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="Official health record documentation, specialist consults, and uploaded patient reports (.txt)" FontSize="11.5" Foreground="#64748B" />
+                            </StackPanel>
+
+                            <!-- Top Actions: Search + Upload Button -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <!-- Search Box -->
+                                <TextBox x:Name="DocSearchBox"
+                                         Width="220" Height="30"
+                                         PlaceholderText="Filter reports..."
+                                         FontSize="11.5"
+                                         Padding="6,3,6,3"
+                                         TextChanged="OnDocSearchBoxTextChanged" />
+
+                                <!-- Upload Button with Plus Icon -->
+                                <Button x:Name="DocUploadTopButton"
+                                        Height="30" Padding="12,0"
+                                        Background="#005C8A" Foreground="#FFFFFF"
+                                        BorderThickness="0" CornerRadius="4"
+                                        Click="OnUploadTxtFileClicked"
+                                        ToolTipService.ToolTip="Upload a .txt Medical Report from Local Desktop">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE710;" FontSize="11" Foreground="#FFFFFF" />
+                                        <TextBlock Text="Upload .txt Report" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- InfoBar for Upload Status -->
+                    <InfoBar x:Name="DocUploadInfoBar"
+                             Grid.Row="1"
+                             IsOpen="False"
+                             Severity="Success"
+                             IsClosable="True"
+                             Margin="16,8,16,0" />
+
+                    <!-- Two-Column Master-Detail Workspace: Left = Reports List, Right = Side Page Report Viewer -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <!-- Reports List (380px) -->
+                            <ColumnDefinition Width="380" MinWidth="320" MaxWidth="440" />
+                            <!-- Side Page: Medical Report Viewer (*) -->
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- LEFT COLUMN: Patient Medical Reports List -->
+                        <Grid Grid.Column="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,1,0">
+                            <Grid.RowDefinitions>
+                                <!-- Quick Upload Dropzone / Card -->
+                                <RowDefinition Height="Auto" />
+                                <!-- Filter Pills -->
+                                <RowDefinition Height="Auto" />
+                                <!-- Scrollable Reports List -->
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Quick Upload Action Box with Plus Icon -->
+                            <Border Grid.Row="0" Margin="14,12,14,6"
+                                    Background="#F0F9FF" BorderBrush="#7DD3FC" BorderThickness="1" CornerRadius="6"
+                                    Padding="12,10"
+                                    PointerPressed="OnQuickUploadBoxPressed"
+                                    PointerEntered="OnQuickUploadBoxEntered"
+                                    PointerExited="OnQuickUploadBoxExited"
+                                    ToolTipService.ToolTip="Click to upload .txt medical report from Desktop">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Plus Circle Icon -->
+                                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" Background="#0284C7" Margin="0,0,10,0">
+                                        <FontIcon Glyph="&#xE710;" FontSize="13" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="Upload .txt Medical Report" FontSize="12" FontWeight="SemiBold" Foreground="#0369A1" />
+                                        <TextBlock Text="Click to browse from local desktop" FontSize="10.5" Foreground="#0284C7" />
+                                    </StackPanel>
+
+                                    <Border Grid.Column="2" Background="#E0F2FE" CornerRadius="3" Padding="6,2" VerticalAlignment="Center">
+                                        <TextBlock Text=".TXT" FontSize="10" FontWeight="Bold" Foreground="#0369A1" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Category Filter Chips -->
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6" Margin="14,6,14,8">
+                                <Button x:Name="DocFilterAllBtn" Content="All Reports" Height="24" FontSize="11" Padding="8,0" CornerRadius="12"
+                                        Background="#005C8A" Foreground="#FFFFFF" BorderThickness="0" Click="OnDocFilterAllClicked" />
+                                <Button x:Name="DocFilterNotesBtn" Content="Clinical Notes" Height="24" FontSize="11" Padding="8,0" CornerRadius="12"
+                                        Background="#F1F5F9" Foreground="#475569" BorderThickness="0" Click="OnDocFilterNotesClicked" />
+                                <Button x:Name="DocFilterUploadedBtn" Content="Uploaded (.txt)" Height="24" FontSize="11" Padding="8,0" CornerRadius="12"
+                                        Background="#F1F5F9" Foreground="#475569" BorderThickness="0" Click="OnDocFilterUploadedClicked" />
+                            </StackPanel>
+
+                            <!-- Reports List Container -->
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Padding="14,0,14,14">
+                                <StackPanel x:Name="DocumentationListContainer" Spacing="8" />
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- RIGHT COLUMN: The Side Page with Patient's Medical Report -->
+                        <Grid Grid.Column="1" Background="#F8FAFC">
+                            <!-- State 1: A report is selected and displayed -->
+                            <Grid x:Name="ReportViewerContainer" Visibility="Visible">
+                                <Grid.RowDefinitions>
+                                    <!-- Report Viewer Header -->
+                                    <RowDefinition Height="Auto" />
+                                    <!-- Full Report Content Paper -->
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Report Header Bar -->
+                                <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12,20,12">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Top row: Badges, Title, Toolbar Actions -->
+                                        <Grid Grid.Row="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" Spacing="4">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                    <Border x:Name="ViewerCategoryBadge" Background="#E0F2FE" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="3" Padding="6,1">
+                                                        <TextBlock x:Name="ViewerCategoryText" Text="CLINICAL PROGRESS NOTE" FontSize="10" FontWeight="Bold" Foreground="#0369A1" />
+                                                    </Border>
+                                                    <Border Background="#DCFCE7" BorderBrush="#86EFAC" BorderThickness="1" CornerRadius="3" Padding="6,1">
+                                                        <TextBlock Text="Verified &amp; Active" FontSize="10" FontWeight="SemiBold" Foreground="#15803D" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock x:Name="ViewerReportTitleText" Text="Patient Medical Report" FontSize="16" FontWeight="Bold" Foreground="#0F172A" />
+                                            </StackPanel>
+
+                                            <!-- Toolbar Buttons (Upload New, Copy, Print) -->
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <!-- Plus Icon for uploading more files right from the side page! -->
+                                                <Button x:Name="ViewerUploadButton" Height="28" Padding="10,0" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Click="OnUploadTxtFileClicked" ToolTipService.ToolTip="Upload Another .txt File from Desktop">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE710;" FontSize="10.5" Foreground="#0284C7" />
+                                                        <TextBlock Text="Upload File" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" />
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <Button x:Name="ViewerCopyButton" Height="28" Padding="10,0" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Click="OnViewerCopyClicked" ToolTipService.ToolTip="Copy Report Text">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE8C8;" FontSize="10.5" Foreground="#64748B" />
+                                                        <TextBlock Text="Copy" FontSize="11" Foreground="#475569" />
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <Button x:Name="ViewerPrintButton" Height="28" Padding="10,0" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Click="OnViewerPrintClicked" ToolTipService.ToolTip="Print Report">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE749;" FontSize="10.5" Foreground="#64748B" />
+                                                        <TextBlock Text="Print" FontSize="11" Foreground="#475569" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <!-- Bottom row: Metadata bar -->
+                                        <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="12,6" Margin="0,10,0,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0" Spacing="1">
+                                                    <TextBlock Text="PATIENT / MRN" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" />
+                                                    <TextBlock x:Name="ViewerPatientMetaText" Text="James Holden (AVX-617821)" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" Spacing="1">
+                                                    <TextBlock Text="DATE &amp; TIME" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" />
+                                                    <TextBlock x:Name="ViewerDateMetaText" Text="Today 08:30 AM" FontSize="11" Foreground="#0F172A" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2" Spacing="1">
+                                                    <TextBlock Text="CLINICIAN / AUTHOR" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" />
+                                                    <TextBlock x:Name="ViewerAuthorMetaText" Text="Dr. Sarah Miller, MD" FontSize="11" FontWeight="SemiBold" Foreground="#0284C7" />
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="3" Spacing="1" HorizontalAlignment="Right">
+                                                    <TextBlock Text="SOURCE / FORMAT" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" />
+                                                    <TextBlock x:Name="ViewerSourceMetaText" Text="EMR System Record" FontSize="11" Foreground="#475569" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Medical Report Paper Container -->
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,16,20,20">
+                                    <Border Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="24" MaxWidth="880" HorizontalAlignment="Left">
+                                        <StackPanel Spacing="16">
+                                            <!-- Watermark / Hospital Banner inside document -->
+                                            <Grid BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="0,0,0,12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Spacing="2">
+                                                    <TextBlock Text="AXIOVITAL HEALTH SYSTEM • CLINICAL WORKSTATION" FontSize="10.5" FontWeight="Bold" Foreground="#0A3F6D" />
+                                                    <TextBlock Text="CONFIDENTIAL MEDICAL RECORD — AUTHORIZED ACCESS ONLY" FontSize="9.5" Foreground="#94A3B8" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="STATUS: SIGNED &amp; FILED" FontSize="10" FontWeight="Bold" Foreground="#10B981" VerticalAlignment="Center" />
+                                            </Grid>
+
+                                            <!-- Full Report Text Content -->
+                                            <TextBox x:Name="ViewerReportContentBox"
+                                                     IsReadOnly="True"
+                                                     TextWrapping="Wrap"
+                                                     AcceptsReturn="True"
+                                                     BorderThickness="0"
+                                                     Background="Transparent"
+                                                     Foreground="#1E293B"
+                                                     FontSize="12"
+                                                     FontFamily="Segoe UI, Consolas, Courier New"
+                                                     Padding="0" />
+
+                                            <!-- Signature Block -->
+                                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="14,10" Margin="0,16,0,0">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                        <TextBlock Text="ELECTRONIC SIGNATURE VERIFICATION" FontSize="9.5" FontWeight="Bold" Foreground="#64748B" />
+                                                        <TextBlock x:Name="ViewerSignatureText" Text="Digitally signed and certified by Dr. Sarah Miller, MD" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" />
+                                                        <TextBlock Text="AxioVital Clinical Workstation • 256-Bit Cryptographic Hash Verified" FontSize="9.5" Foreground="#94A3B8" />
+                                                    </StackPanel>
+                                                    <FontIcon Grid.Column="1" Glyph="&#xE8FB;" FontSize="20" Foreground="#10B981" VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </ScrollViewer>
+                            </Grid>
+
+                            <!-- State 2: No report selected empty state -->
+                            <StackPanel x:Name="ReportEmptyStatePanel" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                                <Border Width="56" Height="56" CornerRadius="28" Background="#F1F5F9" HorizontalAlignment="Center">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="24" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="No Medical Report Selected" FontSize="15" FontWeight="Bold" Foreground="#334155" HorizontalAlignment="Center" />
+                                <TextBlock Text="Select a report from the list on the left or upload a .txt file from your desktop" FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" MaxWidth="360" TextAlignment="Center" />
+                                <Button Height="32" Padding="14,0" Background="#005C8A" Foreground="#FFFFFF" BorderThickness="0" CornerRadius="4" Click="OnUploadTxtFileClicked" HorizontalAlignment="Center" Margin="0,6,0,0">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE710;" FontSize="11" Foreground="#FFFFFF" />
+                                        <TextBlock Text="Upload .txt Report" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
 
                 <!-- 6. OUTSIDE RECORDS VIEW -->
                 <ScrollViewer x:Name="OutsideRecordsPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">

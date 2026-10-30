@@ -279,6 +279,24 @@
                         FontWeight="Normal" />
                 </StackPanel>
 
+                <!-- Development Mode Bypass (Visible only in Development) -->
+                <Button
+                    Content="Offline Dev Bypass"
+                    Command="{Binding DevBypassCommand}"
+                    Visibility="{Binding DevBypassVisibility}"
+                    HorizontalAlignment="Center"
+                    Margin="0,14,0,0"
+                    Height="24"
+                    Padding="10,0"
+                    Background="#064869"
+                    Foreground="#B0D5EB"
+                    BorderBrush="#257299"
+                    BorderThickness="1"
+                    CornerRadius="0"
+                    FontSize="11"
+                    FontFamily="Segoe UI, Arial"
+                    ToolTipService.ToolTip="Bypass backend authentication for offline local development &amp; UI testing" />
+
             </StackPanel>
         </Grid>
 

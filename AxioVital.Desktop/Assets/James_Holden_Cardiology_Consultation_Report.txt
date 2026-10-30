@@ -1,0 +1,42 @@
+AXIOVITAL HEALTH SYSTEM — CLINICAL DOCUMENTATION
+PATIENT MEDICAL REPORT & SPECIALIST CONSULTATION
+
+PATIENT NAME: James Holden
+MRN: AVX-617821
+DOB: 03-12-1980 (Age: 46 years)
+GENDER: Male
+ENCOUNTER ID: ENC-2026-99214
+DATE OF EXAMINATION: October 25, 2026 09:30 AM
+ATTENDING PHYSICIAN: Dr. Robert Axio, MD
+CONSULTING SPECIALIST: Dr. Sarah Chen, MD (Cardiovascular Medicine)
+
+REASON FOR CONSULTATION:
+Cardiopulmonary clearance and post-operative telemetry review.
+
+CLINICAL HISTORY & PRESENT ILLNESS:
+The patient is a 46-year-old male admitted for scheduled laparoscopic procedure. Past medical history is significant for mild hypertension well controlled on Lisinopril 10mg daily. No prior history of myocardial infarction, arrhythmias, or congestive heart failure. Denies chest pressure, orthopnea, or paroxysmal nocturnal dyspnea.
+
+PHYSICAL EXAMINATION:
+- General: Alert, oriented x4, comfortable, no acute distress.
+- Vital Signs: BP 122/78 mmHg, HR 68 bpm regular, RR 16, SpO2 99% on room air, Temp 36.7 deg C.
+- Cardiovascular: Normal S1 and S2, no murmurs, gallops, or friction rubs. Peripheral pulses intact (2+) bilaterally. No peripheral edema.
+- Lungs: Clear to auscultation bilaterally, no wheezes or crackles.
+
+DIAGNOSTIC DATA:
+- 12-Lead ECG: Normal sinus rhythm at 68 bpm. Normal axis, normal PR and QTc intervals. No acute ST-T wave changes.
+- Transthoracic Echocardiogram: Left ventricular ejection fraction (LVEF) preserved at 62%. Normal chamber sizes, no valvular stenosis or regurgitation.
+
+IMPRESSION & ASSESSMENT:
+1. Normal cardiovascular function with excellent functional capacity.
+2. Controlled essential hypertension.
+3. Cleared from a cardiovascular standpoint for standard inpatient recovery and discharge as planned.
+
+RECOMMENDATIONS:
+1. Continue baseline Lisinopril 10mg daily with morning vitals check.
+2. Routine outpatient cardiology follow-up in 6 months or PRN symptoms.
+3. Activity: Ambulation as tolerated, avoid heavy lifting (>10 kg) for 2 weeks.
+
+Electronically Signed:
+Dr. Sarah Chen, MD, FACC
+Division of Cardiology | AxioVital Clinical Workstation
+Hash Verification: #AVX-DOC-882910-VERIFIED
