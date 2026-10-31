@@ -187,4 +187,23 @@ public class AuthenticationServiceTests
         _authService.HasPermission("Patient.Read").Should().BeTrue();
         _authService.HasPermission("Clinical.All").Should().BeTrue();
     }
+
+    [Fact]
+    public async Task LogoutAsync_CallsApiLogoutEndpoint_AndClearsSession()
+    {
+        _authService.LoginBypass("admin@axiovital.local", "Administrator");
+        _authService.IsAuthenticated.Should().BeTrue();
+
+        _mockApiClient
+            .Setup(c => c.PostAsync<object>("api/v1/auth/logout", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new object());
+
+        await _authService.LogoutAsync();
+
+        _authService.IsAuthenticated.Should().BeFalse();
+        _authService.CurrentToken.Should().BeNull();
+        _authService.CurrentUser.Should().BeNull();
+        _mockApiClient.Verify(c => c.ClearAuthToken(), Times.Once);
+        _mockApiClient.Verify(c => c.PostAsync<object>("api/v1/auth/logout", It.IsAny<CancellationToken>()), Times.Once);
+    }
 }

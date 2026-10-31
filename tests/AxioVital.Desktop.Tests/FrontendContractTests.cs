@@ -69,5 +69,50 @@ public class FrontendContractTests
         json.Should().Contain("\"AutoRestartOnCrash\":true");
         json.Should().Contain("\"LockdownTitleBar\":true");
     }
+
+    [Fact]
+    public void PatientUpdateRequest_Serialization_RoundTripsAccurately()
+    {
+        var req = new PatientUpdateRequest
+        {
+            FirstName = "Eleanor",
+            LastName = "Vance",
+            Department = "Cardiology",
+            Status = "Active Inpatient",
+            AlertText = "Allergies: Penicillin"
+        };
+
+        var json = JsonSerializer.Serialize(req);
+        json.Should().Contain("\"FirstName\":\"Eleanor\"");
+        json.Should().Contain("\"Department\":\"Cardiology\"");
+
+        var deserialized = JsonSerializer.Deserialize<PatientUpdateRequest>(json);
+        deserialized.Should().NotBeNull();
+        deserialized!.FirstName.Should().Be("Eleanor");
+        deserialized.LastName.Should().Be("Vance");
+        deserialized.Department.Should().Be("Cardiology");
+        deserialized.AlertText.Should().Be("Allergies: Penicillin");
+    }
+
+    [Fact]
+    public void SecurityEventDto_Serialization_RoundTripsAccurately()
+    {
+        var evt = new SecurityEventDto
+        {
+            Id = Guid.NewGuid(),
+            EventType = "LOGINSUCCESS",
+            ActorEmail = "admin@axiovital.local",
+            TargetResource = "Session:123",
+            TimestampUtc = DateTime.UtcNow
+        };
+
+        var json = JsonSerializer.Serialize(evt);
+        var deserialized = JsonSerializer.Deserialize<SecurityEventDto>(json);
+
+        deserialized.Should().NotBeNull();
+        deserialized!.Id.Should().Be(evt.Id);
+        deserialized.EventType.Should().Be("LOGINSUCCESS");
+        deserialized.ActorEmail.Should().Be("admin@axiovital.local");
+    }
 }
 

@@ -14,6 +14,9 @@ public sealed partial class NewPatientView : UserControl
 {
     public event EventHandler? CloseRequested;
     public event EventHandler<PatientDto>? PatientCreated;
+    public event EventHandler<PatientDto>? PatientUpdated;
+
+    private Guid? _editingPatientId = null;
 
     public NewPatientView()
     {
@@ -155,7 +158,7 @@ public sealed partial class NewPatientView : UserControl
             return;
         }
 
-        SetStatus("Saving patient record to database...", isError: false);
+        SetStatus(_editingPatientId.HasValue ? "Updating patient record in database..." : "Saving patient record to database...", isError: false);
         if (ButtonSavePatient != null) ButtonSavePatient.IsEnabled = false;
 
         var phone = !string.IsNullOrWhiteSpace(InputMobilePhone?.Text)
@@ -174,45 +177,85 @@ public sealed partial class NewPatientView : UserControl
             referringDoctor = dItem.Content.ToString()!;
         }
 
-        var request = new PatientCreateRequest
-        {
-            FirstName = first,
-            LastName = last,
-            DateOfBirth = dob,
-            Gender = InputGender?.Text?.Trim() ?? "Unknown",
-            PhoneNumber = phone,
-            Email = InputEmail?.Text?.Trim() ?? "",
-            Address = InputAddressLine1?.Text?.Trim() ?? "",
-            City = InputSuburb?.Text?.Trim() ?? "",
-            State = InputState?.Text?.Trim() ?? "",
-            PostalCode = InputPostcode?.Text?.Trim() ?? "",
-            Status = status,
-            AttendingPhysician = referringDoctor,
-            Department = InputOccupation?.Text?.Trim() ?? "General Medicine",
-            AlertText = InputAlertText?.Text?.Trim(),
-            MedicareNo = InputMedicareNo?.Text?.Trim(),
-            InsuranceProvider = InputHealthFund?.Text?.Trim(),
-            InsurancePolicyNo = InputMembershipNo?.Text?.Trim()
-        };
-
         try
         {
-            var created = await patientService.CreatePatientAsync(request);
-            if (created != null)
+            if (_editingPatientId.HasValue)
             {
-                SetStatus($"Patient saved successfully (MRN: {created.MedicalRecordNumber}).", isError: false);
-                await Task.Delay(500);
-                PatientCreated?.Invoke(this, created);
-                CloseRequested?.Invoke(this, EventArgs.Empty);
+                var updateRequest = new PatientUpdateRequest
+                {
+                    FirstName = first,
+                    LastName = last,
+                    DateOfBirth = dob,
+                    Gender = InputGender?.Text?.Trim() ?? "Unknown",
+                    PhoneNumber = phone,
+                    Email = InputEmail?.Text?.Trim() ?? "",
+                    Address = InputAddressLine1?.Text?.Trim() ?? "",
+                    City = InputSuburb?.Text?.Trim() ?? "",
+                    State = InputState?.Text?.Trim() ?? "",
+                    PostalCode = InputPostcode?.Text?.Trim() ?? "",
+                    Status = status,
+                    AttendingPhysician = referringDoctor,
+                    Department = InputOccupation?.Text?.Trim() ?? "General Medicine",
+                    AlertText = InputAlertText?.Text?.Trim(),
+                    MedicareNo = InputMedicareNo?.Text?.Trim(),
+                    InsuranceProvider = InputHealthFund?.Text?.Trim(),
+                    InsurancePolicyNo = InputMembershipNo?.Text?.Trim()
+                };
+
+                var updated = await patientService.UpdatePatientAsync(_editingPatientId.Value, updateRequest);
+                if (updated != null)
+                {
+                    SetStatus($"Patient updated successfully (MRN: {updated.MedicalRecordNumber}).", isError: false);
+                    await Task.Delay(400);
+                    PatientUpdated?.Invoke(this, updated);
+                    PatientCreated?.Invoke(this, updated);
+                    CloseRequested?.Invoke(this, EventArgs.Empty);
+                }
+                else
+                {
+                    SetStatus("Failed to update patient. Please check authorization permissions.", isError: true);
+                }
             }
             else
             {
-                SetStatus("Failed to save patient. Please check authorization permissions.", isError: true);
+                var request = new PatientCreateRequest
+                {
+                    FirstName = first,
+                    LastName = last,
+                    DateOfBirth = dob,
+                    Gender = InputGender?.Text?.Trim() ?? "Unknown",
+                    PhoneNumber = phone,
+                    Email = InputEmail?.Text?.Trim() ?? "",
+                    Address = InputAddressLine1?.Text?.Trim() ?? "",
+                    City = InputSuburb?.Text?.Trim() ?? "",
+                    State = InputState?.Text?.Trim() ?? "",
+                    PostalCode = InputPostcode?.Text?.Trim() ?? "",
+                    Status = status,
+                    AttendingPhysician = referringDoctor,
+                    Department = InputOccupation?.Text?.Trim() ?? "General Medicine",
+                    AlertText = InputAlertText?.Text?.Trim(),
+                    MedicareNo = InputMedicareNo?.Text?.Trim(),
+                    InsuranceProvider = InputHealthFund?.Text?.Trim(),
+                    InsurancePolicyNo = InputMembershipNo?.Text?.Trim()
+                };
+
+                var created = await patientService.CreatePatientAsync(request);
+                if (created != null)
+                {
+                    SetStatus($"Patient saved successfully (MRN: {created.MedicalRecordNumber}).", isError: false);
+                    await Task.Delay(400);
+                    PatientCreated?.Invoke(this, created);
+                    CloseRequested?.Invoke(this, EventArgs.Empty);
+                }
+                else
+                {
+                    SetStatus("Failed to save patient. Please check authorization permissions.", isError: true);
+                }
             }
         }
         catch (Exception ex)
         {
-            SetStatus($"Error saving patient: {ex.Message}", isError: true);
+            SetStatus($"Error persisting patient: {ex.Message}", isError: true);
         }
         finally
         {
@@ -222,6 +265,8 @@ public sealed partial class NewPatientView : UserControl
 
     public void ResetForm()
     {
+        _editingPatientId = null;
+        if (ButtonSavePatient != null) ButtonSavePatient.Content = "Save / OK";
         if (InputFirstName != null) InputFirstName.Text = "";
         if (InputSurname != null) InputSurname.Text = "";
         if (InputDob != null) InputDob.Text = DateTime.Today.AddYears(-25).ToString("dd/MM/yyyy");
@@ -245,6 +290,8 @@ public sealed partial class NewPatientView : UserControl
 
     public void LoadPatient(PatientDto patient)
     {
+        _editingPatientId = patient.Id;
+        if (ButtonSavePatient != null) ButtonSavePatient.Content = "Update / OK";
         if (InputFirstName != null) InputFirstName.Text = patient.FirstName;
         if (InputSurname != null) InputSurname.Text = patient.LastName;
         if (InputDob != null) InputDob.Text = patient.DateOfBirth.ToString("dd/MM/yyyy");
@@ -261,7 +308,7 @@ public sealed partial class NewPatientView : UserControl
         if (InputMembershipNo != null) InputMembershipNo.Text = patient.InsurancePolicyNo ?? "";
         if (InputAlertText != null) InputAlertText.Text = patient.AlertText ?? "No active clinical alerts";
         if (SaveStatusText != null) SaveStatusText.Text = "";
-        if (WindowTitleText != null) WindowTitleText.Text = $"{patient.FullName} - {patient.MedicalRecordNumber} - Patient Details";
+        if (WindowTitleText != null) WindowTitleText.Text = $"{patient.FullName} - {patient.MedicalRecordNumber} - Edit Details";
     }
 
     private void SetStatus(string message, bool isError)

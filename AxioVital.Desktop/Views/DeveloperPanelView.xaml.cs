@@ -197,6 +197,7 @@ public sealed partial class DeveloperPanelView : UserControl
             case "content_security":
                 if (ContentSecurityBorder != null) ContentSecurityBorder.Background = highlightBrush;
                 if (CardTitleText != null) CardTitleText.Text = "Content Security - Access Control & Roles";
+                _ = LoadSecurityEventsAsync();
                 break;
             case "internet_config":
                 if (InternetConfigBorder != null) InternetConfigBorder.Background = highlightBrush;
@@ -213,7 +214,24 @@ public sealed partial class DeveloperPanelView : UserControl
 
     private void OnRefreshSettingsClicked(object sender, RoutedEventArgs e)
     {
-        // Refresh settings logic
+        _ = LoadSecurityEventsAsync();
+    }
+
+    private async Task LoadSecurityEventsAsync()
+    {
+        try
+        {
+            var adminService = App.Services?.GetService<IAdminClientService>();
+            if (adminService != null)
+            {
+                var events = await adminService.GetSecurityEventsAsync(20);
+                if (events != null && events.Count > 0 && CardTitleText != null)
+                {
+                    CardTitleText.Text = $"Content Security - Access Control & Roles ({events.Count} audit events registered)";
+                }
+            }
+        }
+        catch { }
     }
 
     private void OnSaveChangesClicked(object sender, RoutedEventArgs e)
@@ -251,7 +269,7 @@ public sealed partial class DeveloperPanelView : UserControl
         }
     }
 
-    private void OnConfirmLogoutClicked(object sender, RoutedEventArgs e)
+    private async void OnConfirmLogoutClicked(object sender, RoutedEventArgs e)
     {
         if (LogoutConfirmationOverlay != null)
         {
@@ -264,7 +282,10 @@ public sealed partial class DeveloperPanelView : UserControl
         try
         {
             var authService = App.Services.GetService<IAuthenticationService>();
-            authService?.Logout();
+            if (authService != null)
+            {
+                await authService.LogoutAsync();
+            }
         }
         catch { }
 

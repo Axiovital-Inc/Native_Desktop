@@ -18,6 +18,7 @@ namespace AxioVital.Desktop.Views;
 
 public class PatientClinicalProfile
 {
+    public Guid? Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Mrn { get; set; } = string.Empty;
     public string Dob { get; set; } = string.Empty;
@@ -808,6 +809,30 @@ public sealed partial class PatientProfileView : UserControl
                 return;
             }
 
+            // Persist to backend API storage for current patient
+            string reportId = Guid.NewGuid().ToString();
+            try
+            {
+                var docService = App.Services?.GetService<IDocumentClientService>();
+                if (docService != null && !string.IsNullOrEmpty(pickedFilePath))
+                {
+                    var uploadedDoc = await docService.UploadDocumentAsync(
+                        pickedFilePath,
+                        category: "ClinicalNotes",
+                        description: cleanTitle,
+                        tags: "patient-report",
+                        patientId: _currentPatient?.Id);
+                    if (uploadedDoc != null)
+                    {
+                        reportId = uploadedDoc.Id.ToString();
+                    }
+                }
+            }
+            catch (Exception docEx)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to upload document to backend API: {docEx.Message}");
+            }
+
             // Persist to local app storage for current patient MRN
             string mrn = _currentPatient?.Mrn ?? "UNKNOWN";
             string safeMrn = string.Concat(mrn.Split(Path.GetInvalidFileNameChars()));
@@ -823,7 +848,7 @@ public sealed partial class PatientProfileView : UserControl
 
             var newReport = new PatientMedicalReport
             {
-                Id = Guid.NewGuid().ToString(),
+                Id = reportId,
                 Title = cleanTitle,
                 Date = DateTime.Now.ToString("MM/dd/yyyy hh:mm tt"),
                 Author = "Dr. Louis P. Krenn, MD (Uploaded)",
@@ -915,6 +940,7 @@ public sealed partial class PatientProfileView : UserControl
         }
 
         LoadPersistentUploadedReports();
+        _ = LoadRemoteDocumentsAsync();
 
         _selectedReport = _currentReports.FirstOrDefault();
         RenderReportsList();
@@ -960,6 +986,50 @@ public sealed partial class PatientProfileView : UserControl
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Failed to load persistent uploaded reports: {ex.Message}");
+        }
+    }
+
+    private async Task LoadRemoteDocumentsAsync()
+    {
+        try
+        {
+            var docService = App.Services?.GetService<IDocumentClientService>();
+            if (docService != null && _currentPatient?.Id != null)
+            {
+                var docs = await docService.GetDocumentsAsync(patientId: _currentPatient.Id);
+                if (docs != null && docs.Count > 0)
+                {
+                    bool added = false;
+                    foreach (var d in docs)
+                    {
+                        if (_currentReports.Any(r => r.Id == d.Id.ToString() || r.FileName == d.FileName)) continue;
+
+                        _currentReports.Insert(0, new PatientMedicalReport
+                        {
+                            Id = d.Id.ToString(),
+                            Title = !string.IsNullOrWhiteSpace(d.Description) ? d.Description : d.FileName,
+                            Date = d.CreatedAtUtc.ToString("MM/dd/yyyy hh:mm tt"),
+                            Author = !string.IsNullOrWhiteSpace(d.UploadedByName) ? d.UploadedByName : "Medical Records",
+                            Category = d.Category,
+                            Summary = $"Cloud document: {d.FileName} ({d.FileSizeBytes} bytes)",
+                            Content = $"[Cloud Document: {d.FileName}]\nSize: {d.FileSizeBytes} bytes\nCategory: {d.Category}\nUploaded: {d.CreatedAtUtc:yyyy-MM-dd HH:mm:ss} UTC",
+                            FileName = d.FileName,
+                            FileSizeBytes = d.FileSizeBytes,
+                            IsUserUploaded = true,
+                            PatientMrn = _currentPatient?.Mrn ?? ""
+                        });
+                        added = true;
+                    }
+                    if (added)
+                    {
+                        RenderReportsList();
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to load remote documents: {ex.Message}");
         }
     }
 

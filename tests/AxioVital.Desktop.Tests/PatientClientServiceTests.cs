@@ -113,4 +113,50 @@ public class PatientClientServiceTests
         result.Should().NotBeNull();
         result.Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task UpdatePatientAsync_PatchesPatient_AndReturnsUpdatedPatient()
+    {
+        var patientId = Guid.NewGuid();
+        var updateRequest = new PatientUpdateRequest
+        {
+            FirstName = "Eleanor",
+            LastName = "Vance-Updated",
+            Department = "Cardiology"
+        };
+
+        var updatedPatient = new PatientDto
+        {
+            Id = patientId,
+            FirstName = "Eleanor",
+            LastName = "Vance-Updated",
+            MedicalRecordNumber = "AVX-112233",
+            Department = "Cardiology"
+        };
+
+        _mockApiClient
+            .Setup(c => c.PatchAsync<PatientUpdateRequest, PatientDto>($"api/v1/patients/{patientId}", updateRequest, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(updatedPatient);
+
+        var result = await _patientService.UpdatePatientAsync(patientId, updateRequest);
+
+        result.Should().NotBeNull();
+        result!.LastName.Should().Be("Vance-Updated");
+        result.Department.Should().Be("Cardiology");
+    }
+
+    [Fact]
+    public async Task UpdatePatientAsync_WhenApiFails_ReturnsNull()
+    {
+        var patientId = Guid.NewGuid();
+        var updateRequest = new PatientUpdateRequest { FirstName = "Marcus" };
+
+        _mockApiClient
+            .Setup(c => c.PatchAsync<PatientUpdateRequest, PatientDto>(It.IsAny<string>(), updateRequest, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new HttpRequestException("Server error"));
+
+        var result = await _patientService.UpdatePatientAsync(patientId, updateRequest);
+
+        result.Should().BeNull();
+    }
 }

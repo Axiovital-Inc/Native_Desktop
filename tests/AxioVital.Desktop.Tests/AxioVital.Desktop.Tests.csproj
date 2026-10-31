@@ -14,6 +14,7 @@
     <Compile Include="..\..\AxioVital.Desktop\Services\AuthenticationService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\PatientClientService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\DocumentClientService.cs" Link="Services\%(Filename)%(Extension)" />
+    <Compile Include="..\..\AxioVital.Desktop\Services\AdminClientService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\IMaintenanceSecurityService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\MaintenanceSecurityService.cs" Link="Services\%(Filename)%(Extension)" />
     <Compile Include="..\..\AxioVital.Desktop\Services\Boundaries\*.cs" Link="Services\Boundaries\%(Filename)%(Extension)" />

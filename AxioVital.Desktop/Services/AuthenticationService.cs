@@ -21,6 +21,7 @@ public interface IAuthenticationService
     bool HasPermission(string permission);
     bool HasRole(string role);
     void Logout();
+    Task LogoutAsync();
 }
 
 public class AuthenticationService : IAuthenticationService
@@ -153,5 +154,24 @@ public class AuthenticationService : IAuthenticationService
         CurrentUser = null;
         IsAuthenticated = false;
         _apiClient.ClearAuthToken();
+    }
+
+    public async Task LogoutAsync()
+    {
+        try
+        {
+            if (IsAuthenticated)
+            {
+                await _apiClient.PostAsync<object>("api/v1/auth/logout");
+            }
+        }
+        catch
+        {
+            // Network exceptions during logout are non-blocking; local state is cleared unconditionally
+        }
+        finally
+        {
+            Logout();
+        }
     }
 }

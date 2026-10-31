@@ -70,7 +70,7 @@ public sealed partial class FileManagerView : UserControl
             if (docService != null)
             {
                 var remoteDocs = await docService.GetDocumentsAsync(patientId: _currentPatientId);
-                if (remoteDocs != null && remoteDocs.Count > 0)
+                if (remoteDocs != null)
                 {
                     _allFiles = remoteDocs.Select(d => new FileItem
                     {

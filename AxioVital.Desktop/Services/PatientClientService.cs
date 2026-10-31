@@ -15,6 +15,7 @@ public interface IPatientClientService
     Task<IReadOnlyList<PatientDto>> GetPatientsAsync(string? search = null, int limit = 100, CancellationToken cancellationToken = default);
     Task<PatientDto?> GetPatientByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<PatientDto?> CreatePatientAsync(PatientCreateRequest request, CancellationToken cancellationToken = default);
+    Task<PatientDto?> UpdatePatientAsync(Guid id, PatientUpdateRequest request, CancellationToken cancellationToken = default);
 }
 
 public class PatientClientService : IPatientClientService
@@ -60,6 +61,18 @@ public class PatientClientService : IPatientClientService
         try
         {
             return await _apiClient.PostAsync<PatientCreateRequest, PatientDto>("api/v1/patients", request, cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public async Task<PatientDto?> UpdatePatientAsync(Guid id, PatientUpdateRequest request, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _apiClient.PatchAsync<PatientUpdateRequest, PatientDto>($"api/v1/patients/{id}", request, cancellationToken);
         }
         catch
         {

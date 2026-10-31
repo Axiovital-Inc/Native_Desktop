@@ -41,8 +41,7 @@ public partial class MainPage : Page
             };
             PatientListViewControl.NewPatientRequested += (s, e) =>
             {
-                PatientDetailsPopupControl?.ResetForm();
-                OpenPatientDetailsPopup();
+                OpenPatientDetailsPopupForNew();
             };
         }
 
@@ -58,6 +57,15 @@ public partial class MainPage : Page
                     await PatientListViewControl.LoadPatientsAsync();
                 }
                 ShowPatientProfile(newPatient);
+            };
+            PatientDetailsPopupControl.PatientUpdated += async (s, updatedPatient) =>
+            {
+                ClosePatientDetailsPopup();
+                if (PatientListViewControl != null)
+                {
+                    await PatientListViewControl.LoadPatientsAsync();
+                }
+                ShowPatientProfile(updatedPatient);
             };
         }
 
@@ -207,7 +215,12 @@ public partial class MainPage : Page
 
         this.KeyDown += (s, e) =>
         {
-            if (e.Key == Windows.System.VirtualKey.F11)
+            if (e.Key == Windows.System.VirtualKey.F9)
+            {
+                TogglePatientDetailsPopup();
+                e.Handled = true;
+            }
+            else if (e.Key == Windows.System.VirtualKey.F11)
             {
                 OnFullScreenButtonClick(this, new RoutedEventArgs());
                 e.Handled = true;
@@ -902,8 +915,35 @@ public partial class MainPage : Page
 
     public bool IsPatientDetailsPopupOpen => PatientDetailsPopupOverlay != null && PatientDetailsPopupOverlay.Visibility == Visibility.Visible;
 
-    public void OpenPatientDetailsPopup()
+    public async void OpenPatientDetailsPopup()
     {
+        if (PatientDetailsPopupOverlay != null)
+        {
+            if (_currentSelectedPatientId.HasValue && PatientDetailsPopupControl != null)
+            {
+                try
+                {
+                    var patientService = App.Services?.GetService<IPatientClientService>();
+                    if (patientService != null)
+                    {
+                        var patient = await patientService.GetPatientByIdAsync(_currentSelectedPatientId.Value);
+                        if (patient != null)
+                        {
+                            PatientDetailsPopupControl.LoadPatient(patient);
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            PatientDetailsPopupOverlay.Visibility = Visibility.Visible;
+            AnimateViewEntrance(PatientDetailsPopupOverlay);
+        }
+    }
+
+    public void OpenPatientDetailsPopupForNew()
+    {
+        PatientDetailsPopupControl?.ResetForm();
         if (PatientDetailsPopupOverlay != null)
         {
             PatientDetailsPopupOverlay.Visibility = Visibility.Visible;
@@ -1157,12 +1197,15 @@ public partial class MainPage : Page
         e.Handled = true;
     }
 
-    public void PerformLogout()
+    public async void PerformLogout()
     {
         try
         {
             var authService = App.Services.GetService<AxioVital.Desktop.Services.IAuthenticationService>();
-            authService?.Logout();
+            if (authService != null)
+            {
+                await authService.LogoutAsync();
+            }
         }
         catch { }
 
@@ -2100,6 +2143,7 @@ public partial class MainPage : Page
         public string AccountNumber { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
+        public PatientDto? PatientDtoRef { get; set; }
         public List<EncounterSearchRecord> Encounters { get; set; } = new();
     }
 
@@ -2248,10 +2292,9 @@ public partial class MainPage : Page
         };
     }
 
-    private void PerformPersonSearch()
+    private async void PerformPersonSearch()
     {
-        EnsurePersonDatabaseInitialized();
-        if (_globalPersonDatabase == null || PersonSearchResultsPanel == null) return;
+        if (PersonSearchResultsPanel == null) return;
 
         string last = PersonSearchLastNameBox?.Text?.Trim() ?? string.Empty;
         string first = PersonSearchFirstNameBox?.Text?.Trim() ?? string.Empty;
@@ -2259,15 +2302,77 @@ public partial class MainPage : Page
         string phone = PersonSearchPhoneBox?.Text?.Trim() ?? string.Empty;
         string enc = PersonSearchEncounterBox?.Text?.Trim() ?? string.Empty;
 
-        var results = _globalPersonDatabase.Where(p =>
+        string searchTerm = !string.IsNullOrEmpty(last) ? last : (!string.IsNullOrEmpty(first) ? first : string.Empty);
+
+        var results = new List<PersonSearchRecord>();
+
+        // Query real patients from backend API
+        try
         {
-            if (!string.IsNullOrEmpty(last) && !p.Name.Contains(last, StringComparison.OrdinalIgnoreCase)) return false;
-            if (!string.IsNullOrEmpty(first) && !p.Name.Contains(first, StringComparison.OrdinalIgnoreCase)) return false;
-            if (!string.IsNullOrEmpty(dob) && !p.Dob.Contains(dob, StringComparison.OrdinalIgnoreCase)) return false;
-            if (!string.IsNullOrEmpty(phone) && !p.Phone.Contains(phone, StringComparison.OrdinalIgnoreCase)) return false;
-            if (!string.IsNullOrEmpty(enc) && !p.Encounters.Any(e => e.EncounterNumber.Contains(enc, StringComparison.OrdinalIgnoreCase))) return false;
-            return true;
-        }).ToList();
+            var patientService = App.Services?.GetService<IPatientClientService>();
+            if (patientService != null)
+            {
+                var apiPatients = await patientService.GetPatientsAsync(search: searchTerm);
+                if (apiPatients != null && apiPatients.Count > 0)
+                {
+                    foreach (var p in apiPatients)
+                    {
+                        if (!string.IsNullOrEmpty(last) && !p.LastName.Contains(last, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!string.IsNullOrEmpty(first) && !p.FirstName.Contains(first, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!string.IsNullOrEmpty(phone) && !p.PhoneNumber.Contains(phone, StringComparison.OrdinalIgnoreCase)) continue;
+
+                        results.Add(new PersonSearchRecord
+                        {
+                            Name = p.FullName,
+                            Mrn = p.MedicalRecordNumber,
+                            Dob = p.DateOfBirthFormatted,
+                            Sex = p.Gender,
+                            Age = CalculateAge(p.DateOfBirth),
+                            AccountNumber = p.Id.ToString()[..8].ToUpperInvariant(),
+                            Address = $"{p.Address}, {p.City}, {p.State}".Trim().Trim(',').Trim(),
+                            Phone = p.PhoneNumber,
+                            PatientDtoRef = p,
+                            Encounters = new List<EncounterSearchRecord>
+                            {
+                                new()
+                                {
+                                    EncounterNumber = $"ENC-{p.Id.ToString()[..6].ToUpperInvariant()}",
+                                    Facility = "Axio Vital Hospital",
+                                    EncounterType = p.Status,
+                                    DateOfService = p.CreatedAtFormatted,
+                                    Resource = p.AttendingPhysician ?? "Dr. Alex Vance",
+                                    Guarantor = p.InsuranceProvider ?? "Self",
+                                    DischargeDate = "--"
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to query patients from backend API: {ex.Message}");
+        }
+
+        // If no results from backend or offline, check local mock fixtures
+        if (results.Count == 0)
+        {
+            EnsurePersonDatabaseInitialized();
+            if (_globalPersonDatabase != null)
+            {
+                var mockMatches = _globalPersonDatabase.Where(p =>
+                {
+                    if (!string.IsNullOrEmpty(last) && !p.Name.Contains(last, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (!string.IsNullOrEmpty(first) && !p.Name.Contains(first, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (!string.IsNullOrEmpty(dob) && !p.Dob.Contains(dob, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (!string.IsNullOrEmpty(phone) && !p.Phone.Contains(phone, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (!string.IsNullOrEmpty(enc) && !p.Encounters.Any(e => e.EncounterNumber.Contains(enc, StringComparison.OrdinalIgnoreCase))) return false;
+                    return true;
+                });
+                results.AddRange(mockMatches);
+            }
+        }
 
         PersonSearchResultsPanel.Children.Clear();
         _selectedPersonRecord = null;
@@ -2961,12 +3066,32 @@ public partial class MainPage : Page
         };
     }
 
-    private void OnHeaderSearchBoxKeyDown(object sender, KeyRoutedEventArgs e)
+    private async void OnHeaderSearchBoxKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == Windows.System.VirtualKey.Enter && sender is TextBox tb && !string.IsNullOrWhiteSpace(tb.Text))
         {
             e.Handled = true;
             string query = tb.Text.Trim();
+
+            try
+            {
+                var patientService = App.Services?.GetService<IPatientClientService>();
+                if (patientService != null)
+                {
+                    var matches = await patientService.GetPatientsAsync(query);
+                    var match = matches.FirstOrDefault(p =>
+                        p.FullName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                        p.MedicalRecordNumber.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                        p.LastName.Contains(query, StringComparison.OrdinalIgnoreCase));
+                    if (match != null)
+                    {
+                        ShowPatientProfile(match);
+                        return;
+                    }
+                }
+            }
+            catch { }
+
             ShowPatientProfileByName(query);
         }
     }
@@ -2974,6 +3099,13 @@ public partial class MainPage : Page
     private void SelectAndOpenPerson(PersonSearchRecord person)
     {
         ClosePersonSearch();
-        ShowPatientProfileByName(person.Name);
+        if (person.PatientDtoRef != null)
+        {
+            ShowPatientProfile(person.PatientDtoRef);
+        }
+        else
+        {
+            ShowPatientProfileByName(person.Name);
+        }
     }
 }

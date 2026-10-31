@@ -75,7 +75,7 @@ public partial class App : Application
 
             var defaultSettings = new System.Collections.Generic.Dictionary<string, string?>
             {
-                { "Api:BaseUrl", "https://www.quantaforze.com" },
+                { "Api:BaseUrl", "https://api.quantaforze.com" },
                 { "Api:TimeoutSeconds", "30" },
                 { "Kiosk:Enabled", "false" },
                 { "Serilog:MinimumLevel:Default", "Information" }
@@ -154,13 +154,22 @@ public partial class App : Application
         // HTTP Client for API communication
         services.AddHttpClient("AxioVitalApi", client =>
         {
-            var apiBaseUrl = Configuration["Api:BaseUrl"] ?? "https://www.quantaforze.com";
+            var apiBaseUrl = Configuration["Api:BaseUrl"] ?? "https://api.quantaforze.com";
             if (!apiBaseUrl.EndsWith("/"))
             {
                 apiBaseUrl += "/";
             }
             client.BaseAddress = new Uri(apiBaseUrl);
             client.DefaultRequestHeaders.Add("Accept", "application/json");
+
+            if (int.TryParse(Configuration["Api:TimeoutSeconds"], out var timeoutSec) && timeoutSec > 0)
+            {
+                client.Timeout = TimeSpan.FromSeconds(timeoutSec);
+            }
+            else
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            }
         });
 
         // Services
@@ -169,6 +178,7 @@ public partial class App : Application
         services.AddSingleton<IAuthenticationService, AuthenticationService>();
         services.AddSingleton<IPatientClientService, PatientClientService>();
         services.AddSingleton<IDocumentClientService, DocumentClientService>();
+        services.AddSingleton<IAdminClientService, AdminClientService>();
         services.AddSingleton<IMaintenanceSecurityService, MaintenanceSecurityService>();
 
         // ViewModels
