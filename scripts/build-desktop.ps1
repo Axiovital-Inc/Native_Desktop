@@ -184,8 +184,12 @@ if (Test-Path $assetsSource) {
     Write-Host "       Copied Assets to publish directory." -ForegroundColor Green
 }
 
-# Copy appsettings configurations to publish directory
+# Copy appsettings configurations to publish directory (excluding Development settings in Release)
 Get-ChildItem -Path $projectDir -Filter "appsettings*.json" | ForEach-Object {
+    if ($Configuration -eq "Release" -and $_.Name -like "*Development*") {
+        Write-Host "       Skipping $($_.Name) for Release publish." -ForegroundColor DarkGray
+        return
+    }
     Copy-Item $_.FullName $publishDir -Force
     Write-Host "       Copied $($_.Name) to publish directory." -ForegroundColor Green
 }

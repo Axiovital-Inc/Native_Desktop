@@ -188,7 +188,7 @@ public partial class LoginPageViewModel : ViewModelBase
         catch (HttpRequestException ex)
         {
             Serilog.Log.Warning(ex, "LoginAsync encountered HttpRequestException connecting to API.");
-            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
+            var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "https://api.quantaforze.com";
             if (baseUrl.Contains("localhost") || baseUrl.Contains("127.0.0.1"))
             {
                 StatusMessage = "Connecting to local service (starting backend)...";
@@ -245,7 +245,7 @@ public partial class LoginPageViewModel : ViewModelBase
 
     private static string GetConfiguredHealthUrl()
     {
-        var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
+        var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "https://api.quantaforze.com";
         if (!baseUrl.EndsWith("/")) baseUrl += "/";
         return baseUrl + "health";
     }
@@ -370,7 +370,7 @@ public partial class LoginPageViewModel : ViewModelBase
             }
             catch
             {
-                var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "http://localhost:5000";
+                var baseUrl = App.Configuration?["Api:BaseUrl"] ?? "https://api.quantaforze.com";
                 if (baseUrl.Contains("localhost") || baseUrl.Contains("127.0.0.1"))
                 {
                     Serilog.Log.Information("AutoStartBackendService: Initializing local backend service in background...");

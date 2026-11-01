@@ -23,7 +23,7 @@
 [CmdletBinding()]
 param(
     [string]$OperatorUser = "",
-    [string]$BackendApiUrl = "https://www.quantaforze.com",
+    [string]$BackendApiUrl = "https://api.quantaforze.com",
     [string]$KioskDataDir = "C:\ProgramData\AxioVital\Kiosk"
 )
 

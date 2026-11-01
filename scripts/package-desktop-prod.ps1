@@ -12,7 +12,7 @@
 
 param(
     [Parameter(Mandatory=$false)]
-    [string]$ApiUrl = "https://www.quantaforze.com",
+    [string]$ApiUrl = "https://api.quantaforze.com",
 
     [Parameter(Mandatory=$false)]
     [string]$Platform = "x64"

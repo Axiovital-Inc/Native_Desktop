@@ -69,9 +69,14 @@ public partial class App : Application
         try
         {
             // Build configuration supporting Development, Staging, and Production
+#if !DEBUG
+            // In release builds, default strictly to Production and only honor explicit AXIOVITAL_ENVIRONMENT
+            var env = Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") ?? "Production";
+#else
             var env = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") 
                       ?? Environment.GetEnvironmentVariable("AXIOVITAL_ENVIRONMENT") 
                       ?? "Production";
+#endif
 
             var defaultSettings = new System.Collections.Generic.Dictionary<string, string?>
             {

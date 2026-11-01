@@ -75,10 +75,10 @@ axiovital-native-frontend/
 │   ├── Widgets/                     # Clinical popups & medication lists
 │   ├── Resources/                   # Global XAML styling & brushes
 │   ├── Assets/                      # Logos, icons, branding
-│   ├── appsettings.json             # Default API configuration (https://www.quantaforze.com)
+│   ├── appsettings.json             # Default API configuration (https://api.quantaforze.com)
 │   ├── appsettings.Development.json # Development API configuration (http://localhost:5000)
 │   ├── appsettings.Staging.json     # Staging API configuration (https://staging.quantaforze.com)
-│   └── appsettings.Production.json  # Production API configuration (https://www.quantaforze.com)
+│   └── appsettings.Production.json  # Production API configuration (https://api.quantaforze.com)
 ├── axiovital-installer/             # Standalone installer wizard (WinForms)
 ├── tests/
 │   └── AxioVital.Desktop.Tests/     # Client unit & contract serialization tests
@@ -120,7 +120,7 @@ Local development automatically reads `appsettings.Development.json`:
   }
 }
 ```
-For production builds, `appsettings.Production.json` routes to `https://www.quantaforze.com`.
+For production builds, `appsettings.Production.json` routes to `https://api.quantaforze.com`.
 
 ### 3. Build & Run Desktop Application
 Run the build script to index PRI resources and launch:

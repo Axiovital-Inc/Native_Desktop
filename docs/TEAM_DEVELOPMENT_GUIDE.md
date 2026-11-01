@@ -21,8 +21,8 @@ AxioVital is architected across two dedicated repositories:
 - **Patient Data:** Seeded real test patients (David Anderson `AVX-100245`, Eleanor Vance `AVX-100246`) + dynamic new registrations.
 
 ### Mode B — Production Release
-- **Frontend Target:** Installed native desktop package pointing to `https://www.quantaforze.com` (`appsettings.Production.json`).
-- **Backend Target:** AWS ECS Fargate cluster with Application Load Balancer at `https://www.quantaforze.com`.
+- **Frontend Target:** Installed native desktop package pointing to `https://api.quantaforze.com` (`appsettings.Production.json`).
+- **Backend Target:** AWS ECS Fargate cluster with Application Load Balancer at `https://api.quantaforze.com`.
 - **Database:** AWS RDS PostgreSQL Multi-AZ with KMS CMK encryption and Redis 7 ElastiCache.
 - **Security:** Zero hardcoded secrets, TLS 1.3 enforced, no bypasses, real user accounts with Argon2id credentials.
 
@@ -80,7 +80,7 @@ dotnet test tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj
 ### Packaging Desktop for Production
 ```powershell
 cd Native_Desktop
-powershell -ExecutionPolicy Bypass -File .\scripts\package-desktop-prod.ps1 -ApiUrl "https://www.quantaforze.com" -Platform x64
+powershell -ExecutionPolicy Bypass -File .\scripts\package-desktop-prod.ps1 -ApiUrl "https://api.quantaforze.com" -Platform x64
 ```
 Artifact generated: `dist\desktop-production-x64\AxioVital.Desktop.exe`.
-This binary is preconfigured with `https://www.quantaforze.com`, includes all PRI resources, and does not contain development secrets or localhost fallbacks.
+This binary is preconfigured with `https://api.quantaforze.com`, includes all PRI resources, and does not contain development secrets or localhost fallbacks.

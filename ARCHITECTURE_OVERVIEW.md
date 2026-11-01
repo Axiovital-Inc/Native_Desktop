@@ -8,7 +8,7 @@ This repository (`Native_Desktop`) is **Repository 2** of the AxioVital healthca
 - **Backend Service:** Connects exclusively over HTTP/HTTPS with **Repository 1** (`Native_Backend`).
 - **Operating Modes:**
   1. **Mode A — Local Development:** Connects to local backend at `http://localhost:5000` via `appsettings.Development.json` (active when `DOTNET_ENVIRONMENT=Development`).
-  2. **Mode B — Production:** Connects to production backend at `https://www.quantaforze.com` via `appsettings.Production.json` (embedded in production builds).
+  2. **Mode B — Production:** Connects to production backend at `https://api.quantaforze.com` via `appsettings.Production.json` (embedded in production builds).
 
 ---
 
@@ -49,7 +49,7 @@ dotnet test tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj
 ## 5. Production Release Packaging
 
 ```powershell
-# Package standalone production single-file binary pointing to https://www.quantaforze.com
-powershell -ExecutionPolicy Bypass -File .\scripts\package-desktop-prod.ps1 -ApiUrl "https://www.quantaforze.com" -Platform x64
+# Package standalone production single-file binary pointing to https://api.quantaforze.com
+powershell -ExecutionPolicy Bypass -File .\scripts\package-desktop-prod.ps1 -ApiUrl "https://api.quantaforze.com" -Platform x64
 ```
 Output executable is generated at: `dist\desktop-production-x64\AxioVital.Desktop.exe`.
