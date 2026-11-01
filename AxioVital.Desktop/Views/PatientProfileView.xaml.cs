@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using AxioVital.Desktop.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -809,6 +811,9 @@ public sealed partial class PatientProfileView : UserControl
                 return;
             }
 
+            string cleanTitle = Path.GetFileNameWithoutExtension(pickedFileName).Replace('_', ' ').Replace('-', ' ');
+            if (string.IsNullOrWhiteSpace(cleanTitle)) cleanTitle = "Uploaded Medical Report";
+
             // Persist to backend API storage for current patient
             string reportId = Guid.NewGuid().ToString();
             try
@@ -841,8 +846,8 @@ public sealed partial class PatientProfileView : UserControl
             var destPath = Path.Combine(storageDir, pickedFileName);
             await File.WriteAllTextAsync(destPath, pickedContent);
 
-            string cleanTitle = Path.GetFileNameWithoutExtension(pickedFileName).Replace('_', ' ').Replace('-', ' ');
-            if (string.IsNullOrWhiteSpace(cleanTitle)) cleanTitle = "Uploaded Medical Report";
+
+
 
             string summarySnippet = ExtractSummarySnippet(pickedContent);
 

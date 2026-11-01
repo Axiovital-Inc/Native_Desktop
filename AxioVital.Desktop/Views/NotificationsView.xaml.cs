@@ -29,6 +29,9 @@ public sealed partial class NotificationsView : UserControl
         _currentSelectedMailboxBorder = MailboxAllInboxesBorder;
         PopulateMessageList();
 
+        this.IsTabStop = true;
+        this.KeyDown += OnNotificationsKeyDown;
+
         // Default open message in Reading Pane is Udemy (matching Image 1)
         var udemyMsg = CreateUdemyDefaultMessage();
         DisplayNotificationDetail(udemyMsg);
@@ -701,6 +704,15 @@ public sealed partial class NotificationsView : UserControl
             border.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 230, 242, 250));
             _activeMailbox = border.Tag?.ToString() ?? "All Inboxes";
             PopulateMessageList();
+        }
+    }
+
+    private void OnNotificationsKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Escape)
+        {
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+            e.Handled = true;
         }
     }
 
