@@ -35,3 +35,4 @@ public class CreateQualityMeasureAttendanceRequest
     public DateTime? AttendanceDateUtc { get; set; }
     public string? Disposition { get; set; }
 }
+

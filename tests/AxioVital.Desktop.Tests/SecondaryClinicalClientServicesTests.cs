@@ -215,3 +215,4 @@ public class SecondaryClinicalClientServicesTests
         sumResult[0].TotalCount.Should().Be(1);
     }
 }
+

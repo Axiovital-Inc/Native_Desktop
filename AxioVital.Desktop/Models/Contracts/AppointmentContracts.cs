@@ -61,3 +61,4 @@ public class RescheduleAppointmentRequest
     public string? Reason { get; set; }
     public Guid? RescheduleRequestId { get; set; }
 }
+

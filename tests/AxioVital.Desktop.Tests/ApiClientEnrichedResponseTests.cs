@@ -138,3 +138,4 @@ public class ApiClientEnrichedResponseTests
         result.ErrorMessage.Should().Contain("unexpected error");
     }
 }
+

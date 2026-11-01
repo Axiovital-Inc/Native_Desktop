@@ -38,3 +38,4 @@ public class UpdateCarePathwayStatusRequest
 {
     public string Status { get; set; } = string.Empty;
 }
+

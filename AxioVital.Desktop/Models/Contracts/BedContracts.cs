@@ -60,3 +60,4 @@ public class CreateBedRequest
     public string? RoomNumber { get; set; }
     public string Status { get; set; } = "Available";
 }
+
