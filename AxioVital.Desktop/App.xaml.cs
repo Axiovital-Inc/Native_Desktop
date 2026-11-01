@@ -185,6 +185,10 @@ public partial class App : Application
         services.AddSingleton<IDocumentClientService, DocumentClientService>();
         services.AddSingleton<IAdminClientService, AdminClientService>();
         services.AddSingleton<IMaintenanceSecurityService, MaintenanceSecurityService>();
+        services.AddSingleton<IBedClientService, BedClientService>();
+        services.AddSingleton<IAppointmentClientService, AppointmentClientService>();
+        services.AddSingleton<ICarePathwayClientService, CarePathwayClientService>();
+        services.AddSingleton<IQualityMeasureClientService, QualityMeasureClientService>();
 
         // ViewModels
         services.AddTransient<MainViewModel>();

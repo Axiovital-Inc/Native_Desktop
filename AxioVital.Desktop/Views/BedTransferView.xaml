@@ -254,29 +254,43 @@
 
             <!-- ==================== 2. FOOTER ACTIONS ==================== -->
             <Border Grid.Row="2" Padding="24,0,24,18">
-                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
-                    <Button x:Name="SaveButton"
-                            Content="Save"
-                            Width="75"
-                            Height="28"
-                            Background="#205493"
-                            Foreground="White"
-                            FontWeight="SemiBold"
-                            FontSize="11"
-                            CornerRadius="3"
-                            Click="OnSaveClicked" />
-                    <Button x:Name="CancelButton"
-                            Content="Cancel"
-                            Width="75"
-                            Height="28"
-                            Background="#FFFFFF"
-                            BorderBrush="#94A3B8"
-                            BorderThickness="1"
-                            Foreground="#1E293B"
-                            FontSize="11"
-                            CornerRadius="3"
-                            Click="OnCancelClicked" />
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ErrorMessageText"
+                               Grid.Column="0"
+                               Visibility="Collapsed"
+                               Foreground="#DC2626"
+                               FontSize="11"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button x:Name="SaveButton"
+                                Content="Save"
+                                Width="75"
+                                Height="28"
+                                Background="#205493"
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                FontSize="11"
+                                CornerRadius="3"
+                                Click="OnSaveClicked" />
+                        <Button x:Name="CancelButton"
+                                Content="Cancel"
+                                Width="75"
+                                Height="28"
+                                Background="#FFFFFF"
+                                BorderBrush="#94A3B8"
+                                BorderThickness="1"
+                                Foreground="#1E293B"
+                                FontSize="11"
+                                CornerRadius="3"
+                                Click="OnCancelClicked" />
+                    </StackPanel>
+                </Grid>
             </Border>
         </Grid>
     </Border>

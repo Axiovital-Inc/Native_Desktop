@@ -1,9 +1,14 @@
 using AxioVital.Desktop.Models;
+using AxioVital.Desktop.Models.Contracts;
+using AxioVital.Desktop.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 
 namespace AxioVital.Desktop.Views;
 
@@ -12,11 +17,53 @@ public sealed partial class QualityMeasuresView : UserControl
     public ObservableCollection<QualityMeasureRecord> Attendances { get; set; } = new();
 
     private bool _isSidebarCollapsed = false;
+    private readonly IQualityMeasureClientService? _qualityMeasureService;
 
-    public QualityMeasuresView()
+    public QualityMeasuresView() : this(null)
     {
+    }
+
+    public QualityMeasuresView(IQualityMeasureClientService? qualityMeasureService)
+    {
+        _qualityMeasureService = qualityMeasureService;
         this.InitializeComponent();
         LoadSampleData();
+        this.Loaded += (s, e) => _ = LoadBackendAttendancesAsync();
+    }
+
+    private async Task LoadBackendAttendancesAsync()
+    {
+        var service = _qualityMeasureService ?? App.Services?.GetService<IQualityMeasureClientService>();
+        if (service == null) return;
+
+        try
+        {
+            var records = await service.GetAttendancesAsync(limit: 100);
+            if (records != null && records.Count > 0)
+            {
+                Attendances.Clear();
+                foreach (var r in records)
+                {
+                    Attendances.Add(new QualityMeasureRecord
+                    {
+                        AttendanceNumber = r.AttendanceNumber,
+                        GenderDesc = r.Gender,
+                        Diagnosis1 = r.Diagnosis1,
+                        Diagnosis2 = r.Diagnosis2 ?? string.Empty,
+                        Diagnosis3 = r.Diagnosis3 ?? string.Empty
+                    });
+                }
+
+                if (AttendanceItemsList != null)
+                {
+                    AttendanceItemsList.ItemsSource = Attendances;
+                }
+            }
+        }
+        catch
+        {
+            // Fall back to sample data if backend is offline
+        }
     }
 
     private void LoadSampleData()

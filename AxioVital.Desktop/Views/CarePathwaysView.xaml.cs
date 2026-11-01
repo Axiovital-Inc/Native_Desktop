@@ -1,3 +1,6 @@
+using AxioVital.Desktop.Models.Contracts;
+using AxioVital.Desktop.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -9,6 +12,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using Windows.Foundation;
 
 namespace AxioVital.Desktop.Views;
@@ -31,14 +35,24 @@ public sealed partial class CarePathwaysView : UserControl
     private DateTime _lastMenuOpenTime = DateTime.MinValue;
     private Action? _currentUndoAction;
     private DispatcherTimer? _toastTimer;
+    private readonly ICarePathwayClientService? _carePathwayService;
 
-    public CarePathwaysView()
+    public CarePathwaysView() : this(null)
     {
+    }
+
+    public CarePathwaysView(ICarePathwayClientService? carePathwayService)
+    {
+        _carePathwayService = carePathwayService;
         this.InitializeComponent();
         this.IsTabStop = true;
         InitializeWorkListData();
         ApplyFilter();
-        this.Loaded += (s, e) => this.Focus(FocusState.Programmatic);
+        this.Loaded += (s, e) =>
+        {
+            this.Focus(FocusState.Programmatic);
+            _ = LoadBackendCasesAsync();
+        };
         this.KeyDown += OnCarePathwaysKeyDown;
     }
 
@@ -388,7 +402,55 @@ public sealed partial class CarePathwaysView : UserControl
         {
             AsOfTimestampText.Text = $"As of: {DateTime.Now:h:mm tt}";
         }
+        _ = LoadBackendCasesAsync();
         ApplyFilter();
+    }
+
+    private async Task LoadBackendCasesAsync()
+    {
+        var service = _carePathwayService ?? App.Services?.GetService<ICarePathwayClientService>();
+        if (service == null) return;
+
+        try
+        {
+            var cases = await service.GetCarePathwayCasesAsync();
+            if (cases != null && cases.Count > 0)
+            {
+                foreach (var c in cases)
+                {
+                    var existing = _allCases.FirstOrDefault(x => x.AccessionNumber == c.AccessionNumber || (x.CaseId.HasValue && x.CaseId == c.Id));
+                    if (existing != null)
+                    {
+                        existing.Status = c.Status;
+                        existing.StatusDateTime = c.StatusDateTimeUtc.ToLocalTime().ToString("M/d/yyyy h:mm tt");
+                    }
+                    else
+                    {
+                        _allCases.Insert(0, new WorkListItem
+                        {
+                            CaseId = c.Id,
+                            PatientName = c.PatientName,
+                            HasAllergies = c.HasAllergies,
+                            PatientType = c.PatientType,
+                            ProcedureName = c.ProcedureName,
+                            AccessionNumber = c.AccessionNumber,
+                            Priority = c.Priority,
+                            RequestedDateTime = c.RequestedDateTimeUtc.ToLocalTime().ToString("M/d/yyyy h:mm tt"),
+                            StatusDateTime = c.StatusDateTimeUtc.ToLocalTime().ToString("M/d/yyyy h:mm tt"),
+                            Status = c.Status,
+                            NurseUnit = c.PerformingLocation,
+                            MRN = c.PatientMrn,
+                            FIN = c.FinancialNumber ?? string.Empty
+                        });
+                    }
+                }
+                ApplyFilter();
+            }
+        }
+        catch
+        {
+            // Preserve existing offline list
+        }
     }
 
     private void OnExitClicked(object sender, RoutedEventArgs e)
@@ -789,11 +851,24 @@ public sealed partial class CarePathwaysView : UserControl
         }
     }
 
-    private void OnPostChargeClicked(object sender, RoutedEventArgs e)
+    private async void OnPostChargeClicked(object sender, RoutedEventArgs e)
     {
         if (_contextSelectedCase != null)
         {
             _contextSelectedCase.Status = "Final";
+            if (_contextSelectedCase.CaseId.HasValue)
+            {
+                var service = _carePathwayService ?? App.Services?.GetService<ICarePathwayClientService>();
+                if (service != null)
+                {
+                    try
+                    {
+                        await service.UpdateCaseStatusAsync(_contextSelectedCase.CaseId.Value, new UpdateCarePathwayStatusRequest { Status = "Final" });
+                    }
+                    catch { }
+                }
+            }
+
             if (ClinicalOperationModalOverlay != null) ClinicalOperationModalOverlay.Visibility = Visibility.Collapsed;
             ShowToast($"Charge of $450.00 posted for '{_contextSelectedCase.PatientName}' ({_contextSelectedCase.ProcedureName}).");
         }
@@ -860,6 +935,8 @@ public class WorkListItem : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void OnPropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    public Guid? CaseId { get; set; }
 
     private string _patientName = string.Empty;
     public string PatientName

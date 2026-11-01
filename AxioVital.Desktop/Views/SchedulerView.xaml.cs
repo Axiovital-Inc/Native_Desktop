@@ -1,3 +1,6 @@
+using AxioVital.Desktop.Models.Contracts;
+using AxioVital.Desktop.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
@@ -53,9 +56,15 @@ public sealed partial class SchedulerView : UserControl
     private DateTime _currentWeekStart = new DateTime(2025, 5, 26);
     private readonly List<Button> _slotButtons = new();
     private DispatcherTimer? _toastTimer;
+    private readonly IAppointmentClientService? _appointmentClientService;
 
-    public SchedulerView()
+    public SchedulerView() : this(null)
     {
+    }
+
+    public SchedulerView(IAppointmentClientService? appointmentClientService)
+    {
+        _appointmentClientService = appointmentClientService;
         this.InitializeComponent();
         InitializeRecords();
         this.Loaded += OnSchedulerViewLoaded;
@@ -622,12 +631,50 @@ public sealed partial class SchedulerView : UserControl
         e.Handled = true;
     }
 
-    private void OnConfirmRescheduleClicked(object sender, RoutedEventArgs e)
+    private async void OnConfirmRescheduleClicked(object sender, RoutedEventArgs e)
     {
         if (_currentRecord == null)
         {
             RescheduleModalOverlay.Visibility = Visibility.Collapsed;
             return;
+        }
+
+        var apptService = _appointmentClientService ?? App.Services?.GetService<IAppointmentClientService>();
+        if (apptService != null)
+        {
+            try
+            {
+                DateTime proposedStart = DateTime.UtcNow.AddDays(1);
+                if (DateTime.TryParse($"{_currentRecord.SuggestedSlotDate} {_selectedSlotTime}", out var parsedDt))
+                {
+                    proposedStart = DateTime.SpecifyKind(parsedDt, DateTimeKind.Utc);
+                }
+
+                Guid apptId = Guid.Empty;
+                if (!Guid.TryParse(_currentRecord.CurrentApptId, out apptId))
+                {
+                    apptId = Guid.NewGuid();
+                }
+
+                var req = new RescheduleAppointmentRequest
+                {
+                    NewStartUtc = proposedStart,
+                    NewEndUtc = proposedStart.AddMinutes(30),
+                    NewProviderName = _currentRecord.CurrentProvider,
+                    NewLocation = _currentRecord.CurrentLocation,
+                    Reason = _currentRecord.RescheduleReason ?? "Patient requested reschedule."
+                };
+
+                var result = await apptService.RescheduleAppointmentAsync(apptId, req);
+                if (!result.IsSuccess && result.StatusCode != 404 && result.StatusCode != 0)
+                {
+                    ShowToastNotification($"Notice: {result.ErrorMessage}");
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowToastNotification($"Reschedule offline: {ex.Message}");
+            }
         }
 
         _currentRecord.Status = "Approved";
