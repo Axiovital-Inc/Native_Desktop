@@ -6,7 +6,7 @@
     xmlns:controls="using:AxioVital.Desktop.Controls"
     Title="AxioVital">
 
-    <Grid x:Name="RootGrid" KeyDown="OnRootGridKeyDown">
+    <Grid x:Name="RootGrid" KeyDown="OnRootGridKeyDown" KeyboardAcceleratorPlacementMode="Hidden">
         <Frame x:Name="RootFrame" />
 
         <!-- Temporary Kiosk Mode Exit / Normal Mode Toggle Floating Widget -->

@@ -23,6 +23,7 @@ public partial class MainPage : Page
     public MainPage()
     {
         this.InitializeComponent();
+
         this.DataContext = this;
 
         // Hook up patient selection from patient list
@@ -202,7 +203,7 @@ public partial class MainPage : Page
             catch { }
 
             UpdateUserIdentityDisplay();
-            SearchBox?.Focus(FocusState.Programmatic);
+            FocusSearchBox();
             if (PatientProfileViewControl != null)
             {
                 PatientProfileViewControl.MedicationListRequested += (sender, args) => OpenMedicationListPopup();
@@ -215,7 +216,12 @@ public partial class MainPage : Page
 
         this.KeyDown += (s, e) =>
         {
-            if (e.Key == Windows.System.VirtualKey.F9)
+            if ((e.Key == Windows.System.VirtualKey.Space || e.Key == Windows.System.VirtualKey.F) && Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(Windows.System.VirtualKey.Control).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
+            {
+                FocusSearchBox();
+                e.Handled = true;
+            }
+            else if (e.Key == Windows.System.VirtualKey.F9)
             {
                 TogglePatientDetailsPopup();
                 e.Handled = true;
@@ -1284,9 +1290,98 @@ public partial class MainPage : Page
     {
     }
 
+
+    public void FocusSearchBox()
+    {
+        try
+        {
+            if (IsDeveloperPanelOpen) CloseDeveloperPanel();
+            if (IsCarePathwaysOpen) CloseCarePathwaysView();
+            if (IsFileManagerOpen) CloseFileManagerView();
+            if (IsQuickPanelOpen) CloseQuickPanel();
+            if (IsPersonSearchOpen) ClosePersonSearch();
+            if (IsPatientDetailsPopupOpen) ClosePatientDetailsPopup();
+            if (IsPatientMedicationPopupOpen) ClosePatientMedicationPopup();
+            if (IsMainLogoutConfirmOpen) CloseMainLogoutConfirmDialog();
+            if (BedTransferPopupOverlay != null && BedTransferPopupOverlay.Visibility == Visibility.Visible)
+                BedTransferPopupOverlay.Visibility = Visibility.Collapsed;
+            if (PendingTransferWarningPopupOverlay != null && PendingTransferWarningPopupOverlay.Visibility == Visibility.Visible)
+                PendingTransferWarningPopupOverlay.Visibility = Visibility.Collapsed;
+            if (ViewEncounterPopupOverlay != null && ViewEncounterPopupOverlay.Visibility == Visibility.Visible)
+                ViewEncounterPopupOverlay.Visibility = Visibility.Collapsed;
+
+            if (_isPageFullScreen)
+            {
+                ExitPageFullScreen();
+            }
+
+            if (DarkHeaderBarGrid != null)
+            {
+                DarkHeaderBarGrid.Visibility = Visibility.Visible;
+            }
+
+            if (SearchBox != null)
+            {
+                SearchBox.IsEnabled = true;
+                SearchBox.Visibility = Visibility.Visible;
+                SearchBox.Focus(FocusState.Keyboard);
+                if (!string.IsNullOrEmpty(SearchBox.Text))
+                {
+                    SearchBox.SelectAll();
+                }
+                else
+                {
+                    SearchBox.SelectionStart = 0;
+                    SearchBox.SelectionLength = 0;
+                }
+
+                this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    if (SearchBox != null)
+                    {
+                        SearchBox.Focus(FocusState.Keyboard);
+                        if (string.IsNullOrEmpty(SearchBox.Text))
+                        {
+                            SearchBox.SelectionStart = 0;
+                            SearchBox.SelectionLength = 0;
+                        }
+                        else
+                        {
+                            SearchBox.SelectAll();
+                        }
+                    }
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"FocusSearchBox error: {ex.Message}");
+        }
+    }
+
+    private void OnSearchBoxGotFocus(object sender, RoutedEventArgs e)
+    {
+        if (SearchBarContainerBorder != null)
+        {
+            SearchBarContainerBorder.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 66, 197, 244));
+            SearchBarContainerBorder.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 10, 48, 77));
+            SearchBarContainerBorder.BorderThickness = new Thickness(1.5);
+        }
+    }
+
+    private void OnSearchBoxLostFocus(object sender, RoutedEventArgs e)
+    {
+        if (SearchBarContainerBorder != null)
+        {
+            SearchBarContainerBorder.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 13, 59, 92));
+            SearchBarContainerBorder.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 6, 39, 64));
+            SearchBarContainerBorder.BorderThickness = new Thickness(1);
+        }
+    }
+
     private void OnSearchBarBorderPointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        SearchBox?.Focus(FocusState.Programmatic);
+        FocusSearchBox();
     }
 
     private void OnSearchBoxTextChanged(object sender, TextChangedEventArgs e)
@@ -1661,7 +1756,7 @@ public partial class MainPage : Page
                 case "help_commands":
                 case "help_cmd_palette":
                 case "help_search":
-                    SearchBox?.Focus(FocusState.Programmatic);
+                    FocusSearchBox();
                     break;
                 case "help_open_view":
                 case "help_explorer":
@@ -1676,6 +1771,207 @@ public partial class MainPage : Page
                         PermanentFooterPatientText.Text = $"AxioVital Help: Action executed ({tag})";
                     }
                     break;
+            }
+        }
+    }
+
+    // ==================== TASK / EDIT / VIEW / INBOX RIBBON HANDLERS ====================
+
+    private void OnInboxButtonClick(object sender, RoutedEventArgs e)
+    {
+        ShowMessageCenterView();
+    }
+
+    private void OnTopRibbonTaskFlyoutOpened(object sender, object e)
+    {
+        if (TopRibbonTaskButton != null)
+        {
+            TopRibbonTaskButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 212, 232, 245));
+            TopRibbonTaskButton.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 160, 196, 232));
+        }
+        if (TopRibbonTaskText != null)
+        {
+            TopRibbonTaskText.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+            TopRibbonTaskText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 10, 37, 64));
+        }
+    }
+
+    private void OnTopRibbonTaskFlyoutClosed(object sender, object e)
+    {
+        if (TopRibbonTaskButton != null)
+        {
+            TopRibbonTaskButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            TopRibbonTaskButton.BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        }
+        if (TopRibbonTaskText != null)
+        {
+            TopRibbonTaskText.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
+            TopRibbonTaskText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 51, 51, 51));
+        }
+    }
+
+    private void OnTaskMenuItemPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (TopRibbonTaskButton?.Flyout != null)
+        {
+            TopRibbonTaskButton.Flyout.Hide();
+        }
+        if (sender is Border b && b.Tag is string tag)
+        {
+            switch (tag)
+            {
+                case "task_new_patient":
+                    OpenPatientDetailsPopupForNew();
+                    break;
+                case "task_patient_search":
+                    TogglePersonSearch();
+                    break;
+                case "task_quick_panel":
+                    ToggleQuickPanel();
+                    break;
+                case "task_print":
+                    break;
+                case "task_lock":
+                case "task_exit":
+                    OpenMainLogoutConfirmDialog();
+                    break;
+            }
+        }
+    }
+
+    private void OnTopRibbonEditFlyoutOpened(object sender, object e)
+    {
+        if (TopRibbonEditButton != null)
+        {
+            TopRibbonEditButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 212, 232, 245));
+            TopRibbonEditButton.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 160, 196, 232));
+        }
+        if (TopRibbonEditText != null)
+        {
+            TopRibbonEditText.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+            TopRibbonEditText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 10, 37, 64));
+        }
+    }
+
+    private void OnTopRibbonEditFlyoutClosed(object sender, object e)
+    {
+        if (TopRibbonEditButton != null)
+        {
+            TopRibbonEditButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            TopRibbonEditButton.BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        }
+        if (TopRibbonEditText != null)
+        {
+            TopRibbonEditText.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
+            TopRibbonEditText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 51, 51, 51));
+        }
+    }
+
+    private void OnEditMenuItemPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (TopRibbonEditButton?.Flyout != null)
+        {
+            TopRibbonEditButton.Flyout.Hide();
+        }
+    }
+
+    private void OnTopRibbonViewFlyoutOpened(object sender, object e)
+    {
+        if (TopRibbonViewButton != null)
+        {
+            TopRibbonViewButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 212, 232, 245));
+            TopRibbonViewButton.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 160, 196, 232));
+        }
+        if (TopRibbonViewText != null)
+        {
+            TopRibbonViewText.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+            TopRibbonViewText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 10, 37, 64));
+        }
+    }
+
+    private void OnTopRibbonViewFlyoutClosed(object sender, object e)
+    {
+        if (TopRibbonViewButton != null)
+        {
+            TopRibbonViewButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            TopRibbonViewButton.BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        }
+        if (TopRibbonViewText != null)
+        {
+            TopRibbonViewText.FontWeight = Microsoft.UI.Text.FontWeights.Normal;
+            TopRibbonViewText.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 51, 51, 51));
+        }
+    }
+
+    private void OnViewMenuItemPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (TopRibbonViewButton?.Flyout != null)
+        {
+            TopRibbonViewButton.Flyout.Hide();
+        }
+        if (sender is Border b && b.Tag is string tag)
+        {
+            switch (tag)
+            {
+                case "view_fullscreen":
+                    TogglePageFullScreen();
+                    break;
+                case "view_refresh":
+                    ShowPatientProfileByName(_currentSelectedPatientName);
+                    break;
+                case "view_quick_panel":
+                    ToggleQuickPanel();
+                    break;
+                case "view_developer_panel":
+                    ToggleDeveloperPanel();
+                    break;
+                case "view_file_manager":
+                    OpenFileManagerView();
+                    break;
+            }
+        }
+    }
+
+    private void OnMenuItemPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border b)
+        {
+            b.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 12, 74, 112));
+            if (b.Child is TextBlock tb)
+            {
+                tb.Foreground = new SolidColorBrush(Microsoft.UI.Colors.White);
+            }
+            else if (b.Child is Grid g)
+            {
+                foreach (var child in g.Children)
+                {
+                    if (child is TextBlock gtb)
+                    {
+                        gtb.Foreground = new SolidColorBrush(Microsoft.UI.Colors.White);
+                    }
+                }
+            }
+        }
+    }
+
+    private void OnMenuItemPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border b)
+        {
+            b.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            if (b.Child is TextBlock tb)
+            {
+                tb.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 30, 41, 59));
+            }
+            else if (b.Child is Grid g)
+            {
+                for (int i = 0; i < g.Children.Count; i++)
+                {
+                    if (g.Children[i] is TextBlock gtb)
+                    {
+                        gtb.Foreground = i == 0 ? new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 30, 41, 59)) : new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 100, 116, 139));
+                    }
+                }
             }
         }
     }
@@ -1767,8 +2063,8 @@ public partial class MainPage : Page
     {
         if (TopRibbonClinicalButton != null)
         {
-            TopRibbonClinicalButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 212, 232, 245));
-            TopRibbonClinicalButton.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 160, 196, 232));
+            TopRibbonClinicalButton.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 254, 240, 138));
+            TopRibbonClinicalButton.BorderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 234, 179, 8));
         }
         if (TopRibbonClinicalText != null)
         {
@@ -1807,10 +2103,21 @@ public partial class MainPage : Page
     {
         if (sender is Border b)
         {
-            b.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-            if (b.Child is TextBlock tb)
+            if (b.Tag as string == "clin_mtuitive_edge")
             {
-                tb.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 30, 41, 59));
+                b.Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 254, 240, 138));
+                if (b.Child is TextBlock tb)
+                {
+                    tb.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 30, 41, 59));
+                }
+            }
+            else
+            {
+                b.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+                if (b.Child is TextBlock tb)
+                {
+                    tb.Foreground = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 30, 41, 59));
+                }
             }
         }
     }
@@ -1899,7 +2206,21 @@ public partial class MainPage : Page
             case "clin_workflowview_edge":
             case "clin_axionote_dev":
             case "clin_axionote_debug":
+            case "clin_mtuitive_ie":
+            case "clin_mtuitive_edge":
+            case "clin_opnote_prod":
+            case "clin_mtuitive_dev":
+            case "clin_opnote_debug":
                 ShowCareWorkflowView();
+                break;
+            case "clin_patient_pharmacy":
+                ShowPatientProfileView();
+                PatientProfileViewControl?.SelectSection("medication_list");
+                break;
+            case "clin_chart_accessed_by":
+                break;
+            case "clin_close_charts":
+                ShowMessageCenterView();
                 break;
             case "clin_calculator":
                 ShowAnalyticsView();
@@ -3068,32 +3389,246 @@ public partial class MainPage : Page
 
     private async void OnHeaderSearchBoxKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (e.Key == Windows.System.VirtualKey.Escape && sender is TextBox escTb)
+        {
+            if (!string.IsNullOrEmpty(escTb.Text))
+            {
+                escTb.Text = string.Empty;
+            }
+            else
+            {
+                this.Focus(FocusState.Programmatic);
+            }
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Windows.System.VirtualKey.Enter && sender is TextBox tb && !string.IsNullOrWhiteSpace(tb.Text))
         {
             e.Handled = true;
             string query = tb.Text.Trim();
+            await ExecuteAxioVitalSearchAsync(query);
+        }
+    }
 
-            try
+    private async Task ExecuteAxioVitalSearchAsync(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return;
+
+        string normalized = query.Trim().ToLowerInvariant();
+
+        // 1. Direct navigation for any AxioVital views, tools, and clinical modules
+        if (normalized is "analytics" or "analytic" or "reports" or "report" or "stats" or "statistics" or "kpis")
+        {
+            ShowAnalyticsView();
+            return;
+        }
+        if (normalized is "scheduler" or "schedule" or "appointments" or "appointment" or "calendar" or "sched")
+        {
+            ShowSchedulerView();
+            return;
+        }
+        if (normalized is "care pathways" or "pathways" or "pathway" or "care pathway" or "carepathway" or "protocols")
+        {
+            OpenCarePathwaysView();
+            return;
+        }
+        if (normalized is "file manager" or "files" or "file" or "documents" or "document" or "scans" or "records manager")
+        {
+            OpenFileManagerView();
+            return;
+        }
+        if (normalized is "message center" or "messages" or "message" or "inbox" or "mail" or "secure mail" or "msg")
+        {
+            ShowMessageCenterView();
+            return;
+        }
+        if (normalized is "notifications" or "notification" or "alerts" or "alert" or "reminders")
+        {
+            ShowNotificationsView();
+            return;
+        }
+        if (normalized is "orders" or "order sets" or "order set" or "prescriptions" or "med orders" or "pharmacy orders")
+        {
+            ShowOrdersView();
+            return;
+        }
+        if (normalized is "labs" or "lab" or "laboratory" or "lab results" or "bloodwork" or "pathology")
+        {
+            ShowLabsView();
+            return;
+        }
+        if (normalized is "bed transfer" or "bed transfers" or "transfers" or "transfer" or "beds" or "bed tracking")
+        {
+            OpenBedTransferPopup();
+            return;
+        }
+        if (normalized is "physician handoff" or "handoff" or "shift handoff" or "physician handoffs" or "signout")
+        {
+            ShowPhysicianHandoffView();
+            return;
+        }
+        if (normalized is "quality measures" or "quality" or "measures" or "compliance" or "audit")
+        {
+            ShowQualityMeasuresView();
+            return;
+        }
+        if (normalized is "discharge list" or "discharges" or "discharge" or "discharged")
+        {
+            ShowDischargeListView();
+            return;
+        }
+        if (normalized is "referrals" or "referral" or "referrals transfer" or "referral transfer")
+        {
+            ShowReferralsTransferListView();
+            return;
+        }
+        if (normalized is "growth chart" or "growth" or "pediatric growth" or "pediatrics")
+        {
+            ShowGrowthChartView();
+            return;
+        }
+        if (normalized is "histories chart" or "history chart" or "histories" or "history" or "past history")
+        {
+            ShowHistoriesChartView();
+            return;
+        }
+        if (normalized is "ongoing activities" or "activities" or "tasks" or "worklist")
+        {
+            ShowOngoingActivitiesView();
+            return;
+        }
+        if (normalized is "customised" or "custom" or "preferences" or "custom view")
+        {
+            ShowCustomisedView();
+            return;
+        }
+        if (normalized is "care workflow" or "workflow" or "workflows")
+        {
+            ShowCareWorkflowView();
+            return;
+        }
+        if (normalized is "uptodate" or "clinical reference" or "lexicomp" or "up to date")
+        {
+            ShowUpToDateView();
+            return;
+        }
+        if (normalized is "developer" or "devtools" or "dev panel" or "developer panel" or "console" or "debug")
+        {
+            OpenDeveloperPanel();
+            return;
+        }
+        if (normalized is "quick panel" or "quick menu" or "launcher")
+        {
+            ToggleQuickPanel();
+            return;
+        }
+        if (normalized is "person search" or "search person" or "find patient" or "lookup")
+        {
+            OpenPersonSearch();
+            return;
+        }
+        if (normalized is "new patient" or "add patient" or "register patient" or "registration")
+        {
+            OpenPatientDetailsPopupForNew();
+            return;
+        }
+        if (normalized is "medications" or "medication list" or "drugs" or "meds")
+        {
+            OpenMedicationListPopup();
+            return;
+        }
+        if (normalized is "patient list" or "patients" or "patient roster" or "census")
+        {
+            ShowPatientListView();
+            return;
+        }
+        if (normalized is "home" or "overview")
+        {
+            ShowHomeView();
+            return;
+        }
+
+        // 2. Direct sub-sections inside Patient Profile
+        if (normalized is "allergies" or "allergy")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("allergies");
+            return;
+        }
+        if (normalized is "diagnoses" or "diagnosis" or "problems" or "conditions")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("diagnoses");
+            return;
+        }
+        if (normalized is "documentation" or "notes" or "progress notes" or "clinical notes")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("documentation");
+            return;
+        }
+        if (normalized is "mar" or "mar summary" or "med administration")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("mar_summary");
+            return;
+        }
+        if (normalized is "vitals" or "flowsheet" or "interactive view" or "vital signs")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("interactive_view");
+            return;
+        }
+        if (normalized is "demographics" or "patient info" or "demographic")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("patient_info");
+            return;
+        }
+        if (normalized is "outside records")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("outside_records");
+            return;
+        }
+        if (normalized is "clinical media" or "photos" or "media")
+        {
+            ShowPatientProfileView();
+            PatientProfileViewControl?.SelectSection("clinical_media");
+            return;
+        }
+
+        // 3. Order Searches (e.g., 'ORD-123', 'ORDER 456', 'LOT-', 'RX-')
+        if (normalized.StartsWith("ord") || normalized.StartsWith("rx") || normalized.StartsWith("lot") || normalized.StartsWith("lab-"))
+        {
+            ShowOrdersView();
+            return;
+        }
+
+        // 4. Patient Search via API / Patient Client Service
+        try
+        {
+            var patientService = App.Services?.GetService<IPatientClientService>();
+            if (patientService != null)
             {
-                var patientService = App.Services?.GetService<IPatientClientService>();
-                if (patientService != null)
+                var matches = await patientService.GetPatientsAsync(query);
+                var match = matches.FirstOrDefault(p =>
+                    p.FullName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    p.MedicalRecordNumber.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    p.LastName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrEmpty(p.FirstName) && p.FirstName.Contains(query, StringComparison.OrdinalIgnoreCase)));
+                if (match != null)
                 {
-                    var matches = await patientService.GetPatientsAsync(query);
-                    var match = matches.FirstOrDefault(p =>
-                        p.FullName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                        p.MedicalRecordNumber.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                        p.LastName.Contains(query, StringComparison.OrdinalIgnoreCase));
-                    if (match != null)
-                    {
-                        ShowPatientProfile(match);
-                        return;
-                    }
+                    ShowPatientProfile(match);
+                    return;
                 }
             }
-            catch { }
-
-            ShowPatientProfileByName(query);
         }
+        catch { }
+
+        // 5. Fallback: Show or generate matching patient profile by name/identifier
+        ShowPatientProfileByName(query);
     }
 
     private void SelectAndOpenPerson(PersonSearchRecord person)

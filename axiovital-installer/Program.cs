@@ -20,6 +20,60 @@ public enum InstallationMode
 
 static class Program
 {
+    public static bool IsAdministrator()
+    {
+        try
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            var principal = new WindowsPrincipal(identity);
+            return principal.IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool TryRelaunchAsAdministrator(string[]? extraArgs = null)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = Environment.ProcessPath ?? Application.ExecutablePath,
+                Arguments = extraArgs != null ? string.Join(" ", extraArgs) : string.Empty,
+                UseShellExecute = true,
+                Verb = "runas"
+            };
+            Process.Start(psi);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static void TerminateRunningInstances(string? installPath = null)
+    {
+        try
+        {
+            foreach (var proc in Process.GetProcessesByName("AxioVital"))
+            {
+                try
+                {
+                    if (!proc.HasExited)
+                    {
+                        proc.Kill(entireProcessTree: true);
+                        proc.WaitForExit(2000);
+                    }
+                }
+                catch { }
+            }
+        }
+        catch { }
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -30,6 +84,8 @@ static class Program
         InstallationMode mode = InstallationMode.Standard;
         string kioskUser = "AxioVital-Operator";
         bool silent = false;
+        bool uninstall = false;
+        string targetDirArg = "";
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -51,6 +107,14 @@ static class Program
             else if (arg == "--kiosk-user" && i + 1 < args.Length)
             {
                 kioskUser = args[++i];
+            }
+            else if (arg == "--target" && i + 1 < args.Length)
+            {
+                targetDirArg = args[++i];
+            }
+            else if (arg == "--uninstall")
+            {
+                uninstall = true;
             }
             else if (arg == "--disable-kiosk")
             {
@@ -78,18 +142,82 @@ static class Program
             }
         }
 
+        if (uninstall)
+        {
+            string uninstallDir = !string.IsNullOrEmpty(targetDirArg)
+                ? targetDirArg
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital");
+
+            if (!Directory.Exists(uninstallDir))
+            {
+                uninstallDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
+            }
+
+            PerformUninstall(uninstallDir);
+            return;
+        }
+
         if (silent)
         {
             // Headless execution for automated deployment
-            string targetDir = (mode == InstallationMode.Kiosk)
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital", "AxioVital.Desktop")
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
+            string targetDir = !string.IsNullOrEmpty(targetDirArg)
+                ? targetDirArg
+                : (mode == InstallationMode.Kiosk || IsAdministrator())
+                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital")
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
 
             KioskInstallerHelper.SilentInstall(targetDir, mode, kioskUser);
             return;
         }
 
         Application.Run(new InstallerForm(mode, kioskUser));
+    }
+
+    public static void PerformUninstall(string targetDir)
+    {
+        try
+        {
+            var res = MessageBox.Show(
+                $"Are you sure you want to uninstall AxioVital Native Healthcare Workstation from:\n{targetDir}?",
+                "AxioVital Uninstall",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (res != DialogResult.Yes) return;
+
+            // Remove shortcuts
+            string desktopLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "AxioVital.lnk");
+            if (File.Exists(desktopLnk)) File.Delete(desktopLnk);
+
+            string commDesktopLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "AxioVital.lnk");
+            if (File.Exists(commDesktopLnk)) File.Delete(commDesktopLnk);
+
+            string startMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "AxioVital");
+            if (Directory.Exists(startMenuDir)) Directory.Delete(startMenuDir, true);
+
+            string commStartMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", "AxioVital");
+            if (Directory.Exists(commStartMenuDir)) Directory.Delete(commStartMenuDir, true);
+
+            // Remove registry keys
+            string uninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AxioVital";
+            try { Registry.LocalMachine.DeleteSubKey(uninstallKeyPath, false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKey(uninstallKeyPath, false); } catch { }
+
+            // Delete folder via cmd after delay
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c timeout /t 2 /nobreak & rmdir /s /q \"{targetDir}\"",
+                CreateNoWindow = true,
+                UseShellExecute = false
+            });
+
+            MessageBox.Show("AxioVital Native Workstation has been successfully uninstalled.", "Uninstall Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Uninstall error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 }
 
@@ -114,6 +242,7 @@ public class InstallerForm : Form
     private RadioButton rbStandardMode = null!;
     private RadioButton rbKioskMode = null!;
     private Label lblKioskNotice = null!;
+    private Label lblAdminBadge = null!;
     private TextBox txtFolderPath = null!;
     private CheckBox chkDesktopShortcut = null!;
     private CheckBox chkStartMenuShortcut = null!;
@@ -135,13 +264,18 @@ public class InstallerForm : Form
         this.installMode = initialMode;
         this.kioskUserName = kioskUser;
 
+        bool isAdmin = Program.IsAdministrator();
+
         if (initialMode == InstallationMode.Kiosk)
         {
-            installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital", "AxioVital.Desktop");
+            installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital");
         }
         else
         {
-            installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
+            // For standard workstation, install to Program Files if elevated, or LocalAppData if standard user
+            installPath = isAdmin
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital")
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
         }
 
         InitializeComponents();
@@ -151,7 +285,7 @@ public class InstallerForm : Form
     private void InitializeComponents()
     {
         this.Text = "AxioVital Healthcare Platform Setup";
-        this.Size = new Size(590, 470);
+        this.Size = new Size(600, 480);
         this.FormBorderStyle = FormBorderStyle.FixedDialog;
         this.MaximizeBox = false;
         this.MinimizeBox = true;
@@ -172,12 +306,12 @@ public class InstallerForm : Form
         };
 
         btnAbout = new Button { Text = "About", Location = new Point(14, 12), Size = new Size(82, 26) };
-        btnBack = new Button { Text = "< Back", Location = new Point(320, 12), Size = new Size(82, 26) };
-        btnNext = new Button { Text = "Next >", Location = new Point(408, 12), Size = new Size(82, 26) };
-        btnCancel = new Button { Text = "Cancel", Location = new Point(496, 12), Size = new Size(82, 26) };
+        btnBack = new Button { Text = "< Back", Location = new Point(330, 12), Size = new Size(82, 26) };
+        btnNext = new Button { Text = "Next >", Location = new Point(418, 12), Size = new Size(82, 26) };
+        btnCancel = new Button { Text = "Cancel", Location = new Point(506, 12), Size = new Size(82, 26) };
 
         btnAbout.Click += (s, e) => MessageBox.Show(
-            "AxioVital Native Desktop Application Installer\n© 2026 AxioVital Inc. All rights reserved.\nSupports Standard and Dedicated Enterprise Kiosk Modes.",
+            "AxioVital Native Desktop Application Installer\nVersion 2.4.0\n© 2026 AxioVital Inc. All rights reserved.\nSupports Standard Workstation and Dedicated Enterprise Kiosk Modes.",
             "About AxioVital Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
         btnBack.Click += (s, e) => ShowStep(currentStep - 1);
         btnNext.Click += OnNextClicked;
@@ -241,27 +375,29 @@ public class InstallerForm : Form
 
         var lblDesc = new Label
         {
-            Text = "This wizard will install AxioVital Native Desktop on your computer.\n\n" +
-                   "You will have the option to configure this machine as a Standard Desktop Workstation or as a Dedicated Healthcare Kiosk.\n\n" +
-                   "Please ensure all required clinical and administrative data are saved before continuing.",
+            Text = "This wizard installs the AxioVital Native Windows Desktop Application on your system.\n\n" +
+                   "• Pure .NET 10 LTS native Windows architecture.\n" +
+                   "• Fully offline-capable, high-performance healthcare workstation.\n" +
+                   "• Supports Standard Clinical Desktop or Dedicated Locked Kiosk deployments.\n\n" +
+                   "Click 'Next' to continue setup configuration.",
             Font = new Font("Segoe UI", 9.5F),
             ForeColor = Color.FromArgb(40, 40, 40),
             Location = new Point(10, 65),
-            Size = new Size(360, 120)
+            Size = new Size(380, 140)
         };
 
-        var lblLink = new Label
+        lblAdminBadge = new Label
         {
-            Text = "Hospital Infrastructure & Security Documentation:\nhttps://github.com/Axiovital-Inc/Native_Desktop",
-            Font = new Font("Segoe UI", 9F),
-            ForeColor = Color.FromArgb(0, 92, 138),
-            Location = new Point(10, 200),
-            Size = new Size(360, 40)
+            Text = Program.IsAdministrator() ? "✔ Running with Administrator Privileges" : "ℹ Running in Standard User Mode",
+            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+            ForeColor = Program.IsAdministrator() ? Color.FromArgb(20, 120, 50) : Color.FromArgb(100, 100, 100),
+            Location = new Point(10, 220),
+            AutoSize = true
         };
 
         var lblPrompt = new Label
         {
-            Text = "Click 'Next' to select deployment configuration...",
+            Text = "Click 'Next' to select installation options...",
             Font = new Font("Segoe UI", 9F, FontStyle.Italic),
             ForeColor = Color.FromArgb(80, 80, 80),
             Location = new Point(10, 290),
@@ -270,7 +406,7 @@ public class InstallerForm : Form
 
         pnlWelcome.Controls.Add(lblTitle);
         pnlWelcome.Controls.Add(lblDesc);
-        pnlWelcome.Controls.Add(lblLink);
+        pnlWelcome.Controls.Add(lblAdminBadge);
         pnlWelcome.Controls.Add(lblPrompt);
 
         mainPanel.Controls.Add(pnlWelcome);
@@ -292,10 +428,10 @@ public class InstallerForm : Form
         // Deployment Mode Radio Buttons
         rbStandardMode = new RadioButton
         {
-            Text = "Standard Workstation (Developer / General Clinical Desktop)",
+            Text = "Standard Workstation (Physician / Clinical Desktop)",
             Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             Location = new Point(10, 45),
-            Size = new Size(370, 24),
+            Size = new Size(380, 24),
             Checked = (installMode == InstallationMode.Standard)
         };
         rbStandardMode.CheckedChanged += (s, e) =>
@@ -303,7 +439,9 @@ public class InstallerForm : Form
             if (rbStandardMode.Checked)
             {
                 installMode = InstallationMode.Standard;
-                installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
+                installPath = Program.IsAdministrator()
+                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital")
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
                 txtFolderPath.Text = installPath;
                 lblKioskNotice.Visible = false;
                 chkDesktopShortcut.Visible = true;
@@ -316,7 +454,7 @@ public class InstallerForm : Form
             Text = "Dedicated Healthcare Kiosk Mode (Full OS Lockdown)",
             Font = new Font("Segoe UI", 9F, FontStyle.Bold),
             Location = new Point(10, 72),
-            Size = new Size(370, 24),
+            Size = new Size(380, 24),
             ForeColor = Color.FromArgb(180, 40, 20),
             Checked = (installMode == InstallationMode.Kiosk)
         };
@@ -325,7 +463,7 @@ public class InstallerForm : Form
             if (rbKioskMode.Checked)
             {
                 installMode = InstallationMode.Kiosk;
-                installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital", "AxioVital.Desktop");
+                installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "AxioVital");
                 txtFolderPath.Text = installPath;
                 lblKioskNotice.Visible = true;
                 chkDesktopShortcut.Visible = false;
@@ -336,13 +474,13 @@ public class InstallerForm : Form
         lblKioskNotice = new Label
         {
             Text = "⚠ KIOSK MODE SAFETY NOTICE:\n" +
-                   "Enforces full OS lockdown for standard user '" + kioskUserName + "'. Disables Task Manager, Settings, Explorer, and arbitrary executables.\n" +
-                   "Administrator accounts remain completely untouched and accessible via Ctrl+Alt+Del for maintenance.",
+                   "Enforces OS lockdown for operator account '" + kioskUserName + "'. Disables Task Manager and Explorer.\n" +
+                   "Administrator accounts remain accessible for maintenance via Ctrl+Alt+Del.",
             Font = new Font("Segoe UI", 8F, FontStyle.Regular),
             ForeColor = Color.FromArgb(140, 40, 20),
             BackColor = Color.FromArgb(255, 244, 235),
             Location = new Point(10, 100),
-            Size = new Size(365, 62),
+            Size = new Size(380, 58),
             Visible = (installMode == InstallationMode.Kiosk)
         };
 
@@ -350,22 +488,22 @@ public class InstallerForm : Form
         {
             Text = "Installation Path:",
             Font = new Font("Segoe UI", 9F),
-            Location = new Point(10, 170),
+            Location = new Point(10, 168),
             AutoSize = true
         };
 
         txtFolderPath = new TextBox
         {
             Text = installPath,
-            Location = new Point(10, 192),
-            Size = new Size(275, 25)
+            Location = new Point(10, 190),
+            Size = new Size(295, 25)
         };
 
         var btnBrowse = new Button
         {
             Text = "Browse...",
-            Location = new Point(292, 191),
-            Size = new Size(75, 26)
+            Location = new Point(312, 189),
+            Size = new Size(78, 26)
         };
         btnBrowse.Click += (s, e) =>
         {
@@ -380,7 +518,7 @@ public class InstallerForm : Form
         {
             Text = "Create a Desktop shortcut",
             Checked = true,
-            Location = new Point(10, 230),
+            Location = new Point(10, 226),
             AutoSize = true,
             Visible = (installMode == InstallationMode.Standard)
         };
@@ -389,7 +527,7 @@ public class InstallerForm : Form
         {
             Text = "Create a Start Menu shortcut",
             Checked = true,
-            Location = new Point(10, 255),
+            Location = new Point(10, 250),
             AutoSize = true,
             Visible = (installMode == InstallationMode.Standard)
         };
@@ -413,7 +551,7 @@ public class InstallerForm : Form
 
         var lblTitle = new Label
         {
-            Text = "Installing AxioVital Desktop...",
+            Text = "Installing AxioVital...",
             Font = new Font("Segoe UI", 12F, FontStyle.Bold),
             ForeColor = Color.FromArgb(10, 63, 92),
             Location = new Point(10, 15),
@@ -426,13 +564,13 @@ public class InstallerForm : Form
             Font = new Font("Segoe UI", 9F),
             ForeColor = Color.FromArgb(60, 60, 60),
             Location = new Point(10, 65),
-            Size = new Size(350, 20)
+            Size = new Size(380, 20)
         };
 
         progressBar = new ProgressBar
         {
             Location = new Point(10, 95),
-            Size = new Size(355, 22),
+            Size = new Size(380, 22),
             Minimum = 0,
             Maximum = 100,
             Value = 0
@@ -460,14 +598,14 @@ public class InstallerForm : Form
 
         var lblDesc = new Label
         {
-            Text = "AxioVital Native Desktop has been successfully configured.\n\n" +
+            Text = "AxioVital Native Desktop has been successfully installed.\n\n" +
                    (installMode == InstallationMode.Kiosk
-                       ? "Dedicated Kiosk Mode is active for user '" + kioskUserName + "'.\nSign in to '" + kioskUserName + "' to start the dedicated locked healthcare workstation."
+                       ? "Dedicated Kiosk Mode is configured for user '" + kioskUserName + "'.\nSign in to '" + kioskUserName + "' to start the locked healthcare workstation."
                        : "Standard installation complete. You may now launch AxioVital from your Desktop or Start Menu."),
             Font = new Font("Segoe UI", 9.5F),
             ForeColor = Color.FromArgb(40, 40, 40),
             Location = new Point(10, 65),
-            Size = new Size(360, 90)
+            Size = new Size(380, 90)
         };
 
         chkLaunchApp = new CheckBox
@@ -518,6 +656,45 @@ public class InstallerForm : Form
         else if (currentStep == 1)
         {
             installPath = txtFolderPath.Text.Trim();
+            if (string.IsNullOrEmpty(installPath))
+            {
+                MessageBox.Show("Please choose a valid destination directory.", "AxioVital Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Check if directory requires administrative privileges
+            bool isProtectedDir = IsProtectedDirectory(installPath);
+            if ((isProtectedDir || installMode == InstallationMode.Kiosk) && !Program.IsAdministrator())
+            {
+                var dialogResult = MessageBox.Show(
+                    $"Installing to '{installPath}' or configuring Kiosk Mode requires Administrator privileges.\n\n" +
+                    "Click 'Yes' to restart AxioVital Setup with elevated Administrator permissions (UAC prompt).\n" +
+                    "Click 'No' to switch to a user-level folder (%LocalAppData%\\Programs\\AxioVital) without requiring admin rights.",
+                    "Administrator Privileges Required",
+                    MessageBoxButtons.YesNoCancel,
+                    MessageBoxIcon.Question);
+
+                if (dialogResult == DialogResult.Yes)
+                {
+                    if (Program.TryRelaunchAsAdministrator(new[] { $"--mode {(installMode == InstallationMode.Kiosk ? "kiosk" : "standard")}" }))
+                    {
+                        this.Close();
+                        return;
+                    }
+                }
+                else if (dialogResult == DialogResult.No)
+                {
+                    installPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AxioVital");
+                    txtFolderPath.Text = installPath;
+                    rbStandardMode.Checked = true;
+                    return;
+                }
+                else
+                {
+                    return;
+                }
+            }
+
             ShowStep(2);
             await PerformInstallationAsync();
         }
@@ -525,13 +702,33 @@ public class InstallerForm : Form
         {
             if (chkLaunchApp.Checked && installMode == InstallationMode.Standard)
             {
-                string exePath = Path.Combine(installPath, "AxioVital.Desktop.exe");
+                string exePath = Path.Combine(installPath, "AxioVital.exe");
                 if (File.Exists(exePath))
                 {
                     Process.Start(new ProcessStartInfo { FileName = exePath, UseShellExecute = true });
                 }
             }
             this.Close();
+        }
+    }
+
+    private static bool IsProtectedDirectory(string path)
+    {
+        try
+        {
+            string progFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string progFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            string progData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+
+            return path.StartsWith(progFiles, StringComparison.OrdinalIgnoreCase) ||
+                   (!string.IsNullOrEmpty(progFilesX86) && path.StartsWith(progFilesX86, StringComparison.OrdinalIgnoreCase)) ||
+                   path.StartsWith(windows, StringComparison.OrdinalIgnoreCase) ||
+                   path.StartsWith(progData, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
         }
     }
 
@@ -543,33 +740,62 @@ public class InstallerForm : Form
             progressBar.Value = 10;
             await Task.Delay(200);
 
-            Directory.CreateDirectory(installPath);
-
-            lblStatus.Text = "Extracting AxioVital Desktop binaries...";
-            progressBar.Value = 35;
-            await Task.Delay(300);
-
-            var assembly = Assembly.GetExecutingAssembly();
-            using (var stream = assembly.GetManifestResourceStream("AxioVitalSetup.AxioVitalPayload.zip"))
+            try
             {
-                if (stream != null)
+                Directory.CreateDirectory(installPath);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                var askElevate = MessageBox.Show(
+                    $"Access to '{installPath}' was denied. Windows requires Administrator permissions to write to this location.\n\n" +
+                    "Would you like to restart Setup as an Administrator?",
+                    "Permission Denied",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Error);
+
+                if (askElevate == DialogResult.Yes && Program.TryRelaunchAsAdministrator(new[] { $"--mode {(installMode == InstallationMode.Kiosk ? "kiosk" : "standard")}" }))
                 {
-                    string tempZip = Path.Combine(Path.GetTempPath(), "AxioVitalPayload_" + Guid.NewGuid().ToString("N") + ".zip");
-                    using (var fs = new FileStream(tempZip, FileMode.Create, FileAccess.Write))
-                    {
-                        await stream.CopyToAsync(fs);
-                    }
-
-                    progressBar.Value = 65;
-                    lblStatus.Text = "Unpacking resources and DLLs...";
-                    await Task.Delay(300);
-
-                    ZipFile.ExtractToDirectory(tempZip, installPath, overwriteFiles: true);
-                    File.Delete(tempZip);
+                    this.Close();
+                    return;
+                }
+                else
+                {
+                    ShowStep(1);
+                    return;
                 }
             }
 
-            string exePath = Path.Combine(installPath, "AxioVital.Desktop.exe");
+            lblStatus.Text = "Closing any active AxioVital instances...";
+            progressBar.Value = 25;
+            Program.TerminateRunningInstances(installPath);
+            await Task.Delay(300);
+
+            lblStatus.Text = "Extracting AxioVital binaries...";
+            progressBar.Value = 35;
+            await Task.Delay(200);
+
+            var assembly = Assembly.GetExecutingAssembly();
+            var resName = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("AxioVitalPayload.zip", StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException("Embedded distribution payload AxioVitalPayload.zip not found in installer.");
+
+            using (var stream = assembly.GetManifestResourceStream(resName)!)
+            {
+                string tempZip = Path.Combine(Path.GetTempPath(), "AxioVitalPayload_" + Guid.NewGuid().ToString("N") + ".zip");
+                using (var fs = new FileStream(tempZip, FileMode.Create, FileAccess.Write))
+                {
+                    await stream.CopyToAsync(fs);
+                }
+
+                await ExtractZipSafelyAsync(tempZip, installPath, (msg, pct) =>
+                {
+                    lblStatus.Text = msg;
+                    progressBar.Value = Math.Min(pct, 80);
+                });
+
+                try { File.Delete(tempZip); } catch { }
+            }
+
+            string exePath = Path.Combine(installPath, "AxioVital.exe");
 
             if (installMode == InstallationMode.Standard)
             {
@@ -579,17 +805,38 @@ public class InstallerForm : Form
 
                 if (chkDesktopShortcut.Checked)
                 {
-                    string desktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "AxioVital Desktop.lnk");
-                    CreateShortcut(exePath, desktopPath, "AxioVital Environment ™");
+                    string desktopDir = Program.IsAdministrator()
+                        ? Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory)
+                        : Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+
+                    if (string.IsNullOrEmpty(desktopDir) || !Directory.Exists(desktopDir))
+                    {
+                        desktopDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                    }
+
+                    string desktopPath = Path.Combine(desktopDir, "AxioVital.lnk");
+                    CreateShortcut(exePath, desktopPath, "AxioVital Native Healthcare Workstation");
                 }
 
                 if (chkStartMenuShortcut.Checked)
                 {
-                    string startMenuDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "AxioVital");
+                    string baseStartMenu = Program.IsAdministrator()
+                        ? Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu)
+                        : Environment.GetFolderPath(Environment.SpecialFolder.StartMenu);
+
+                    if (string.IsNullOrEmpty(baseStartMenu) || !Directory.Exists(baseStartMenu))
+                    {
+                        baseStartMenu = Environment.GetFolderPath(Environment.SpecialFolder.StartMenu);
+                    }
+
+                    string startMenuDir = Path.Combine(baseStartMenu, "Programs", "AxioVital");
                     Directory.CreateDirectory(startMenuDir);
-                    string startMenuPath = Path.Combine(startMenuDir, "AxioVital Desktop.lnk");
-                    CreateShortcut(exePath, startMenuPath, "AxioVital Environment ™");
+                    string startMenuPath = Path.Combine(startMenuDir, "AxioVital.lnk");
+                    CreateShortcut(exePath, startMenuPath, "AxioVital Native Healthcare Workstation");
                 }
+
+                // Register uninstaller in Windows Add/Remove Programs
+                RegisterUninstaller(installPath, exePath);
             }
             else if (installMode == InstallationMode.Kiosk)
             {
@@ -597,8 +844,8 @@ public class InstallerForm : Form
                 lblStatus.Text = "Provisioning Enterprise Healthcare Kiosk lockdown...";
                 await Task.Delay(300);
 
-                // Call Kiosk Provisioner
                 KioskInstallerHelper.ProvisionKioskMode(installPath, kioskUserName);
+                RegisterUninstaller(installPath, exePath);
             }
 
             progressBar.Value = 100;
@@ -612,6 +859,96 @@ public class InstallerForm : Form
             MessageBox.Show("Installation Error: " + ex.Message, "AxioVital Setup Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             ShowStep(1);
         }
+    }
+
+    private static async Task ExtractZipSafelyAsync(string zipPath, string targetDir, Action<string, int>? onProgress = null)
+    {
+        Program.TerminateRunningInstances(targetDir);
+        await Task.Delay(300);
+
+        using var archive = ZipFile.OpenRead(zipPath);
+        int total = Math.Max(archive.Entries.Count, 1);
+        int current = 0;
+
+        foreach (var entry in archive.Entries)
+        {
+            current++;
+            string destinationPath = Path.GetFullPath(Path.Combine(targetDir, entry.FullName));
+            string targetBase = Path.GetFullPath(targetDir);
+
+            if (!destinationPath.StartsWith(targetBase, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(entry.Name))
+            {
+                Directory.CreateDirectory(destinationPath);
+                continue;
+            }
+
+            string? parentDir = Path.GetDirectoryName(destinationPath);
+            if (!string.IsNullOrEmpty(parentDir))
+            {
+                Directory.CreateDirectory(parentDir);
+            }
+
+            bool extracted = false;
+            for (int attempt = 1; attempt <= 5; attempt++)
+            {
+                try
+                {
+                    entry.ExtractToFile(destinationPath, overwrite: true);
+                    extracted = true;
+                    break;
+                }
+                catch (IOException) when (attempt < 5)
+                {
+                    Program.TerminateRunningInstances(targetDir);
+                    await Task.Delay(500);
+                }
+                catch (UnauthorizedAccessException) when (attempt < 5)
+                {
+                    Program.TerminateRunningInstances(targetDir);
+                    await Task.Delay(500);
+                }
+            }
+
+            if (!extracted)
+            {
+                entry.ExtractToFile(destinationPath, overwrite: true);
+            }
+
+            int pct = 35 + (int)((current / (float)total) * 45);
+            onProgress?.Invoke($"Extracting {entry.Name}...", pct);
+        }
+    }
+
+    private static void RegisterUninstaller(string installPath, string exePath)
+    {
+        try
+        {
+            string uninstallKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AxioVital";
+            RegistryKey? baseKey = Program.IsAdministrator()
+                ? Registry.LocalMachine.CreateSubKey(uninstallKeyPath)
+                : Registry.CurrentUser.CreateSubKey(uninstallKeyPath);
+
+            if (baseKey != null)
+            {
+                using (baseKey)
+                {
+                    baseKey.SetValue("DisplayName", "AxioVital Native Healthcare Workstation");
+                    baseKey.SetValue("DisplayVersion", "2.4.0");
+                    baseKey.SetValue("Publisher", "AxioVital Healthcare Inc.");
+                    baseKey.SetValue("InstallLocation", installPath);
+                    baseKey.SetValue("DisplayIcon", exePath + ",0");
+                    baseKey.SetValue("UninstallString", $"\"{exePath}\" --uninstall");
+                    baseKey.SetValue("NoModify", 1, RegistryValueKind.DWord);
+                    baseKey.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+                }
+            }
+        }
+        catch { }
     }
 
     private static void CreateShortcut(string targetPath, string shortcutPath, string description)
@@ -648,7 +985,7 @@ public static class KioskInstallerHelper
 
         try
         {
-            string exePath = Path.Combine(installDirectory, "AxioVital.Desktop.exe");
+            string exePath = Path.Combine(installDirectory, "AxioVital.exe");
 
             // Look for AxioVitalKioskManager.ps1 in scripts directory or execute inline PowerShell
             string scriptPath = Path.Combine(installDirectory, "scripts", "kiosk", "AxioVitalKioskManager.ps1");
@@ -753,7 +1090,7 @@ public static class KioskInstallerHelper
         try
         {
             string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            string scriptPath = Path.Combine(programFiles, "AxioVital", "AxioVital.Desktop", "scripts", "kiosk", "AxioVitalKioskManager.ps1");
+            string scriptPath = Path.Combine(programFiles, "AxioVital", "scripts", "kiosk", "AxioVitalKioskManager.ps1");
 
             string psCommand = File.Exists(scriptPath)
                 ? $"& '{scriptPath}' -Action Repair -KioskUser '{kioskUser}'"
@@ -780,7 +1117,7 @@ public static class KioskInstallerHelper
         try
         {
             string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            string scriptPath = Path.Combine(programFiles, "AxioVital", "AxioVital.Desktop", "scripts", "kiosk", "Test-AxioVitalKiosk.ps1");
+            string scriptPath = Path.Combine(programFiles, "AxioVital", "scripts", "kiosk", "Test-AxioVitalKiosk.ps1");
 
             string psCommand = File.Exists(scriptPath)
                 ? $"& '{scriptPath}' -KioskUser '{kioskUser}'"
@@ -803,20 +1140,48 @@ public static class KioskInstallerHelper
     public static void SilentInstall(string targetDir, InstallationMode mode, string kioskUser)
     {
         Directory.CreateDirectory(targetDir);
+        Program.TerminateRunningInstances(targetDir);
 
         var assembly = Assembly.GetExecutingAssembly();
-        using (var stream = assembly.GetManifestResourceStream("AxioVitalSetup.AxioVitalPayload.zip"))
+        var resName = assembly.GetManifestResourceNames().FirstOrDefault(n => n.EndsWith("AxioVitalPayload.zip", StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("Embedded distribution payload AxioVitalPayload.zip not found in installer.");
+
+        using (var stream = assembly.GetManifestResourceStream(resName)!)
         {
-            if (stream != null)
+            string tempZip = Path.Combine(Path.GetTempPath(), "AxioVitalPayload_" + Guid.NewGuid().ToString("N") + ".zip");
+            using (var fs = new FileStream(tempZip, FileMode.Create, FileAccess.Write))
             {
-                string tempZip = Path.Combine(Path.GetTempPath(), "AxioVitalPayload_" + Guid.NewGuid().ToString("N") + ".zip");
-                using (var fs = new FileStream(tempZip, FileMode.Create, FileAccess.Write))
-                {
-                    stream.CopyTo(fs);
-                }
-                ZipFile.ExtractToDirectory(tempZip, targetDir, overwriteFiles: true);
-                File.Delete(tempZip);
+                stream.CopyTo(fs);
             }
+
+            using var archive = ZipFile.OpenRead(tempZip);
+            foreach (var entry in archive.Entries)
+            {
+                string destinationPath = Path.GetFullPath(Path.Combine(targetDir, entry.FullName));
+                if (string.IsNullOrEmpty(entry.Name))
+                {
+                    Directory.CreateDirectory(destinationPath);
+                    continue;
+                }
+                string? dir = Path.GetDirectoryName(destinationPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+                for (int attempt = 1; attempt <= 5; attempt++)
+                {
+                    try
+                    {
+                        entry.ExtractToFile(destinationPath, overwrite: true);
+                        break;
+                    }
+                    catch
+                    {
+                        Program.TerminateRunningInstances(targetDir);
+                        System.Threading.Thread.Sleep(500);
+                    }
+                }
+            }
+
+            try { File.Delete(tempZip); } catch { }
         }
 
         if (mode == InstallationMode.Kiosk)

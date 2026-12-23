@@ -1,0 +1,54 @@
+<UserControl x:Class="AxioVital.App.Views.OngoingActivitiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#FFFFFF">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
+            <TextBlock Text="Ongoing Clinical Activities &amp; Nursing Task Queue" Foreground="#0F172A" FontSize="15" FontWeight="Bold" />
+        </Border>
+
+        <!-- DataGrid -->
+        <DataGrid x:Name="ActivitiesGrid" Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#E2E8F0"
+                  BorderThickness="0"
+                  Background="#FFFFFF"
+                  RowHeight="36"
+                  HeadersVisibility="Column">
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="#F1F5F9" />
+                    <Setter Property="Foreground" Value="#334155" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="Padding" Value="10,6" />
+                    <Setter Property="BorderBrush" Value="#E2E8F0" />
+                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Unit Location" Binding="{Binding Location}" Width="120" />
+                <DataGridTextColumn Header="Patient Name" Binding="{Binding PatientName}" Width="180" />
+                <DataGridTextColumn Header="Patient Sub Info" Binding="{Binding PatientSubInfo}" Width="180" />
+                <DataGridTextColumn Header="Physician Contact" Binding="{Binding PhysicianContact}" Width="180" />
+                <DataGridTextColumn Header="Working Diagnosis / Order" Binding="{Binding Diagnosis}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>
+

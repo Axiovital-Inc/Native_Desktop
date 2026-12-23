@@ -1,0 +1,90 @@
+<UserControl x:Class="AxioVital.App.Views.PhysicianHandoffView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Physician SBAR Clinical Handoff &amp; Shift Transition" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Standardized Situation-Background-Assessment-Recommendation tool for clinical cross-coverage" Foreground="#64748B" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="✓ Sign-Off &amp; Transfer Service" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSignOff_Click" />
+            </Grid>
+        </Border>
+
+        <!-- SBAR Container -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- S: Situation -->
+                <Border Background="#FFFFFF" BorderBrush="#0284C7" BorderThickness="1.5" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#0284C7" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                <TextBlock Text="S" Foreground="White" FontSize="12" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="SITUATION" Foreground="#0284C7" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="James Holden, 42M, ICU Bed 04-B (MRN-0010492). Admitted post-PCI with drug-eluting stent to proximal LAD. Primary attending: Dr. Stewart." Foreground="#1E293B" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- B: Background -->
+                <Border Background="#FFFFFF" BorderBrush="#64748B" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#64748B" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                <TextBlock Text="B" Foreground="White" FontSize="12" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="BACKGROUND" Foreground="#334155" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="History of essential hypertension and T2DM. Presented 48h ago with STEMI. Underwent successful percutaneous intervention with 3.5x18mm DES. Peak Troponin 14.2 ng/mL. Currently on DAPT (Aspirin + Ticagrelor), High-intensity Atorvastatin 80mg, and Metoprolol." Foreground="#1E293B" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- A: Assessment -->
+                <Border Background="#FFFFFF" BorderBrush="#10B981" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#10B981" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                <TextBlock Text="A" Foreground="White" FontSize="12" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="ASSESSMENT" Foreground="#059669" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="Patient hemodynamically stable. Pain-free for 36 hours. Telemetry shows normal sinus rhythm without ventricular ectopy. Groin puncture site clean, soft, with strong distal pulses (dorsalis pedis 2+ bilaterally). Bedside echo showed LVEF 50-55% with mild hypokinesis of anterior wall." Foreground="#1E293B" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- R: Recommendation -->
+                <Border Background="#FFFFFF" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#F59E0B" CornerRadius="4" Padding="6,2" Margin="0,0,8,0">
+                                <TextBlock Text="R" Foreground="White" FontSize="12" FontWeight="Bold" />
+                            </Border>
+                            <TextBlock Text="RECOMMENDATION" Foreground="#B45309" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="1. Continue telemetry monitoring overnight.&#x0a;2. Morning basic metabolic panel to check renal function prior to step-down.&#x0a;3. If pain-free and ambulating well at morning rounds, clear for transfer to Telemetry Ward Bed 12-A.&#x0a;4. Notify on-call cardiology fellow if chest pain recurred or systolic BP &lt; 90 or &gt; 160." Foreground="#1E293B" FontSize="13" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

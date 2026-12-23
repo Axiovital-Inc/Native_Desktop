@@ -56,12 +56,12 @@ The API is live at `http://localhost:5000` and Swagger is available at `http://l
 # Open terminal in Native_Desktop
 cd Native_Desktop
 
-# Restore and run tests
-dotnet restore AxioVital.Native.Frontend.sln
-dotnet test tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj
+# Restore, build, and run tests
+dotnet restore AxioVital.sln
+dotnet test AxioVital.sln -c Release
 
-# Start desktop app
-.\scripts\run_desktop.bat
+# Build native executable and installer
+powershell -ExecutionPolicy Bypass -File .\build-desktop.ps1
 ```
 
 ### 3. Integrated Flow Verification

@@ -7,7 +7,7 @@
     <NuGetAuditLevel>critical</NuGetAuditLevel>
     <NuGetAuditMode>direct</NuGetAuditMode>
     <WarningsNotAsErrors>NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
-    <NoWarn>$(NoWarn);CS1591;NU1900;NU1901;NU1902;NU1903;NU1904;MVVMTK0045</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;NU1900;NU1901;NU1902;NU1903;NU1904;MVVMTK0045;NU1604</NoWarn>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 

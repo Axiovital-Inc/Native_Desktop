@@ -44,6 +44,7 @@ public sealed partial class MainWindow : Window
     private const int VK_F10 = 0x79;
     private const int VK_RETURN = 0x0D;
     private const int VK_SPACE = 0x20;
+    private const int VK_F = 0x46;
     private const int VK_F1 = 0x70;
     private const int VK_F11 = 0x7A;
 
@@ -69,6 +70,9 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -421,10 +425,27 @@ public sealed partial class MainWindow : Window
 
             // Only process application navigation when our window is foreground
             var foreground = GetForegroundWindow();
-            if (foreground == _hwnd)
+            GetWindowThreadProcessId(foreground, out uint foregroundPid);
+            uint currentPid = (uint)Environment.ProcessId;
+            bool isAppInForeground = foreground == _hwnd || (foregroundPid != 0 && foregroundPid == currentPid);
+            if (isAppInForeground)
             {
 
-                // 3. Intercept Ctrl+Q for Quick Panel
+                // 3. Intercept Ctrl+Space (or Space+Ctrl) for Global AxioVital Search
+                bool isCtrlPressed = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0 || (GetAsyncKeyState(0xA2) & 0x8000) != 0 || (GetAsyncKeyState(0xA3) & 0x8000) != 0;
+                bool isSpacePressed = (GetAsyncKeyState(VK_SPACE) & 0x8000) != 0;
+                if ((hookStruct.vkCode == VK_SPACE && isCtrlPressed) ||
+                    ((hookStruct.vkCode == VK_CONTROL || hookStruct.vkCode == 0xA2 || hookStruct.vkCode == 0xA3) && isSpacePressed) ||
+                    (hookStruct.vkCode == VK_F && isCtrlPressed))
+                {
+                    this.DispatcherQueue.TryEnqueue(() =>
+                    {
+                        FocusGlobalSearch();
+                    });
+                    return (IntPtr)1; // Suppress keystroke so a space character is not typed into previous input
+                }
+
+                // 3b. Intercept Ctrl+Q for Quick Panel
                 if (hookStruct.vkCode == VK_Q && (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0)
                 {
                     this.DispatcherQueue.TryEnqueue(() =>
@@ -950,6 +971,11 @@ public sealed partial class MainWindow : Window
             ToggleFullScreen();
             e.Handled = true;
         }
+        else if ((e.Key == VirtualKey.Space || e.Key == VirtualKey.F) && Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
+        {
+            FocusGlobalSearch();
+            e.Handled = true;
+        }
         else if (e.Key == VirtualKey.Q && Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
         {
             if (RootFrame.Content is MainPage mainPage)
@@ -957,6 +983,34 @@ public sealed partial class MainWindow : Window
                 mainPage.ToggleQuickPanel();
                 e.Handled = true;
             }
+        }
+    }
+
+    public void FocusGlobalSearch()
+    {
+        try
+        {
+            if (MaintenanceOverlay != null && MaintenanceOverlay.Visibility == Visibility.Visible)
+            {
+                return;
+            }
+
+            if (RootFrame.Content is Views.MainPage mainPage)
+            {
+                mainPage.FocusSearchBox();
+            }
+            else if (RootFrame.Content is Views.FacilityTransferPage)
+            {
+                RootFrame.Navigate(typeof(Views.MainPage));
+                if (RootFrame.Content is Views.MainPage mp)
+                {
+                    mp.FocusSearchBox();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"FocusGlobalSearch error: {ex.Message}");
         }
     }
 

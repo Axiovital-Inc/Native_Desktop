@@ -1,0 +1,100 @@
+<UserControl x:Class="AxioVital.App.Views.GrowthChartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Pediatric Growth Charts &amp; CDC/WHO Percentiles" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Longitudinal anthropometric curve analysis for stature, weight, and BMI trajectories" Foreground="#64748B" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox SelectedIndex="0" Height="32" Width="180" Margin="0,0,8,0">
+                        <ComboBoxItem Content="CDC 2-20 Years: Boys" />
+                        <ComboBoxItem Content="CDC 2-20 Years: Girls" />
+                        <ComboBoxItem Content="WHO 0-2 Years: Boys" />
+                        <ComboBoxItem Content="WHO 0-2 Years: Girls" />
+                    </ComboBox>
+                    <Button Content="➕ Record Vitals" Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Chart Grid -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- Growth Chart Curve Simulator -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <TextBlock Text="Stature &amp; Weight-for-Age Percentiles (CDC Growth Reference)" Foreground="#0F172A" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="Patient Current: 58th Percentile (Normal Growth Trajectory)" Foreground="#10B981" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <!-- Simulated Graphical Grid -->
+                        <Border Height="260" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="16">
+                            <Grid>
+                                <!-- Grid lines -->
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                                    <TextBlock Text="97th Percentile" Foreground="#94A3B8" FontSize="10" HorizontalAlignment="Right" />
+                                </Border>
+                                <Border Grid.Row="1" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                                    <TextBlock Text="75th Percentile" Foreground="#94A3B8" FontSize="10" HorizontalAlignment="Right" />
+                                </Border>
+                                <Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                                    <TextBlock Text="50th Percentile (Median)" Foreground="#94A3B8" FontSize="10" HorizontalAlignment="Right" />
+                                </Border>
+                                <Border Grid.Row="3">
+                                    <TextBlock Text="10th Percentile" Foreground="#94A3B8" FontSize="10" HorizontalAlignment="Right" />
+                                </Border>
+
+                                <!-- Visualized Curve Path -->
+                                <Path Stroke="#0284C7" StrokeThickness="3">
+                                    <Path.Data>
+                                        <PathGeometry>
+                                            <PathFigure StartPoint="20,220">
+                                                <BezierSegment Point1="150,180" Point2="300,120" Point3="500,70" />
+                                            </PathFigure>
+                                        </PathGeometry>
+                                    </Path.Data>
+                                </Path>
+
+                                <!-- Plotted Patient Points -->
+                                <Canvas>
+                                    <Ellipse Canvas.Left="150" Canvas.Top="176" Width="8" Height="8" Fill="#DC2626" ToolTip="Age 4y: 38.5 lbs (52nd %ile)" />
+                                    <Ellipse Canvas.Left="300" Canvas.Top="116" Width="8" Height="8" Fill="#DC2626" ToolTip="Age 8y: 62.0 lbs (56th %ile)" />
+                                    <Ellipse Canvas.Left="500" Canvas.Top="66" Width="8" Height="8" Fill="#DC2626" ToolTip="Age 12y: 98.4 lbs (58th %ile)" />
+                                </Canvas>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

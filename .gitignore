@@ -30,5 +30,9 @@ scratch/
 
 ## Installer outputs
 axiovital-installer/AxioVitalPayload.zip
+Installer/AxioVitalPayload.zip
 installer-output/
 AxioVital-Setup.exe
+releases/windows-x64/AxioVital.exe
+releases/windows-x64/AxioVital_Setup.exe
+AxioVital.exe

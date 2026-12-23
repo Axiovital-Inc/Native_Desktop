@@ -1,0 +1,127 @@
+<UserControl x:Class="AxioVital.App.Views.MainShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:AxioVital.App.Controls"
+             xmlns:views="clr-namespace:AxioVital.App.Views"
+             xmlns:dialogs="clr-namespace:AxioVital.App.Views.Dialogs"
+             mc:Ignorable="d" 
+             Background="#0B1929">
+
+    <Grid>
+        <!-- Layout Grid: Header (Row 0), Tab Bar (Row 1), Main Workspace (Row 2) -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="46" />
+            <RowDefinition Height="34" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ==================== 1. TOP HEADER RIBBON ==================== -->
+        <Border Grid.Row="0" Background="#0B1929" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="14,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!-- Brand -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- Search Omnibox -->
+                    <ColumnDefinition Width="*" />
+                    <!-- User & Actions -->
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+                    <Border Width="28" Height="28" Background="#0284C7" CornerRadius="6" Margin="0,0,10,0">
+                        <TextBlock Text="✚" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="AxioVital" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock Text="Millennium" Foreground="#38BDF8" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Omnibox Search Box with Ctrl+Space & Blinking Cursor -->
+                <controls:GlobalSearchBox x:Name="HeaderSearchBox" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                          SearchSubmitted="HeaderSearchBox_SearchSubmitted" />
+
+                <!-- User & Actions -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Domain Badge -->
+                    <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding CurrentDomain}" Foreground="#38BDF8" FontSize="11" FontWeight="Bold" />
+                    </Border>
+
+                    <!-- User Name & Role -->
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock Text="{Binding CurrentUserName}" Foreground="#FFFFFF" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding CurrentUserRole}" Foreground="#94A3B8" FontSize="10" HorizontalAlignment="Right" />
+                    </StackPanel>
+
+                    <!-- Quick Panel & Settings Icons -->
+                    <Button Content="⚙" Background="Transparent" Foreground="#94A3B8" BorderThickness="0" Width="30" Height="30" FontSize="15" Margin="0,0,4,0" Click="BtnSettings_Click" />
+                    <Button Content="🚪 Logout" Style="{StaticResource OutlineButtonStyle}" Height="28" Padding="8,2" FontSize="11" Command="{Binding LogoutCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 2. CHROME-LIKE DYNAMIC TAB BAR ==================== -->
+        <Border Grid.Row="1" Background="#0F172A" Padding="8,0,8,0">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding OpenTabs}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,3,4,0" CornerRadius="6,6,0,0"
+                                    Background="{Binding IsActive, Converter={StaticResource ActiveTabBrushConv}}"
+                                    Padding="12,5" Cursor="Hand" MouseLeftButtonDown="Tab_MouseLeftButtonDown">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" Foreground="#0A3F6D" FontSize="12"
+                                               FontWeight="{Binding IsActive, Converter={StaticResource ActiveTabFontWeightConv}}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <!-- Close Tab Button (✕) -->
+                                    <Button Content="✕" Width="16" Height="16" Padding="0" Background="Transparent" Foreground="#64748B"
+                                            BorderThickness="0" FontSize="10" Visibility="{Binding IsCloseable, Converter={StaticResource BoolToVis}}"
+                                            Click="BtnCloseTab_Click" Tag="{Binding Id}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ==================== 3. MAIN WORKSPACE / VIEWS CONTAINER ==================== -->
+        <Grid Grid.Row="2" Background="#F8FAFC">
+            <views:PatientProfileView x:Name="PatientProfileViewControl" Visibility="Visible" />
+            <views:PatientListView x:Name="PatientListViewControl" Visibility="Collapsed" />
+            <views:FileManagerView x:Name="FileManagerViewControl" Visibility="Collapsed" />
+            <views:CarePathwaysView x:Name="CarePathwaysViewControl" Visibility="Collapsed" />
+            <views:SchedulerView x:Name="SchedulerViewControl" Visibility="Collapsed" />
+            <views:LabsView x:Name="LabsViewControl" Visibility="Collapsed" />
+            <views:MessageCenterView x:Name="MessageCenterViewControl" Visibility="Collapsed" />
+            <views:OngoingActivitiesView x:Name="OngoingActivitiesViewControl" Visibility="Collapsed" />
+            <views:AnalyticsView x:Name="AnalyticsViewControl" Visibility="Collapsed" />
+            <views:GrowthChartView x:Name="GrowthChartViewControl" Visibility="Collapsed" />
+            <views:HistoriesChartView x:Name="HistoriesChartViewControl" Visibility="Collapsed" />
+            <views:PhysicianHandoffView x:Name="PhysicianHandoffViewControl" Visibility="Collapsed" />
+            <views:DischargeListView x:Name="DischargeListViewControl" Visibility="Collapsed" />
+            <views:ReferralsTransferView x:Name="ReferralsTransferViewControl" Visibility="Collapsed" />
+            <views:QualityMeasuresView x:Name="QualityMeasuresViewControl" Visibility="Collapsed" />
+            <views:UpToDateView x:Name="UpToDateViewControl" Visibility="Collapsed" />
+            <views:DeveloperPanelView x:Name="DeveloperPanelViewControl" Visibility="Collapsed" />
+            <views:NotificationsView x:Name="NotificationsViewControl" Visibility="Collapsed" />
+            <views:CustomisedView x:Name="CustomisedViewControl" Visibility="Collapsed" />
+            <views:PatientDashboardView x:Name="PatientDashboardViewControl" Visibility="Collapsed" />
+
+            <!-- ==================== 4. MODAL DIALOGS OVERLAY LAYER ==================== -->
+            <dialogs:NewPatientDialog x:Name="NewPatientDialogControl" Visibility="Collapsed" />
+            <dialogs:BedTransferDialog x:Name="BedTransferDialogControl" Visibility="Collapsed" />
+            <dialogs:PendingTransferWarningDialog x:Name="PendingTransferWarningDialogControl" Visibility="Collapsed" />
+            <dialogs:ViewEncounterDialog x:Name="ViewEncounterDialogControl" Visibility="Collapsed" />
+            <dialogs:MaintenanceOverlay x:Name="MaintenanceOverlayControl" Visibility="Collapsed" />
+        </Grid>
+    </Grid>
+</UserControl>
+

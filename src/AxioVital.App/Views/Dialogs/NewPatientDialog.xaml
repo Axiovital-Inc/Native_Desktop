@@ -1,0 +1,112 @@
+<UserControl x:Class="AxioVital.App.Views.Dialogs.NewPatientDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d">
+
+    <!-- Modal Backdrop -->
+    <Grid Background="#B3000000">
+        <Border Width="560" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Padding="24"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <!-- Title Header -->
+                <Grid Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="✚ New Patient Intake &amp; Registration" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                        <TextBlock Text="Enter patient clinical demographics to provision electronic medical record" Foreground="#64748B" FontSize="12" />
+                    </StackPanel>
+                    <Button Content="✕" Style="{StaticResource OutlineButtonStyle}" Width="28" Height="28" Padding="0" HorizontalAlignment="Right" Click="BtnCancel_Click" />
+                </Grid>
+
+                <!-- First & Last Name -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="First Name *" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="FirstNameInput" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Last Name *" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="LastNameInput" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Gender & Date of Birth -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Gender *" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <ComboBox x:Name="GenderInput" SelectedIndex="0" Height="34">
+                            <ComboBoxItem Content="Male" />
+                            <ComboBoxItem Content="Female" />
+                            <ComboBoxItem Content="Other / Non-Binary" />
+                            <ComboBoxItem Content="Unknown" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Date of Birth *" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <DatePicker x:Name="DobInput" Height="34" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Phone & Email -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Contact Telephone" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="PhoneInput" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Email Address" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="EmailInput" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Attending Physician & Department -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="Attending Physician" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <ComboBox x:Name="PhysicianInput" SelectedIndex="0" Height="34">
+                            <ComboBoxItem Content="Dr. Herman Stewart, MD (Cardiology)" />
+                            <ComboBoxItem Content="Dr. R. Sharma, MD (Internal Medicine)" />
+                            <ComboBoxItem Content="Dr. K. Iyer, MD (Surgery)" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                        <TextBlock Text="Admitting Unit / Bed" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="LocationInput" Text="ICU Bed 05-A" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Action Buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Style="{StaticResource OutlineButtonStyle}" Width="100" Margin="0,0,10,0" Click="BtnCancel_Click" />
+                    <Button Content="Save &amp; Register Patient" Style="{StaticResource PrimaryButtonStyle}" Width="180" Click="BtnSave_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
+

@@ -1,0 +1,81 @@
+<UserControl x:Class="AxioVital.App.Views.DeveloperPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#0F172A">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⚡ Developer &amp; System Maintenance Console" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                    <Border Background="#0284C7" CornerRadius="12" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Pure Native .NET WPF" Foreground="White" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="Workstation diagnostics, hardware trust verification, and audit event monitoring" Foreground="#94A3B8" FontSize="12" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Diagnostics Body -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- Diagnostics Card -->
+                <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Workstation Architecture &amp; Runtime Environment" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Framework Runtime:" Foreground="#94A3B8" FontSize="12" />
+                            <TextBlock Text=".NET 9.0 LTS (win-x64 Self-Contained) • Forward-compatible .NET 10" Foreground="#38BDF8" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Target Executable:" Foreground="#94A3B8" FontSize="12" />
+                            <TextBlock Text="AxioVital.exe (Single-File Binary, Zero External Browser Dependencies)" Foreground="#10B981" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Cloud Mesh Gateway:" Foreground="#94A3B8" FontSize="12" />
+                            <TextBlock Text="https://api.quantaforze.com" Foreground="#FFFFFF" FontSize="12" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Local Token Storage:" Foreground="#94A3B8" FontSize="12" />
+                            <TextBlock Text="Windows DPAPI (CurrentUser Scope, High Security)" Foreground="#10B981" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="UI Presentation Technology:" Foreground="#94A3B8" FontSize="12" />
+                            <TextBlock Text="Pure Windows Presentation Foundation (WPF) with Hardware Acceleration" Foreground="#38BDF8" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Audit Security Log -->
+                <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Recent Compliance Security Events (Audit Log)" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
+                        <Border Background="#0F172A" BorderBrush="#334155" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="[2026-11-02 00:25:12Z] AUTH_LOGIN_SUCCESS | User: Administrator | Scope: FullAccess | DPAPI Vault: Synced" Foreground="#10B981" FontSize="11" FontFamily="Consolas, Segoe UI" Margin="0,0,0,4" />
+                                <TextBlock Text="[2026-11-02 00:20:44Z] PATIENT_RECORD_ACCESSED | MRN: MRN-0010492 (Holden, James) | Role: Clinician" Foreground="#38BDF8" FontSize="11" FontFamily="Consolas, Segoe UI" Margin="0,0,0,4" />
+                                <TextBlock Text="[2026-11-02 00:15:30Z] S3_DOCUMENT_STREAMED | DocId: 8f421a... | Type: application/pdf" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas, Segoe UI" Margin="0,0,0,4" />
+                                <TextBlock Text="[2026-11-02 00:01:09Z] WORKSTATION_INITIALIZED | Binary: AxioVital.exe | KioskMode: False" Foreground="#94A3B8" FontSize="11" FontFamily="Consolas, Segoe UI" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

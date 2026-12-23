@@ -1,0 +1,77 @@
+<UserControl x:Class="AxioVital.App.Views.QualityMeasuresView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel>
+                <TextBlock Text="Clinical Quality Measures &amp; Regulatory Compliance" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="CMS Hospital Inpatient Quality Reporting (IQR), Joint Commission (TJC), and ABDM Benchmarks" Foreground="#64748B" FontSize="12" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Metrics Cards Container -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- Measure 1: STEMI Door to Balloon -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="PCI Door-to-Balloon Time (&lt; 90 Minutes) for Primary STEMI" Foreground="#0F172A" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="98.2% Compliance (Target: &gt;= 95%)" Foreground="#10B981" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="98.2" Height="8" Foreground="#10B981" Background="#E2E8F0" Margin="0,0,0,8" />
+                        <TextBlock Text="Average interventional lab response: 58.4 minutes. 112 out of 114 eligible patients met national ACC/AHA guidelines." Foreground="#64748B" FontSize="11" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Measure 2: Sepsis Bundle -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="SEP-1: Severe Sepsis &amp; Septic Shock 3-Hour Management Bundle" Foreground="#0F172A" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="94.6% Compliance (Target: &gt;= 90%)" Foreground="#10B981" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="94.6" Height="8" Foreground="#10B981" Background="#E2E8F0" Margin="0,0,0,8" />
+                        <TextBlock Text="Lactate measurement, blood cultures prior to broad spectrum antibiotics, and 30 mL/kg fluid administration." Foreground="#64748B" FontSize="11" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Measure 3: VTE Prophylaxis -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Venous Thromboembolism (VTE) Inpatient Prophylaxis" Foreground="#0F172A" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="99.1% Compliance (Target: &gt;= 98%)" Foreground="#10B981" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="99.1" Height="8" Foreground="#10B981" Background="#E2E8F0" Margin="0,0,0,8" />
+                        <TextBlock Text="Pharmacological or mechanical prophylaxis initiated within 24 hours of hospital admission." Foreground="#64748B" FontSize="11" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Measure 4: Surgical Site Infection -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="NHSN Standardized Infection Ratio (SIR): Surgical Site Infections (SSI)" Foreground="#0F172A" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Text="SIR: 0.38 (Significantly Better than National Benchmark)" Foreground="#10B981" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="38" Height="8" Foreground="#0284C7" Background="#E2E8F0" Margin="0,0,0,8" />
+                        <TextBlock Text="Standardized Infection Ratio represents observed vs. predicted infections (Benchmark = 1.00)." Foreground="#64748B" FontSize="11" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

@@ -4,44 +4,174 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:AxioVital.Desktop.Views"
     mc:Ignorable="d"
-    FontFamily="Segoe UI">
+    FontFamily="Segoe UI Variable Text, Segoe UI, Tahoma, Arial">
 
-    <Grid Background="White">
+    <UserControl.Resources>
+        <Style x:Key="SchedulerToolbarBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Width" Value="24" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="CornerRadius" Value="2" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="#FFFFFF">
         <Grid.RowDefinitions>
-            <!-- Main Data Table -->
+            <!-- Row 0: Top Cerner Toolbar Icons -->
+            <RowDefinition Height="26" />
+            <!-- Row 1: Hospital Lists Tab Strip -->
+            <RowDefinition Height="27" />
+            <!-- Row 2: Subheader Breadcrumb ("All Appointment Requests - St Dominic Hospital") -->
+            <RowDefinition Height="24" />
+            <!-- Row 3: Main Data Table -->
             <RowDefinition Height="*" />
-            <!-- Footer Controls Bar -->
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Toast Feedback Notification Banner -->
-        <Border x:Name="RescheduleToastNotification" Grid.Row="0" VerticalAlignment="Top" HorizontalAlignment="Center"
-                Background="#0C4A73" BorderBrush="#0A3654" BorderThickness="1" CornerRadius="4"
-                Padding="16,8" Margin="0,8,0,0" Canvas.ZIndex="20" Visibility="Collapsed">
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="#4ADE80" VerticalAlignment="Center" />
-                <TextBlock x:Name="ToastMessageText" Text="Appointment successfully rescheduled." FontSize="11.5" Foreground="White" VerticalAlignment="Center" />
-                <Button Background="Transparent" BorderThickness="0" Padding="4,0" Height="20" Click="OnDismissToastClicked" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE711;" FontSize="10" Foreground="#E2E8F0" />
-                </Button>
+        <!-- ==================== 0. TOP MINI TOOLBAR ==================== -->
+        <Border Grid.Row="0" Background="#F4F5F7" BorderBrush="#D5D9E0" BorderThickness="0,0,0,1" Padding="6,1,8,1">
+            <Grid VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Action Icons (matching Cerner Toolbar) -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="New Reschedule Request">
+                        <FontIcon Glyph="&#xE8A5;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Print List (Ctrl+P)">
+                        <FontIcon Glyph="&#xE749;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Forward / Next">
+                        <FontIcon Glyph="&#xE72B;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Rectangle Width="1" Height="14" Fill="#CBD5E1" Margin="3,0" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Open Chart">
+                        <FontIcon Glyph="&#xE9D9;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Physician Handoff">
+                        <FontIcon Glyph="&#xE716;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Refresh Requests (F5)" Click="OnRefreshListClicked">
+                        <FontIcon Glyph="&#xE72C;" FontSize="11.5" Foreground="#0A658E" />
+                    </Button>
+                    <Rectangle Width="1" Height="14" Fill="#CBD5E1" Margin="3,0" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="List Properties / Checklist">
+                        <FontIcon Glyph="&#xE70F;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Customize List Layout">
+                        <FontIcon Glyph="&#xE71C;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                    <Button Style="{StaticResource SchedulerToolbarBtnStyle}" ToolTipService.ToolTip="Help">
+                        <FontIcon Glyph="&#xE897;" FontSize="11.5" Foreground="#334155" />
+                    </Button>
+                </StackPanel>
+
+                <!-- Right Quick Stats -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock x:Name="TotalRequestsText" Text="All Requests: 8" FontSize="11" Foreground="#475569" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== 1. HOSPITAL LISTS TAB STRIP ==================== -->
+        <Border Grid.Row="1" Background="#E8EEF5" BorderBrush="#B0C2D5" BorderThickness="0,0,0,1" Padding="4,2,4,0">
+            <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom">
+                <!-- Tab 1: St Dominic Hospital (Active) -->
+                <Border x:Name="TabStDominicHospital" 
+                        Background="White" 
+                        BorderBrush="#94A3B8" 
+                        BorderThickness="1,1,1,0" 
+                        CornerRadius="3,3,0,0" 
+                        Padding="10,4,10,3" 
+                        PointerPressed="OnTabPointerPressed" 
+                        Tag="all_hospital">
+                    <TextBlock x:Name="TabStDominicHospitalText" Text="St Dominic Hospital" FontSize="11.5" FontWeight="Bold" Foreground="#111827" />
+                </Border>
+
+                <!-- Tab 2: St. Dominic Infectious Disease -->
+                <Border x:Name="TabInfectiousDisease" 
+                        Background="#D5E4F2" 
+                        BorderBrush="#A5B8CC" 
+                        BorderThickness="1,1,1,1" 
+                        CornerRadius="3,3,0,0" 
+                        Padding="10,4,10,3" 
+                        PointerPressed="OnTabPointerPressed" 
+                        Tag="infectious_disease">
+                    <TextBlock x:Name="TabInfectiousDiseaseText" Text="St. Dominic Infectious Disease" FontSize="11.5" FontWeight="Normal" Foreground="#1E3A8A" />
+                </Border>
+
+                <!-- Tab 3: St. Dominic Hospital Medicine -->
+                <Border x:Name="TabHospitalMedicine" 
+                        Background="#E8EEF5" 
+                        BorderBrush="#CBD5E1" 
+                        BorderThickness="1,1,1,1" 
+                        CornerRadius="3,3,0,0" 
+                        Padding="10,4,10,3" 
+                        PointerPressed="OnTabPointerPressed" 
+                        Tag="hospital_medicine">
+                    <TextBlock x:Name="TabHospitalMedicineText" Text="St. Dominic Hospital Medicine" FontSize="11.5" FontWeight="Normal" Foreground="#334155" />
+                </Border>
+
+                <!-- Tab 4: Internal Medicine Group -->
+                <Border x:Name="TabInternalMedicine" 
+                        Background="#E8EEF5" 
+                        BorderBrush="#CBD5E1" 
+                        BorderThickness="1,1,1,1" 
+                        CornerRadius="3,3,0,0" 
+                        Padding="10,4,10,3" 
+                        PointerPressed="OnTabPointerPressed" 
+                        Tag="internal_medicine">
+                    <TextBlock x:Name="TabInternalMedicineText" Text="Internal Medicine Group" FontSize="11.5" FontWeight="Normal" Foreground="#334155" />
+                </Border>
+
+                <!-- Tab 5: Dr. Sanders Custom List -->
+                <Border x:Name="TabDrSanders" 
+                        Background="#E8EEF5" 
+                        BorderBrush="#CBD5E1" 
+                        BorderThickness="1,1,1,1" 
+                        CornerRadius="3,3,0,0" 
+                        Padding="10,4,10,3" 
+                        PointerPressed="OnTabPointerPressed" 
+                        Tag="dr_sanders">
+                    <TextBlock x:Name="TabDrSandersText" Text="Dr. Sanders Custom List" FontSize="11.5" FontWeight="Normal" Foreground="#334155" />
+                </Border>
             </StackPanel>
         </Border>
 
-        <!-- Data Table with Column Headers -->
-        <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <!-- ==================== 2. SUBHEADER BREADCRUMB ==================== -->
+        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,3,10,3">
+            <TextBlock x:Name="CurrentListTitleText" 
+                       Text="All Appointment Requests - St Dominic Hospital" 
+                       FontSize="11.5" 
+                       FontWeight="SemiBold" 
+                       Foreground="#1E293B" 
+                       VerticalAlignment="Center" />
+        </Border>
+
+        <!-- ==================== 3. DATA GRID ==================== -->
+        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#FFFFFF">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="28" />
+                    <RowDefinition Height="24" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- Column Headers -->
-                <Grid Grid.Row="0" Background="#E2EAF0">
+                <!-- Column Headers (Classic Cerner Grey Grid Headers) -->
+                <Grid Grid.Row="0" Background="#F1F4F8">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="28" />
                         <ColumnDefinition Width="95" />
                         <ColumnDefinition Width="125" />
-                        <ColumnDefinition Width="125" />
+                        <ColumnDefinition Width="135" />
                         <ColumnDefinition Width="150" />
                         <ColumnDefinition Width="165" />
                         <ColumnDefinition Width="165" />
@@ -51,207 +181,159 @@
                         <ColumnDefinition Width="80" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="MRN" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+                    <!-- Col 0: Icon -->
+                    <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Background="#EDF2F7" />
+
+                    <!-- Col 1: MRN -->
+                    <Border Grid.Column="1" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="MRN" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="1" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Request ID" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 2: Request ID -->
+                    <Border Grid.Column="2" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Request ID" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="2" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Patient Name" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 3: Patient Name -->
+                    <Border Grid.Column="3" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Patient Name" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="3" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Current Appointment" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 4: Current Appointment -->
+                    <Border Grid.Column="4" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Current Appointment" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="4" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Department / Clinic" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 5: Department / Clinic -->
+                    <Border Grid.Column="5" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Department / Clinic" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="5" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Requested New Date &amp; Time" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 6: Requested New Date & Time -->
+                    <Border Grid.Column="6" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Requested New Date &amp; Time" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="6" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Request Reason" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 7: Request Reason -->
+                    <Border Grid.Column="7" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Request Reason" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="7" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Requested On / By" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 8: Requested On / By -->
+                    <Border Grid.Column="8" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Requested On / By" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="8" BorderBrush="#C2D3E0" BorderThickness="0,0,1,1" Padding="5,2">
-                        <TextBlock Text="Priority" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 9: Priority -->
+                    <Border Grid.Column="9" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Priority" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
-                    <Border Grid.Column="9" BorderBrush="#C2D3E0" BorderThickness="0,0,0,1" Padding="5,2">
-                        <TextBlock Text="Status" Foreground="#334455" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" />
+
+                    <!-- Col 10: Status -->
+                    <Border Grid.Column="10" BorderBrush="#CBD5E1" BorderThickness="0,0,1,1" Padding="6,2">
+                        <TextBlock Text="Status" Foreground="#334155" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Border>
                 </Grid>
 
-                <!-- Rows List -->
-                <StackPanel Grid.Row="1">
-                    <!-- Row 1: Rahul Patel -->
-                    <Grid x:Name="RowGrid1" Tag="1000245679" Height="28" Background="White"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245679" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001245" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Rahul Patel" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 10:30 AM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. P. Singh (Neurology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate1" Text="30/05/2025, 11:00 AM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Patient Request" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 09:15 AM by Rahul Patel (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Normal" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus1" Text="Pending" Foreground="#333333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                <!-- Requests ItemsControl -->
+                <ItemsControl x:Name="RequestsItemsControl" Grid.Row="1">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:AppointmentRescheduleRecord">
+                            <Grid Height="22" Background="{x:Bind BackgroundColorBrush, Mode=OneWay}" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited" PointerPressed="OnRowPointerPressed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="95" />
+                                    <ColumnDefinition Width="125" />
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="165" />
+                                    <ColumnDefinition Width="165" />
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="250" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="80" />
+                                </Grid.ColumnDefinitions>
 
-                    <!-- Row 2: Maria Johnson -->
-                    <Grid x:Name="RowGrid2" Tag="1000245680" Height="28" Background="#F4F8FA"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245680" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001246" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Maria Johnson" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 11:00 AM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. S. Reddy (Cardiology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate2" Text="31/05/2025, 09:30 AM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Work Conflict" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 09:20 AM by Maria Johnson (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Normal" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus2" Text="Pending" Foreground="#333333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                                <!-- Col 0: Cerner Binder Icon -->
+                                <Border Grid.Column="0" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1">
+                                    <Grid Width="13" Height="13" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Rectangle Width="10" Height="12" Fill="#F8FAFC" Stroke="#475569" StrokeThickness="1" RadiusX="1" RadiusY="1" />
+                                        <Rectangle Width="8" Height="2" Fill="#0284C7" VerticalAlignment="Top" Margin="0,1,0,0" />
+                                        <Rectangle Width="2" Height="10" Fill="#F59E0B" HorizontalAlignment="Left" Margin="1,1,0,1" />
+                                    </Grid>
+                                </Border>
 
-                    <!-- Row 3: David Lee -->
-                    <Grid x:Name="RowGrid3" Tag="1000245681" Height="28" Background="White"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245681" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001247" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="David Lee" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 03:00 PM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. K. Iyer (Pulmonology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate3" Text="29/05/2025, 04:00 PM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Personal Emergency" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 09:35 AM by David Lee (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="High" Foreground="#C82333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus3" Text="Reviewing" Foreground="#333333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                                <!-- Col 1: MRN -->
+                                <Border Grid.Column="1" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind Mrn}" Foreground="#1E293B" FontSize="11" VerticalAlignment="Center" />
+                                </Border>
 
-                    <!-- Row 4: Lucia Garcia -->
-                    <Grid x:Name="RowGrid4" Tag="1000245682" Height="28" Background="#F4F8FA"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245682" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001248" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Lucia Garcia" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="29/05/2025, 09:00 AM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. M. Desai (Oncology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate4" Text="29/05/2025, 01:00 PM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Travel" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 10:05 AM by Lucia Garcia (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Normal" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus4" Text="Approved" Foreground="#008000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                                <!-- Col 2: Request ID -->
+                                <Border Grid.Column="2" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind RequestId}" Foreground="#1E293B" FontSize="11" VerticalAlignment="Center" />
+                                </Border>
 
-                    <!-- Row 5: Michael Thomas -->
-                    <Grid x:Name="RowGrid5" Tag="1000245683" Height="28" Background="White"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245683" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001249" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Michael Thomas" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="29/05/2025, 11:30 AM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. N. Verma (Dermatology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate5" Text="30/05/2025, 10:00 AM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Schedule Conflict" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 10:12 AM by Michael Thomas (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Normal" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus5" Text="Declined" Foreground="#C82333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                                <!-- Col 3: Patient Name -->
+                                <Border Grid.Column="3" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind PatientName}" Foreground="#0A658E" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Border>
 
-                    <!-- Row 6: James Kim -->
-                    <Grid x:Name="RowGrid6" Tag="1000245684" Height="28" Background="#F4F8FA"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245684" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001250" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="James Kim" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="30/05/2025, 02:00 PM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. P. Nair (Diabetology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate6" Text="02/06/2025, 11:00 AM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Not Available" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 10:25 AM by James Kim (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Low" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus6" Text="Pending" Foreground="#333333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                                <!-- Col 4: Current Appointment -->
+                                <Border Grid.Column="4" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind CurrentDateTime}" Foreground="#000000" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                </Border>
 
-                    <!-- Row 7: Elizabeth Brown -->
-                    <Grid x:Name="RowGrid7" Tag="1000245685" Height="28" Background="White"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245685" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001251" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Elizabeth Brown" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="30/05/2025, 04:00 PM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. R. Menon (Nephrology)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate7" Text="31/05/2025, 04:30 PM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Family Function" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 10:45 AM by Elizabeth Brown (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Normal" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus7" Text="Pending" Foreground="#333333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
+                                <!-- Col 5: Department / Clinic -->
+                                <Border Grid.Column="5" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind CurrentDepartment}" Foreground="#1E293B" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Border>
 
-                    <!-- Row 8: Charles White -->
-                    <Grid x:Name="RowGrid8" Tag="1000245686" Height="28" Background="#F4F8FA"
-                          PointerPressed="OnRowPointerPressed" PointerEntered="OnRowPointerEntered" PointerExited="OnRowPointerExited">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="95" /><ColumnDefinition Width="125" /><ColumnDefinition Width="125" /><ColumnDefinition Width="150" /><ColumnDefinition Width="165" /><ColumnDefinition Width="165" /><ColumnDefinition Width="180" /><ColumnDefinition Width="250" /><ColumnDefinition Width="70" /><ColumnDefinition Width="80" />
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="1000245686" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="1" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="REQ-2025-001252" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="2" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Charles White" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="3" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="31/05/2025, 10:00 AM" Foreground="#000000" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="4" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Dr. S. Malhotra (ENT)" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="5" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock x:Name="RowNewDate8" Text="02/06/2025, 09:00 AM" Foreground="#0A658E" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="6" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Reschedule: Patient Request" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="7" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="28/05/2025, 11:00 AM by Charles White (Patient)" Foreground="#778899" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="8" BorderBrush="#E2E6EA" BorderThickness="0,0,1,1" Padding="6,2"><TextBlock Text="Normal" Foreground="#333333" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                        <Border Grid.Column="9" BorderBrush="#E2E6EA" BorderThickness="0,0,0,1" Padding="6,2"><TextBlock x:Name="RowStatus8" Text="Pending" Foreground="#333333" FontWeight="Bold" FontSize="11.5" FontFamily="Segoe UI" VerticalAlignment="Center" /></Border>
-                    </Grid>
-                </StackPanel>
+                                <!-- Col 6: Requested New Date & Time -->
+                                <Border Grid.Column="6" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind RequestedDateTimeDisplay, Mode=OneWay}" Foreground="#0A658E" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                </Border>
+
+                                <!-- Col 7: Request Reason -->
+                                <Border Grid.Column="7" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind RescheduleReason}" Foreground="#1E293B" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Border>
+
+                                <!-- Col 8: Requested On / By -->
+                                <Border Grid.Column="8" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind RequestedOnByDisplay}" Foreground="#64748B" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </Border>
+
+                                <!-- Col 9: Priority -->
+                                <Border Grid.Column="9" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind Priority}" Foreground="{x:Bind PriorityColorBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </Border>
+
+                                <!-- Col 10: Status -->
+                                <Border Grid.Column="10" BorderBrush="#E2E8F0" BorderThickness="0,0,1,1" Padding="6,1">
+                                    <TextBlock Text="{x:Bind Status, Mode=OneWay}" Foreground="{x:Bind StatusColorBrush, Mode=OneWay}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </Grid>
         </ScrollViewer>
 
-        <!-- Footer Controls Bar -->
-        <Grid Grid.Row="1" Background="#F4F6F8" Padding="10,4" BorderBrush="#D9E4EC" BorderThickness="0,1,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                <TextBlock Text="Sort Order: Location, ascending" Foreground="#666666" FontSize="12" FontFamily="Segoe UI" />
-                <TextBlock Text="Filter: Active" Foreground="#666666" FontSize="12" FontFamily="Segoe UI" />
+        <!-- Toast Feedback Notification Banner -->
+        <Border x:Name="RescheduleToastNotification" Grid.Row="0" Grid.RowSpan="4" VerticalAlignment="Top" HorizontalAlignment="Center"
+                Background="#0C4A73" BorderBrush="#0A3654" BorderThickness="1" CornerRadius="4"
+                Padding="16,8" Margin="0,32,0,0" Canvas.ZIndex="25" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="#4ADE80" VerticalAlignment="Center" />
+                <TextBlock x:Name="ToastMessageText" Text="Appointment successfully rescheduled." FontSize="11.5" Foreground="White" VerticalAlignment="Center" />
+                <Button Background="Transparent" BorderThickness="0" Padding="4,0" Height="20" Click="OnDismissToastClicked" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE711;" FontSize="10" Foreground="#E2E8F0" />
+                </Button>
             </StackPanel>
-
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <TextBlock x:Name="RecordCountText" Text="Showing 8 of 8 records" Foreground="#666666" FontSize="12" FontFamily="Segoe UI" VerticalAlignment="Center" />
-                <Button Content="Refresh List" Background="White" BorderBrush="#CCCCCC" BorderThickness="1" Foreground="#333333" FontSize="12" FontFamily="Segoe UI" Padding="8,2" Height="28" CornerRadius="2" Click="OnRefreshListClicked" />
-            </StackPanel>
-        </Grid>
+        </Border>
 
         <!-- ==================== RESCHEDULE APPOINTMENT POPUP MODAL ==================== -->
-        <Grid x:Name="RescheduleModalOverlay" Grid.Row="0" Grid.RowSpan="2" Background="#66000000" Visibility="Collapsed"
+        <Grid x:Name="RescheduleModalOverlay" Grid.Row="0" Grid.RowSpan="4" Background="#66000000" Canvas.ZIndex="30" Visibility="Collapsed"
               PointerPressed="OnModalBackdropPointerPressed">
             <Border Width="1060" MaxHeight="660" Background="White" BorderBrush="#0C4A73" BorderThickness="1" CornerRadius="8"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -291,7 +373,7 @@
 
                             <!-- ================= LEFT COLUMN ================= -->
                             <StackPanel Grid.Column="0" Spacing="10">
-                                <!-- Card 1: 1. Patient & Current Appointment Information -->
+                                <!-- Card 1: Demographics -->
                                 <Border Background="White" BorderBrush="#DCE4EC" BorderThickness="1" CornerRadius="6" Padding="12">
                                     <StackPanel Spacing="6">
                                         <TextBlock Text="1. Patient &amp; Current Appointment Information" Foreground="#0C4A73" FontWeight="Bold" FontSize="11.5" Margin="0,0,0,4" />

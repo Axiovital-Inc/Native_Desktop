@@ -68,19 +68,169 @@
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,2,0,8">
                 <StackPanel x:Name="SidebarNavPanel" Spacing="0">
 
-                    <!-- 1. Provider View -->
-                    <Border x:Name="NavProviderViewBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavProviderViewPressed">
+                    <!-- 1. MAR -->
+                    <Border x:Name="NavMarBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavMarPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavProviderViewBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavProviderViewText" Grid.Column="1" Text="Provider View" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavMarBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavMarText" Grid.Column="1" Text="MAR" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 2. Results Review -->
+                    <!-- 2. Carenet Nurse Patient Summary (ACTIVE DEFAULT VIEW) -->
+                    <Border x:Name="NavCarenetNurseSummaryBorder" Background="#005C8A" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavCarenetNurseSummaryPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavCarenetNurseSummaryBar" Grid.Column="0" Background="#00A2ED" />
+                            <TextBlock x:Name="NavCarenetNurseSummaryText" Grid.Column="1" Text="Carenet Nurse Patient Summary" Foreground="#FFFFFF" FontSize="11.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 3. Interactive View and I&O -->
+                    <Border x:Name="NavInteractiveViewBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavInteractiveViewPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavInteractiveViewBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavInteractiveViewText" Grid.Column="1" Text="Interactive View and I&amp;O" Foreground="#FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 4. Activities and Interventions -->
+                    <Border x:Name="NavActivitiesInterventionsBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavActivitiesInterventionsPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavActivitiesInterventionsBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavActivitiesInterventionsText" Grid.Column="1" Text="Activities and Interventions" Foreground="#FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 5. Orders (+ Add) -->
+                    <Border x:Name="NavOrdersBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOrdersPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavOrdersBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavOrdersText" Grid.Column="1" Text="Orders" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavOrdersAddButton" Grid.Column="2"
+                                    Margin="0,0,6,0" Padding="3,1"
+                                    Background="Transparent" CornerRadius="2"
+                                    ToolTipService.ToolTip="Add Clinical Order"
+                                    PointerPressed="OnNavOrdersAddPressed"
+                                    PointerEntered="OnNavAddButtonPointerEntered"
+                                    PointerExited="OnNavAddButtonPointerExited">
+                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE710;" FontSize="8.5" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                    <TextBlock Text="Add" FontSize="10" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- 6. Medication List (+ Add) -->
+                    <Border x:Name="NavMedicationBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavMedicationPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavMedicationBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavMedicationText" Grid.Column="1" Text="Medication List" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavMedicationAddButton" Grid.Column="2"
+                                    Margin="0,0,6,0" Padding="3,1"
+                                    Background="Transparent" CornerRadius="2"
+                                    ToolTipService.ToolTip="Add Inpatient Medication"
+                                    PointerPressed="OnNavMedicationAddPressed"
+                                    PointerEntered="OnNavAddButtonPointerEntered"
+                                    PointerExited="OnNavAddButtonPointerExited">
+                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE710;" FontSize="8.5" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                    <TextBlock Text="Add" FontSize="10" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- 7. Notes -->
+                    <Border x:Name="NavNotesBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavNotesPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavNotesBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavNotesText" Grid.Column="1" Text="Notes" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 8. Diagnosis & Problems -->
+                    <Border x:Name="NavDiagnosesBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavDiagnosesPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavDiagnosesBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavDiagnosesText" Grid.Column="1" Text="Diagnosis &amp; Problems" Foreground="#FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- 9. Allergies (+ Add) -->
+                    <Border x:Name="NavAllergiesBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavAllergiesPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavAllergiesBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavAllergiesText" Grid.Column="1" Text="Allergies" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavAllergiesAddButton" Grid.Column="2"
+                                    Margin="0,0,6,0" Padding="3,1"
+                                    Background="Transparent" CornerRadius="2"
+                                    ToolTipService.ToolTip="Record New Allergy"
+                                    PointerPressed="OnNavAllergiesAddPressed"
+                                    PointerEntered="OnNavAddButtonPointerEntered"
+                                    PointerExited="OnNavAddButtonPointerExited">
+                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE710;" FontSize="8.5" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                    <TextBlock Text="Add" FontSize="10" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- 10. Histories -->
+                    <Border x:Name="NavHistoriesBorder" Background="Transparent" Margin="0,0,0,6" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavHistoriesPressed">
+                        <Grid Height="23">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="3" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="NavHistoriesBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavHistoriesText" Grid.Column="1" Text="Histories" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Divider / Category Separator -->
+                    <Border Height="1" Background="#062947" Margin="8,0,8,6" />
+
+                    <!-- 11. Results Review -->
                     <Border x:Name="NavResultsReviewBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavResultsReviewPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
@@ -92,19 +242,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- 3. Orders -->
-                    <Border x:Name="NavOrdersBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOrdersPressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavOrdersBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavOrdersText" Grid.Column="1" Text="Orders" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 4. Documentation -->
+                    <!-- 12. Documentation (+ Add) -->
                     <Border x:Name="NavDocBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavDocPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
@@ -115,66 +253,21 @@
                             <Border x:Name="NavDocBar" Grid.Column="0" Background="Transparent" />
                             <TextBlock x:Name="NavDocText" Grid.Column="1" Text="Documentation" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                             <Border x:Name="NavDocAddButton" Grid.Column="2"
-                                    Width="18" Height="18" Margin="0,0,6,0"
+                                    Margin="0,0,6,0" Padding="3,1"
                                     Background="Transparent" CornerRadius="2"
                                     ToolTipService.ToolTip="Upload Medical Report (.txt) from Desktop"
                                     PointerPressed="OnNavDocAddPressed"
-                                    PointerEntered="OnNavDocAddPointerEntered"
-                                    PointerExited="OnNavDocAddPointerExited">
-                                <FontIcon x:Name="NavDocAddIcon" Glyph="&#xE710;" FontSize="9.5" Foreground="#BACBD4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    PointerEntered="OnNavAddButtonPointerEntered"
+                                    PointerExited="OnNavAddButtonPointerExited">
+                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE710;" FontSize="8.5" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                    <TextBlock Text="Add" FontSize="10" Foreground="#BACBD4" VerticalAlignment="Center" />
+                                </StackPanel>
                             </Border>
                         </Grid>
                     </Border>
 
-                    <!-- 5. Outside Records -->
-                    <Border x:Name="NavOutsideRecordsBorder" Background="Transparent" Margin="0,0,0,8" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOutsideRecordsPressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavOutsideRecordsBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavOutsideRecordsText" Grid.Column="1" Text="Outside Records" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 6. Allergies -->
-                    <Border x:Name="NavAllergiesBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavAllergiesPressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavAllergiesBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavAllergiesText" Grid.Column="1" Text="Allergies" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 7. Clinical Media -->
-                    <Border x:Name="NavClinicalMediaBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavClinicalMediaPressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavClinicalMediaBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavClinicalMediaText" Grid.Column="1" Text="Clinical Media" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 8. Diagnoses and Problems -->
-                    <Border x:Name="NavDiagnosesBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavDiagnosesPressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavDiagnosesBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavDiagnosesText" Grid.Column="1" Text="Diagnoses and Problems" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 9. Form Browser -->
+                    <!-- 13. Form Browser -->
                     <Border x:Name="NavFormBrowserBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavFormBrowserPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
@@ -186,7 +279,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- 10. Growth Chart -->
+                    <!-- 14. Growth Chart -->
                     <Border x:Name="NavGrowthChartBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavGrowthChartPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
@@ -198,159 +291,99 @@
                         </Grid>
                     </Border>
 
-                    <!-- 11. Insurance -->
-                    <Border x:Name="NavInsuranceBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavInsurancePressed">
+                    <!-- 15. Interdisciplinary Rounding Summary -->
+                    <Border x:Name="NavRoundingSummaryBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavRoundingSummaryPressed" ToolTipService.ToolTip="Interdisciplinary Rounding Summary">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavInsuranceBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavInsuranceText" Grid.Column="1" Text="Insurance" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavRoundingSummaryBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavRoundingSummaryText" Grid.Column="1" Text="Interdisciplinary Rounding Summary" Foreground="#FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 12. Histories -->
-                    <Border x:Name="NavHistoriesBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavHistoriesPressed">
+                    <!-- 16. MAR Summary -->
+                    <Border x:Name="NavMarSummaryBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavMarSummaryPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavHistoriesBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavHistoriesText" Grid.Column="1" Text="Histories" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavMarSummaryBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavMarSummaryText" Grid.Column="1" Text="MAR Summary" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 13. Interactive View and I&O -->
-                    <Border x:Name="NavInteractiveViewBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavInteractiveViewPressed">
+                    <!-- 17. Patient Information -->
+                    <Border x:Name="NavPatientInfoBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavPatientInfoPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavInteractiveViewBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavInteractiveViewText" Grid.Column="1" Text="Interactive View and I&amp;O" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavPatientInfoBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavPatientInfoText" Grid.Column="1" Text="Patient Information" Foreground="#FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 14. MAR Summary -->
-                    <Border x:Name="NavMarBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavMarPressed">
+                    <!-- 18. Plan of Care Summary -->
+                    <Border x:Name="NavPlanOfCareBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavPlanOfCarePressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavMarBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavMarText" Grid.Column="1" Text="MAR Summary" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavPlanOfCareBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavPlanOfCareText" Grid.Column="1" Text="Plan of Care Summary" Foreground="#FFFFFF" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 15. Medication List -->
-                    <Border x:Name="NavMedicationBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavMedicationPressed">
+                    <!-- 19. Reference -->
+                    <Border x:Name="NavReferenceBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavReferencePressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavMedicationBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavMedicationText" Grid.Column="1" Text="Medication List" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavReferenceBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavReferenceText" Grid.Column="1" Text="Reference" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 16. Recommendations -->
-                    <Border x:Name="NavRecommendationsBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavRecommendationsPressed">
+                    <!-- 20. IRF Summary -->
+                    <Border x:Name="NavIrfSummaryBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavIrfSummaryPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavRecommendationsBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavRecommendationsText" Grid.Column="1" Text="Recommendations" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavIrfSummaryBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavIrfSummaryText" Grid.Column="1" Text="IRF Summary" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 17. Smart App Validator -->
-                    <Border x:Name="NavSmartAppValidatorBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavSmartAppValidatorPressed">
+                    <!-- 21. Inpatient Summary -->
+                    <Border x:Name="NavInpatientSummaryBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavInpatientSummaryPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavSmartAppValidatorBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavSmartAppValidatorText" Grid.Column="1" Text="Smart App Validator" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavInpatientSummaryBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavInpatientSummaryText" Grid.Column="1" Text="Inpatient Summary" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
-                    <!-- 18. mTuitive - OpNote Test - IE -->
-                    <Border x:Name="NavOpNoteTestIeBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOpNoteTestIePressed">
+                    <!-- 22. Historical Viewer -->
+                    <Border x:Name="NavHistoricalViewerBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavHistoricalViewerPressed">
                         <Grid Height="23">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="NavOpNoteTestIeBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavOpNoteTestIeText" Grid.Column="1" Text="mTuitive - OpNote Test - IE" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 19. mTuitive - OpNote Test - Edge -->
-                    <Border x:Name="NavOpNoteTestEdgeBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOpNoteTestEdgePressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavOpNoteTestEdgeBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavOpNoteTestEdgeText" Grid.Column="1" Text="mTuitive - OpNote Test - Edge" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 20. Op Note - Prod - Edge (ACTIVE DEFAULT VIEW) -->
-                    <Border x:Name="NavOpNoteProdEdgeBorder" Background="#005C8A" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOpNoteProdEdgePressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavOpNoteProdEdgeBar" Grid.Column="0" Background="#00A2ED" />
-                            <TextBlock x:Name="NavOpNoteProdEdgeText" Grid.Column="1" Text="Op Note - Prod - Edge" Foreground="#FFFFFF" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 21. WorkflowView Edge -->
-                    <Border x:Name="NavWorkflowViewEdgeBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavWorkflowViewEdgePressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavWorkflowViewEdgeBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavWorkflowViewEdgeText" Grid.Column="1" Text="WorkflowView Edge" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 22. mTuitive Dev - Edge -->
-                    <Border x:Name="NavMTuitiveDevEdgeBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavMTuitiveDevEdgePressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavMTuitiveDevEdgeBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavMTuitiveDevEdgeText" Grid.Column="1" Text="mTuitive Dev - Edge" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
-                        </Grid>
-                    </Border>
-
-                    <!-- 23. OpNote Debug EDGE -->
-                    <Border x:Name="NavOpNoteDebugEdgeBorder" Background="Transparent" PointerEntered="OnNavPointerEntered" PointerExited="OnNavPointerExited" PointerPressed="OnNavOpNoteDebugEdgePressed">
-                        <Grid Height="23">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="3" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="NavOpNoteDebugEdgeBar" Grid.Column="0" Background="Transparent" />
-                            <TextBlock x:Name="NavOpNoteDebugEdgeText" Grid.Column="1" Text="OpNote Debug EDGE" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
+                            <Border x:Name="NavHistoricalViewerBar" Grid.Column="0" Background="Transparent" />
+                            <TextBlock x:Name="NavHistoricalViewerText" Grid.Column="1" Text="Historical Viewer" Foreground="#FFFFFF" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,6,0" />
                         </Grid>
                     </Border>
 
@@ -410,17 +443,12 @@
     <!-- ==================== MAIN CONTENT AREA ==================== -->
     <Grid Grid.Column="1">
         <Grid.RowDefinitions>
-            <!-- Top Strip (Height: 24) -->
-            <RowDefinition Height="24" />
             <!-- Main Form / Panel Content Area -->
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Top Light Gray / Soft Blue Strip -->
-        <Border Grid.Row="0" Background="#E2EDF8" BorderBrush="#C6D8E8" BorderThickness="0,0,0,1" />
-
             <!-- Dynamic Panels Container -->
-            <Grid Grid.Row="1">
+            <Grid Grid.Row="0">
 
                 <!-- 1. OP NOTE - PROD - EDGE VIEW (DEFAULT ACTIVE VIEW MATCHING SCREENSHOT) -->
                 <ScrollViewer x:Name="OpNoteProdEdgePanel" Visibility="Visible" Background="#FFFFFF" Padding="32,28,32,28">
@@ -600,13 +628,176 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 3. RESULTS REVIEW -->
-                <ScrollViewer x:Name="ResultsReviewPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
-                    <StackPanel Spacing="16" MaxWidth="900" HorizontalAlignment="Left">
-                        <TextBlock Text="Diagnostic Results &amp; Laboratory Review" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
-                        <StackPanel x:Name="ResultsListContainer" Spacing="10" />
-                    </StackPanel>
-                </ScrollViewer>
+                <!-- 3. RESULTS REVIEW (CLASSIC & ELEGANT CERNER POWERCHART UI) -->
+                <Grid x:Name="ResultsReviewPanel" Visibility="Collapsed" Background="#FFFFFF">
+                    <Grid.RowDefinitions>
+                        <!-- Top Nav Banner: Results Review (Height: 26, matching Menu header exactly) -->
+                        <RowDefinition Height="26" />
+                        <!-- Flowsheet / Level Controls Row -->
+                        <RowDefinition Height="34" />
+                        <!-- Clinical Range Date Banner -->
+                        <RowDefinition Height="24" />
+                        <!-- Main Content: Navigator + Flowsheet Area -->
+                        <RowDefinition Height="*" />
+                        <!-- Bottom Status Bar -->
+                        <RowDefinition Height="22" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Hidden container to keep code-behind safe -->
+                    <StackPanel x:Name="ResultsListContainer" Visibility="Collapsed" />
+
+                    <!-- 0. TOP NAV BANNER (DARK NAVY MATCHING MENU HEADER EXACTLY) -->
+                    <Border Grid.Row="0" Background="#083256" BorderBrush="#05243E" BorderThickness="0,0,0,1" Padding="6,0,10,0">
+                        <Grid VerticalAlignment="Center">
+                            <!-- Left: Nav Arrows + Home Icon + Title -->
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <Border Background="Transparent" Padding="4,2">
+                                        <FontIcon Glyph="&#xE72B;" FontSize="9.5" Foreground="#FFFFFF" />
+                                    </Border>
+                                    <Border Background="Transparent" Padding="4,2">
+                                        <FontIcon Glyph="&#xE72A;" FontSize="9.5" Foreground="#BACBD4" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE80F;" FontSize="11" Foreground="#FFFFFF" Margin="4,0,2,0" />
+                                    <TextBlock Text="Results Review" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center" FontFamily="Segoe UI" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 1. CONTROLS ROW -->
+                    <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="8,4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left: Flowsheet & Level Dropdowns -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="Flowsheet:" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                
+                                <Border BorderBrush="#94A3B8" BorderThickness="1" Background="#FFFFFF" Height="22" Width="180" Padding="8,1" CornerRadius="2">
+                                    <Grid VerticalAlignment="Center">
+                                        <TextBlock Text="Quick View" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                        <TextBlock Text="&#x25BE;" FontSize="9" Foreground="#475569" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-2,0,0" />
+                                    </Grid>
+                                </Border>
+
+                                <Border Width="24" Height="22" Background="#F1F5F9" BorderBrush="#94A3B8" BorderThickness="1" CornerRadius="2">
+                                    <TextBlock Text="..." FontSize="11" FontWeight="Bold" Foreground="#0F172A" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0" />
+                                </Border>
+
+                                <TextBlock Text="Level:" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                
+                                <Border BorderBrush="#94A3B8" BorderThickness="1" Background="#FFFFFF" Width="160" Height="22" Padding="8,1" CornerRadius="2">
+                                    <TextBlock Text="&#x25BE;" FontSize="9" Foreground="#475569" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-2,0,0" />
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Right: Table / Group / List Radio Controls (Crisp & High-Contrast) -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                <!-- Table (Checked) -->
+                                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                    <Grid Width="13" Height="13">
+                                        <Ellipse Stroke="#475569" StrokeThickness="1" Fill="#FFFFFF" />
+                                        <Ellipse Width="6" Height="6" Fill="#0F172A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="Table" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <!-- Group (Unchecked) -->
+                                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                    <Grid Width="13" Height="13">
+                                        <Ellipse Stroke="#94A3B8" StrokeThickness="1" Fill="#FFFFFF" />
+                                    </Grid>
+                                    <TextBlock Text="Group" FontSize="11" Foreground="#475569" VerticalAlignment="Center" />
+                                </StackPanel>
+
+                                <!-- List (Unchecked) -->
+                                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                    <Grid Width="13" Height="13">
+                                        <Ellipse Stroke="#94A3B8" StrokeThickness="1" Fill="#FFFFFF" />
+                                    </Grid>
+                                    <TextBlock Text="List" FontSize="11" Foreground="#475569" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 2. DATE RANGE BANNER (CERNER STEEL BLUE) -->
+                    <Border Grid.Row="2" Background="#708A9E" BorderBrush="#546F83" BorderThickness="0,1,0,1" Padding="8,0">
+                        <Grid VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <TextBlock Text="&#x25C0;&#x25C0;" FontSize="9" Foreground="#FFFFFF" Margin="0,0,4,0" />
+                                <TextBlock Text="&#x25C0;" FontSize="9" Foreground="#FFFFFF" />
+                            </StackPanel>
+
+                            <TextBlock Text="September 10, 2017 17:45 CDT - September 13, 2017 17:45 CDT (Clinical Range)" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="&#x25B6;" FontSize="9" Foreground="#FFFFFF" Margin="0,0,4,0" />
+                                <TextBlock Text="&#x25B6;&#x25B6;" FontSize="9" Foreground="#FFFFFF" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- 3. MAIN WORKSPACE: NAVIGATOR + FLOWSHEET -->
+                    <Border Grid.Row="3" Background="#EEF2F6" Padding="6,6">
+                        <Grid Background="#FFFFFF" BorderBrush="#8FA3B5" BorderThickness="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Left Navigator Pane -->
+                            <Grid Grid.Column="0" Background="#EDF2F7" BorderBrush="#8FA3B5" BorderThickness="0,0,1,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="24" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="#9BB2C4" Padding="8,0,6,0">
+                                    <Grid VerticalAlignment="Center">
+                                        <TextBlock Text="Navigator" FontSize="11" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center" />
+                                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Width="14" Height="14" Background="#E2E8F0" BorderBrush="#788E9E" BorderThickness="1" CornerRadius="1">
+                                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="7.5" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <Border Grid.Row="1" Background="#E6ECF2" />
+                            </Grid>
+
+                            <!-- Right Main Container -->
+                            <Grid Grid.Column="1" Background="#FFFFFF">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="32" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Show more results button toolbar area -->
+                                <Border Grid.Row="0" Background="#EDF2F7" Padding="6,4">
+                                    <Border Height="22" Background="#F8FAFC" BorderBrush="#8FA3B5" BorderThickness="1" CornerRadius="2" Padding="12,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="Show more results" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    </Border>
+                                </Border>
+
+                                <!-- White main canvas with centered "No Results Found" -->
+                                <Border Grid.Row="1" Background="#FFFFFF" BorderBrush="#8FA3B5" BorderThickness="1" Margin="6,0,6,6">
+                                    <TextBlock Text="No Results Found" FontSize="12.5" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- 4. BOTTOM STATUS BAR -->
+                    <Border Grid.Row="4" Background="#EDF2F7" BorderBrush="#8FA3B5" BorderThickness="0,1,0,0" Padding="8,0,12,0">
+                        <TextBlock Text="P248 VIEWONLY   September 12, 2017  17:46 CDT" FontSize="10.5" Foreground="#475569" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
 
                 <!-- 4. ORDERS -->
                 <ScrollViewer x:Name="OrdersPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
@@ -913,13 +1104,628 @@
                     </Grid>
                 </Grid>
 
-                <!-- 6. OUTSIDE RECORDS VIEW -->
-                <ScrollViewer x:Name="OutsideRecordsPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
-                    <StackPanel Spacing="14" MaxWidth="850" HorizontalAlignment="Left">
-                        <TextBlock Text="Outside Health Records &amp; HIE Documents" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <StackPanel x:Name="OutsideRecordsListContainer" Spacing="10" />
-                    </StackPanel>
-                </ScrollViewer>
+                <!-- 6. HISTORICAL VIEWER / CHART REVIEW (MATCHING REFERENCE EXACTLY) -->
+                <Grid x:Name="OutsideRecordsPanel" Visibility="Collapsed" Background="#FFFFFF">
+                    <Grid.RowDefinitions>
+                        <!-- 0: Title Bar (Chart Review) -->
+                        <RowDefinition Height="32" />
+                        <!-- 1: Navigation Tabs Bar (Encounters, Notes, Labs, ...) -->
+                        <RowDefinition Height="30" />
+                        <!-- 2: Action Toolbar (Results Review, Preview, Refresh, ...) -->
+                        <RowDefinition Height="34" />
+                        <!-- 3: Filters Row (Filters, Hide Canceled, ...) -->
+                        <RowDefinition Height="28" />
+                        <!-- 4: Table Header -->
+                        <RowDefinition Height="26" />
+                        <!-- 5: Scrollable Flowsheet / Results Table -->
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Hidden legacy container to preserve code-behind binding safely -->
+                    <StackPanel x:Name="OutsideRecordsListContainer" Visibility="Collapsed" />
+
+                    <!-- ==================== 0. TITLE BAR ==================== -->
+                    <Grid Grid.Row="0" Background="#FFFFFF" Padding="12,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="Chart Review" FontSize="16" FontWeight="SemiBold" Foreground="#1E5C9A" VerticalAlignment="Center" />
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Background="Transparent" BorderThickness="0" Padding="4,2" ToolTipService.ToolTip="Help">
+                                <FontIcon Glyph="&#xE946;" FontSize="13" Foreground="#64748B" />
+                            </Button>
+                            <Button Background="Transparent" BorderThickness="0" Padding="4,2" ToolTipService.ToolTip="Close Chart Review">
+                                <FontIcon Glyph="&#xE711;" FontSize="11" Foreground="#64748B" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ==================== 1. NAVIGATION TABS BAR ==================== -->
+                    <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1">
+                        <Grid Padding="8,0,10,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <!-- Bookmark Icon -->
+                                    <Border Width="22" Height="22" Margin="0,0,4,0" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE840;" FontSize="12.5" Foreground="#0284C7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <!-- Tabs -->
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Encounters" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Notes" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <!-- Active Tab: Labs -->
+                                    <Border Padding="12,4" Background="#FFFFFF" BorderBrush="#0078D4" BorderThickness="0,0,0,2.5" Margin="0,0,0,-1">
+                                        <TextBlock Text="Labs" FontSize="11.5" FontWeight="SemiBold" Foreground="#0F4C81" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Imaging" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Cardiology" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Procedures" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Meds" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="LDAs" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Media" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Letters" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Border Padding="10,4" Background="Transparent" CornerRadius="2">
+                                        <TextBlock Text="Episodes" FontSize="11.5" Foreground="#475569" />
+                                    </Border>
+                                    <Button Background="Transparent" BorderThickness="0" Padding="4,2" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE70D;" FontSize="8.5" Foreground="#64748B" />
+                                    </Button>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Tab Right Icons -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Background="Transparent" BorderThickness="0" Padding="4,2" ToolTipService.ToolTip="Tab Settings">
+                                    <FontIcon Glyph="&#xE713;" FontSize="11.5" Foreground="#64748B" />
+                                </Button>
+                                <Button Background="Transparent" BorderThickness="0" Padding="4,2" ToolTipService.ToolTip="Pin Chart Review">
+                                    <FontIcon Glyph="&#xE718;" FontSize="11.5" Foreground="#64748B" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- ==================== 2. ACTION TOOLBAR ==================== -->
+                    <Border Grid.Row="2" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="8,3">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                    <!-- Results Review -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE9F9;" FontSize="10.5" Foreground="#0284C7" />
+                                            <TextBlock Text="Results Review" FontSize="11" Foreground="#334155" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Preview Dropdown -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE7B3;" FontSize="10.5" Foreground="#475569" />
+                                            <TextBlock Text="Preview" FontSize="11" Foreground="#334155" />
+                                            <FontIcon Glyph="&#xE70D;" FontSize="7.5" Foreground="#64748B" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Refresh with Timestamp -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE72C;" FontSize="10.5" Foreground="#16A34A" />
+                                            <TextBlock Text="Refresh (4:59 PM)" FontSize="11" Foreground="#334155" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Review Selected -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE73E;" FontSize="10.5" Foreground="#0284C7" />
+                                            <TextBlock Text="Review Selected" FontSize="11" Foreground="#334155" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Lab Flowsheet -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xF0E2;" FontSize="10.5" Foreground="#0284C7" />
+                                            <TextBlock Text="Lab Flowsheet" FontSize="11" Foreground="#334155" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Route -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE72D;" FontSize="10.5" Foreground="#475569" />
+                                            <TextBlock Text="Route" FontSize="11" Foreground="#334155" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Patient Sharing -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                            <FontIcon Glyph="&#xE8BD;" FontSize="10.5" Foreground="#DB2777" />
+                                            <TextBlock Text="Patient Sharing" FontSize="11" Foreground="#334155" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- More Dropdown -->
+                                    <Button Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,3" Height="26">
+                                        <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="More" FontSize="11" Foreground="#334155" />
+                                            <FontIcon Glyph="&#xE70D;" FontSize="7.5" Foreground="#64748B" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- Toolbar Right: Info Icon & On Pill Switch -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <Button Background="Transparent" BorderThickness="0" Padding="4,2">
+                                    <FontIcon Glyph="&#xE946;" FontSize="13" Foreground="#64748B" />
+                                </Button>
+                                <!-- Blue 'On' Pill Toggle -->
+                                <Border Background="#0078D4" CornerRadius="11" Padding="7,2" Height="22">
+                                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock Text="On" FontSize="10.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                        <Ellipse Width="12" Height="12" Fill="#FFFFFF" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- ==================== 3. FILTERS ROW ==================== -->
+                    <Border Grid.Row="3" Background="#FAFCFE" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="10,2">
+                        <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                            <!-- Filters label -->
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <FontIcon Glyph="&#xE71C;" FontSize="10.5" Foreground="#475569" />
+                                <TextBlock Text="Filters" FontSize="11" FontWeight="SemiBold" Foreground="#334155" />
+                            </StackPanel>
+
+                            <!-- Hide Canceled (Active Highlighted Filter) -->
+                            <Border Background="#E0F2FE" BorderBrush="#7DD3FC" BorderThickness="1" CornerRadius="3" Padding="6,1">
+                                <CheckBox Content="Hide Canceled" IsChecked="True" MinHeight="0" MinWidth="0" Padding="4,0,0,0" FontSize="10.5" Foreground="#0369A1" />
+                            </Border>
+
+                            <CheckBox Content="w/Results" IsChecked="False" MinHeight="0" MinWidth="0" Padding="4,0,0,0" FontSize="10.5" Foreground="#475569" />
+                            <CheckBox Content="In Process" IsChecked="False" MinHeight="0" MinWidth="0" Padding="4,0,0,0" FontSize="10.5" Foreground="#475569" />
+                            <CheckBox Content="Micro" IsChecked="False" MinHeight="0" MinWidth="0" Padding="4,0,0,0" FontSize="10.5" Foreground="#475569" />
+                            <CheckBox Content="Genomic Orders" IsChecked="False" MinHeight="0" MinWidth="0" Padding="4,0,0,0" FontSize="10.5" Foreground="#475569" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ==================== 4. TABLE HEADER ==================== -->
+                    <Border Grid.Row="4" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" Padding="6,0,10,0">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="26" />
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="135" />
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="95" />
+                                <ColumnDefinition Width="190" />
+                                <ColumnDefinition Width="160" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <FontIcon Grid.Column="0" Glyph="&#xE840;" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="A..." FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="2" Text="R..." FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="3" Text="Date/Time" FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="4" Text="Test" FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="5" Text="Abnormal?" FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="6" Text="Status" FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="7" Text="Auth Prov" FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                            <TextBlock Grid.Column="8" Text="Encounter Type" FontSize="10.5" FontWeight="SemiBold" Foreground="#64748B" />
+                        </Grid>
+                    </Border>
+
+                    <!-- ==================== 5. RESULTS DATA TABLE ==================== -->
+                    <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="6,4,10,12">
+                        <StackPanel Spacing="0">
+
+                            <!-- GROUP 1: Recent -->
+                            <Grid Margin="0,4,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Recent" FontSize="11" FontWeight="SemiBold" Foreground="#3B82F6" Margin="0,0,8,0" />
+                                <Border Grid.Column="1" Height="1" Background="#CBD5E1" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <!-- Row 1: Microalbumin, urine (Selected / Highlighted in light blue) -->
+                            <Border Background="#D9EAFD" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="2" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Filled blue bookmark icon -->
+                                    <FontIcon Grid.Column="0" Glyph="&#xE840;" FontSize="11" Foreground="#0284C7" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="3" Text="01/24/2025 16:07" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Microalbumin, urine, ..." FontSize="11" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Edited Re..." FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 2: Lipid panel -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="01/24/2025 16:07" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Lipid panel" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Edited Re..." FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 3: Hemoglobin A1c -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="01/24/2025 16:07" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Hemoglobin A1c" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Edited Re..." FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 4: POCT glucose -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="01/24/2025 16:06" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="POCT glucose" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Edited Re..." FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- GROUP 2: 1 Year Ago -->
+                            <Grid Margin="0,10,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="1 Year Ago" FontSize="11" FontWeight="SemiBold" Foreground="#3B82F6" Margin="0,0,8,0" />
+                                <Border Grid.Column="1" Height="1" Background="#CBD5E1" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <!-- Row 5: POCT glucose -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="03/30/2024 16:48" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="POCT glucose" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 6: Microalbumin, urine -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="03/30/2024 16:45" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Microalbumin, urine, ..." FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 7: AST -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="03/30/2024 16:45" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="AST" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 8: ALT -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="03/30/2024 16:45" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="ALT" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 9: Lipid panel -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="03/30/2024 16:45" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Lipid panel" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Edited Re..." FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 10: Hemoglobin A1c -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="03/30/2024 16:45" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Hemoglobin A1c" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 11: AST (09/22/2023) -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="09/22/2023 15:20" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="AST" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 12: ALT (09/22/2023) -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="09/22/2023 15:20" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="ALT" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 13: Lipid panel (09/22/2023) -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="09/22/2023 15:20" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Lipid panel" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 14: Hemoglobin A1c (09/22/2023) -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="09/22/2023 15:20" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Hemoglobin A1c" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Row 15: POCT glucose (09/22/2023) -->
+                            <Border Background="#FFFFFF" Height="24" Padding="0,0,0,0">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="32" />
+                                        <ColumnDefinition Width="135" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="95" />
+                                        <ColumnDefinition Width="190" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="3" Text="09/22/2023 15:16" FontSize="11" Foreground="#1E293B" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="POCT glucose" FontSize="11" Foreground="#0F172A" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Abnormal" FontSize="11" FontWeight="SemiBold" Foreground="#B91C1C" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Completed - Final result" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="Jesse Hermann, MD" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="8" Text="Office Visit" FontSize="11" Foreground="#334155" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
 
                 <!-- 7. ALLERGIES VIEW -->
                 <ScrollViewer x:Name="AllergiesPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
@@ -982,12 +1788,364 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 15. MAR SUMMARY -->
-                <ScrollViewer x:Name="MarSummaryPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
-                    <StackPanel Spacing="14" MaxWidth="850" HorizontalAlignment="Left">
-                        <TextBlock Text="Medication Administration Record (MAR) Summary" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
-                        <StackPanel x:Name="MarSummaryContainer" Spacing="10" />
-                    </StackPanel>
+                <!-- 15. MAR / CLINICAL SUMMARY OVERVIEW (MATCHING REFERENCE EXACTLY) -->
+                <ScrollViewer x:Name="MarSummaryPanel" Visibility="Collapsed" Background="#FFFFFF" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <Grid Background="#FFFFFF" Padding="14,12,18,18">
+                        <Grid.ColumnDefinitions>
+                            <!-- Left: Patient Demographics & Photo Column (~180px) -->
+                            <ColumnDefinition Width="180" />
+                            <!-- Right: Clinical, Financial, Appointments & History -->
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Hidden container to keep code-behind safe -->
+                        <StackPanel x:Name="MarSummaryContainer" Visibility="Collapsed" />
+
+                        <!-- ==================== LEFT COLUMN: PATIENT INFO ==================== -->
+                        <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,16,0">
+                            <!-- Patient PFP Avatar (Matching John Doe PFP exactly) -->
+                            <Border Width="154" Height="154" BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="3" Background="#004B7C" HorizontalAlignment="Left">
+                                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <!-- White Circular User Avatar like John Doe -->
+                                    <Border Width="96" Height="96" CornerRadius="48" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE77B;" FontSize="54" Foreground="#004B7C" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Name & Core Identifiers (Matching Active Patient) -->
+                            <TextBlock x:Name="MarPatientNameText" Text="JOHN DOE" FontSize="13.5" FontWeight="Bold" Foreground="#1E293B" Margin="0,4,0,1" />
+                            <TextBlock x:Name="MarPatientMrnText" Text="0088-7200912256" FontSize="11" Foreground="#334155" />
+                            <TextBlock Text="Chart: None" FontSize="11" Foreground="#334155" />
+                            <TextBlock x:Name="MarPatientGenderText" Text="Male" FontSize="11" Foreground="#334155" />
+                            <TextBlock x:Name="MarPatientAgeDobText" Text="39 years (03/22/1984)" FontSize="11" Foreground="#334155" />
+
+                            <!-- Contact Information Section -->
+                            <TextBlock Text="Contact Information" FontSize="11.5" FontWeight="SemiBold" Foreground="#1E88E5" Margin="0,6,0,0" />
+                            <TextBlock x:Name="MarPatientEmailText" Text="johndoe@nomail.com" FontSize="11" Foreground="#334155" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="(555) 555-5555 (Main)" FontSize="11" Foreground="#334155" />
+
+                            <!-- Address Section -->
+                            <TextBlock Text="Address" FontSize="11.5" FontWeight="SemiBold" Foreground="#1E88E5" Margin="0,6,0,0" />
+                            <TextBlock Text="5200 BLUE LAGOON DR SUITE 900" FontSize="11" Foreground="#334155" TextWrapping="Wrap" />
+                            <TextBlock Text="MIAMI, FL 33126" FontSize="11" Foreground="#334155" />
+
+                            <!-- Emergency Contact Section -->
+                            <TextBlock Text="Emergency Contact:" FontSize="11.5" FontWeight="SemiBold" Foreground="#1E88E5" Margin="0,6,0,0" />
+
+                            <!-- Transportation Section -->
+                            <TextBlock Text="Transportation" FontSize="11.5" FontWeight="SemiBold" Foreground="#1E88E5" Margin="0,6,0,0" />
+                            <TextBlock Text="None" FontSize="11" Foreground="#334155" />
+                        </StackPanel>
+
+                        <!-- ==================== RIGHT COLUMN: MAIN CHARTS & DETAILS ==================== -->
+                        <StackPanel Grid.Column="1" Spacing="8">
+
+                            <!-- 1. TOP TABLES ROW: BALANCE & RED FLAGS -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Table A: Balance -->
+                                <Border Grid.Column="0" BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="24" />
+                                            <RowDefinition Height="22" />
+                                            <RowDefinition Height="22" />
+                                            <RowDefinition Height="22" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.5*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Header Row -->
+                                        <Border Grid.Row="0" Grid.ColumnSpan="4" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" />
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Balance" FontSize="11" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Total" FontSize="11" FontWeight="Bold" Foreground="#154A78" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Unbilled" FontSize="11" FontWeight="Bold" Foreground="#154A78" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Past Due" FontSize="11" FontWeight="Bold" Foreground="#154A78" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+
+                                        <!-- Row 1: Account -->
+                                        <Border Grid.Row="1" Grid.ColumnSpan="4" Background="#EBF3FB" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Account" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="221.58" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="0.00" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="221.58" FontSize="11" FontWeight="SemiBold" Foreground="#D32F2F" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+
+                                        <!-- Row 2: Patient -->
+                                        <Border Grid.Row="2" Grid.ColumnSpan="4" Background="#FFFFFF" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Patient" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="221.58" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="0.00" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="2" Grid.Column="3" Text="221.58" FontSize="11" FontWeight="SemiBold" Foreground="#D32F2F" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+
+                                        <!-- Row 3: Insurance -->
+                                        <Border Grid.Row="3" Grid.ColumnSpan="4" Background="#EBF3FB" />
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Insurance" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="0.00" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="0.00" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Row="3" Grid.Column="3" Text="0.00" FontSize="11" Foreground="#334155" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Table B: Red Flags -->
+                                <Border Grid.Column="2" BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="24" />
+                                            <RowDefinition Height="22" />
+                                            <RowDefinition Height="22" />
+                                            <RowDefinition Height="22" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Header Row -->
+                                        <Border Grid.Row="0" Grid.ColumnSpan="3" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" />
+                                        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <FontIcon Glyph="&#xEB4B;" FontSize="11" Foreground="#DC2626" />
+                                            <TextBlock Text="Red Flags" FontSize="11" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Year-to-Date" FontSize="11" FontWeight="Bold" Foreground="#154A78" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Lifetime" FontSize="11" FontWeight="Bold" Foreground="#154A78" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                        <!-- Row 1: Cancellations -->
+                                        <Border Grid.Row="1" Grid.ColumnSpan="3" Background="#EBF3FB" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Cancellations" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="0" FontSize="11" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Row="1" Grid.Column="2" Text="0" FontSize="11" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                        <!-- Row 2: Returned Checks -->
+                                        <Border Grid.Row="2" Grid.ColumnSpan="3" Background="#FFFFFF" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Returned Checks" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="0" FontSize="11" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Row="2" Grid.Column="2" Text="0" FontSize="11" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                        <!-- Row 3: Denials -->
+                                        <Border Grid.Row="3" Grid.ColumnSpan="3" Background="#EBF3FB" />
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Denials" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="0" FontSize="11" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Row="3" Grid.Column="2" Text="0" FontSize="11" Foreground="#334155" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- 2. PREVIOUSLY ACCESSED BANNER -->
+                            <Border Background="#D9EAF7" BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2" Height="26" Padding="8,0">
+                                <Grid VerticalAlignment="Center">
+                                    <TextBlock Text="Previously accessed by Mindy Steinberg on 04/24/2018 at 04:31 PM" FontSize="11" Foreground="#154A78" VerticalAlignment="Center" />
+                                    <TextBlock Text="&#x25B6;" FontSize="9.5" Foreground="#154A78" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- 3. LAST AND NEXT APPOINTMENT TABLE -->
+                            <Border BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="24" />
+                                        <RowDefinition Height="22" />
+                                        <RowDefinition Height="22" />
+                                        <RowDefinition Height="22" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Table Title Bar -->
+                                    <Border Grid.Row="0" Grid.ColumnSpan="5" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" />
+                                    <TextBlock Grid.Row="0" Grid.ColumnSpan="5" Text="Last and Next Appointment" FontSize="11.5" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                                    <!-- Column Headers -->
+                                    <Border Grid.Row="1" Grid.ColumnSpan="5" Background="#DFEEF9" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Date" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Resource" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Provider" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Location" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="4" Text="Nature of Visit" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                                    <!-- Row 1 -->
+                                    <Border Grid.Row="2" Grid.ColumnSpan="5" Background="#FFFFFF" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="05/04/2018, 02:00 PM" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="DR. HART" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="WH" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="MAIN" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="4" Text="PROCEDURE" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                                    <!-- Row 2 -->
+                                    <Border Grid.Row="3" Grid.ColumnSpan="5" Background="#EBF3FB" />
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="05/07/2018, 02:00 PM" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="DR. HART" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="WH" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="3" Text="MAIN" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="4" Text="PROCEDURE" FontSize="11" Foreground="#334155" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </Grid>
+                            </Border>
+
+                            <!-- 4. BOTTOM 3-SECTION GRID -->
+                            <Grid Margin="0,2,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="1.4*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="1.2*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Card 1: Insurance Summary -->
+                                <Border Grid.Column="0" BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="24" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" Padding="8,0">
+                                            <TextBlock Text="Insurance Summary" FontSize="11.5" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <StackPanel Grid.Row="1" Background="#FFFFFF" Padding="8,6" Spacing="6">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="Insurance Profile" FontSize="10.5" FontWeight="Bold" Foreground="#2B79B5" />
+                                                <TextBlock Text="MEDICARE B" FontSize="11" Foreground="#1E293B" />
+                                            </StackPanel>
+
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="Primary Insurance" FontSize="10.5" FontWeight="Bold" Foreground="#2B79B5" />
+                                                <TextBlock Text="MEDICARE B" FontSize="11" Foreground="#1E293B" />
+                                                <TextBlock Text="MEDICARE PART B OF FLORIDA" FontSize="11" Foreground="#1E293B" />
+                                                <TextBlock Text="Member Number: 1234567890" FontSize="11" Foreground="#1E293B" />
+                                            </StackPanel>
+
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="Responsible Party" FontSize="10.5" FontWeight="Bold" Foreground="#2B79B5" />
+                                                <TextBlock x:Name="MarResponsiblePartyText" Text="JOHN DOE (Self)" FontSize="11" Foreground="#1E293B" />
+                                                <TextBlock Text="(555) 555-5555 (Main)" FontSize="11" Foreground="#1E293B" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Card 2: Clinical Summary -->
+                                <Border Grid.Column="2" BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="24" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" Padding="8,0">
+                                            <TextBlock Text="Clinical Summary" FontSize="11.5" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <StackPanel Grid.Row="1" Background="#FFFFFF" Padding="8,6" Spacing="3">
+                                            <TextBlock Text="Primary Provider:" FontSize="10.5" Foreground="#5A8BAF" FontWeight="SemiBold" />
+                                            <TextBlock Text="JESSICA LEON" FontSize="11" Foreground="#1E293B" Margin="0,0,0,2" />
+
+                                            <TextBlock Text="Primary Location:" FontSize="10.5" Foreground="#5A8BAF" FontWeight="SemiBold" />
+                                            <TextBlock Text="MOUNT SINAI MEDICAL CENTER IP" FontSize="11" Foreground="#1E293B" Margin="0,0,0,2" />
+
+                                            <TextBlock Text="Referred By:" FontSize="10.5" Foreground="#5A8BAF" FontWeight="SemiBold" />
+                                            <TextBlock Text="JESSICA LEON" FontSize="11" Foreground="#1E293B" Margin="0,0,0,2" />
+
+                                            <TextBlock Text="Last Seen By:" FontSize="10.5" Foreground="#5A8BAF" FontWeight="SemiBold" />
+                                            <TextBlock Text="WILLIAM E HART (05/04/2018)" FontSize="11" Foreground="#1E293B" />
+                                            <TextBlock Text="MAIN OFFICE" FontSize="11" Foreground="#1E293B" Margin="0,0,0,2" />
+
+                                            <TextBlock Text="Diagnoses:" FontSize="10.5" Foreground="#5A8BAF" FontWeight="SemiBold" />
+                                            <Grid ColumnSpacing="8" Margin="0,0,0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Grid.Row="0" Grid.Column="0" Text="786.50" FontSize="10.5" Foreground="#1E293B" />
+                                                <TextBlock Grid.Row="0" Grid.Column="1" Text="Chest Pain Nos 10/02/13" FontSize="10.5" Foreground="#1E293B" />
+
+                                                <TextBlock Grid.Row="1" Grid.Column="0" Text="511.9" FontSize="10.5" Foreground="#1E293B" />
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Pleural Effusion Nos 10/02/13" FontSize="10.5" Foreground="#1E293B" />
+
+                                                <TextBlock Grid.Row="2" Grid.Column="0" Text="584.9" FontSize="10.5" Foreground="#1E293B" />
+                                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Acute Kidney Failure Nos 10/02/13" FontSize="10.5" Foreground="#1E293B" />
+
+                                                <TextBlock Grid.Row="3" Grid.Column="0" Text="786.05" FontSize="10.5" Foreground="#1E293B" />
+                                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Shortness Of Breath 10/02/13" FontSize="10.5" Foreground="#1E293B" />
+                                            </Grid>
+
+                                            <TextBlock Text="Medications:" FontSize="10.5" Foreground="#5A8BAF" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                            <TextBlock Text="No known Medications" FontSize="11" Foreground="#1E293B" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Card 3: Pharmacy & Notes Stack -->
+                                <StackPanel Grid.Column="4" Spacing="8">
+                                    <!-- Pharmacy Box -->
+                                    <Border BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="24" />
+                                                <RowDefinition Height="45" />
+                                            </Grid.RowDefinitions>
+
+                                            <Border Grid.Row="0" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" Padding="8,0">
+                                                <Grid VerticalAlignment="Center">
+                                                    <TextBlock Text="Pharmacy" FontSize="11.5" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" />
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="3" VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE8AB;" FontSize="10" Foreground="#154A78" />
+                                                        <TextBlock Text="Change" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Grid.Row="1" Background="#FFFFFF" />
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Notes Box -->
+                                    <Border BorderBrush="#A7C9E7" BorderThickness="1" CornerRadius="2">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="24" />
+                                                <RowDefinition Height="95" />
+                                            </Grid.RowDefinitions>
+
+                                            <Border Grid.Row="0" Background="#CDE3F5" BorderBrush="#A7C9E7" BorderThickness="0,0,0,1" Padding="8,0">
+                                                <Grid VerticalAlignment="Center">
+                                                    <TextBlock Text="Notes" FontSize="11.5" FontWeight="Bold" Foreground="#154A78" VerticalAlignment="Center" />
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="3" VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE70F;" FontSize="10" Foreground="#154A78" />
+                                                        <TextBlock Text="Edit" FontSize="10.5" FontWeight="SemiBold" Foreground="#154A78" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+
+                                            <Border Grid.Row="1" Background="#FFFFFF" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                        </StackPanel>
+                    </Grid>
                 </ScrollViewer>
 
                 <!-- 16. MEDICATION LIST -->
@@ -1024,6 +2182,95 @@
                         <TextBlock Text="WorkflowView Edge Clinical Orchestrator" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
                         <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="16">
                             <TextBlock Text="Edge runtime active. Connected to AxioVital Millennium Core Bridge." FontSize="12" Foreground="#64748B" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 20. INTERDISCIPLINARY ROUNDING SUMMARY -->
+                <ScrollViewer x:Name="RoundingSummaryPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
+                    <StackPanel Spacing="16" MaxWidth="850" HorizontalAlignment="Left">
+                        <TextBlock Text="Interdisciplinary Rounding Summary" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Multidisciplinary Round Notes &amp; Discharge Planning" FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="ESTIMATED DISCHARGE" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                                        <TextBlock Text="Within 48-72 Hours" FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" />
+                                        <TextBlock Text="Pending final PT clearance" FontSize="10.5" Foreground="#64748B" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Text="PRIMARY BARRIER" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                                        <TextBlock Text="Home Oxygen Setup" FontSize="12.5" FontWeight="SemiBold" Foreground="#D97706" />
+                                        <TextBlock Text="Case Manager coordinating" FontSize="10.5" Foreground="#64748B" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Spacing="2">
+                                        <TextBlock Text="ATTENDING MD" FontSize="10" FontWeight="Bold" Foreground="#64748B" />
+                                        <TextBlock Text="Dr. Sarah Miller, MD" FontSize="12.5" FontWeight="SemiBold" Foreground="#0284C7" />
+                                        <TextBlock Text="Internal Medicine" FontSize="10.5" Foreground="#64748B" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 21. PLAN OF CARE SUMMARY -->
+                <ScrollViewer x:Name="PlanOfCarePanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
+                    <StackPanel Spacing="16" MaxWidth="850" HorizontalAlignment="Left">
+                        <TextBlock Text="Plan of Care Summary &amp; Nursing Pathways" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="16">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Active Patient Clinical Goals" FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" />
+                                <TextBlock Text="• Maintain SpO2 &gt;= 95% on room air or titrated nasal cannula" FontSize="11.5" Foreground="#334155" />
+                                <TextBlock Text="• Ambulate with minimal assistance twice daily" FontSize="11.5" Foreground="#334155" />
+                                <TextBlock Text="• Pain score controlled &lt;= 3/10 on oral analgesics" FontSize="11.5" Foreground="#334155" />
+                                <TextBlock Text="• Diabetic nutritional counseling completed prior to discharge" FontSize="11.5" Foreground="#334155" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 22. REFERENCE -->
+                <ScrollViewer x:Name="ReferencePanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
+                    <StackPanel Spacing="16" MaxWidth="850" HorizontalAlignment="Left">
+                        <TextBlock Text="Clinical Guidelines, Drug Formularies &amp; Reference" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="16">
+                            <TextBlock Text="Hospital Formulary 2026 and Clinical Guidelines are up to date." FontSize="12" Foreground="#64748B" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 23. IRF SUMMARY -->
+                <ScrollViewer x:Name="IrfSummaryPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
+                    <StackPanel Spacing="16" MaxWidth="850" HorizontalAlignment="Left">
+                        <TextBlock Text="Inpatient Rehabilitation Facility (IRF) Summary" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="IRF-PAI Assessment &amp; Functional Independence Measures" FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" />
+                                <TextBlock Text="Mobility: Independent transfers with walker." FontSize="11.5" Foreground="#334155" />
+                                <TextBlock Text="Cognition: Intact, oriented x4." FontSize="11.5" Foreground="#334155" />
+                                <TextBlock Text="Therapy intensity: 3 hours/day, 5 days/week scheduled." FontSize="11.5" Foreground="#334155" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 24. INPATIENT SUMMARY -->
+                <ScrollViewer x:Name="InpatientSummaryPanel" Visibility="Collapsed" Background="#FFFFFF" Padding="24">
+                    <StackPanel Spacing="16" MaxWidth="850" HorizontalAlignment="Left">
+                        <TextBlock Text="Inpatient Stay &amp; Encounter Summary" FontSize="15" FontWeight="Bold" Foreground="#0F172A" />
+                        <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="4" Padding="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Admitted: Active Inpatient • Unit: GLW-01 • Bed: 12" FontSize="12.5" FontWeight="SemiBold" Foreground="#0A3F6D" />
+                                <TextBlock Text="Diagnosis at Admission: Acute Exacerbation / Post-Operative Recovery" FontSize="11.5" Foreground="#334155" />
+                                <TextBlock Text="Code Status: Full Code • Vitals Stable" FontSize="11.5" Foreground="#334155" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

@@ -94,7 +94,7 @@ axiovital-native-frontend/
 ├── Directory.Build.props            # Central MSBuild properties
 ├── Directory.Build.targets          # WinUI 3 standalone packaging MSBuild targets
 ├── Directory.Packages.props         # Central Package Management (CPM)
-└── AxioVital.Native.Frontend.sln    # Dedicated frontend Visual Studio solution
+└── AxioVital.sln    # Dedicated frontend Visual Studio solution
 ```
 
 ---
@@ -103,7 +103,7 @@ axiovital-native-frontend/
 
 ### 1. Restore Dependencies
 ```powershell
-dotnet restore AxioVital.Native.Frontend.sln
+dotnet restore AxioVital.sln
 ```
 
 ### 2. Configure Backend API Endpoint

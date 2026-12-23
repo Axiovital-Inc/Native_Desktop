@@ -1,0 +1,66 @@
+<UserControl x:Class="AxioVital.App.Views.UpToDateView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="UpToDate® Clinical Decision Support &amp; Drug Interactions" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Evidence-based peer-reviewed clinical knowledge, Lexicomp® drug monographs, and clinical calculators" Foreground="#64748B" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <!-- Search Input -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBox Width="260" Height="32" Padding="8,4" Text="Search drug interactions, diseases..." Foreground="#64748B" Margin="0,0,8,0" />
+                    <Button Content="🔍 Search CDS" Style="{StaticResource PrimaryButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content Area -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- Drug-Drug Interaction Safety Alert -->
+                <Border Background="#FEF2F2" BorderBrush="#EF4444" BorderThickness="1.5" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="⚠ Clinical Interaction Warning: Ticagrelor + Strong CYP3A4 Inhibitors" Foreground="#DC2626" FontSize="14" FontWeight="Bold" />
+                            <Border Background="#DC2626" CornerRadius="4" Padding="6,1" Margin="10,0,0,0">
+                                <TextBlock Text="Category D: Avoid Combination" Foreground="White" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Concomitant administration with strong CYP3A4 inhibitors (e.g., ketoconazole, clarithromycin) substantially increases ticagrelor exposure, potentially increasing bleeding risk. In the current patient profile, baseline medication list was cross-checked with zero active Category D or X interactions." Foreground="#991B1B" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Clinical Practice Guideline Summary -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="2024 AHA/ACC Guideline for the Management of Patients With Acute Coronary Syndromes" Foreground="#0F172A" FontSize="14" FontWeight="Bold" Margin="0,0,0,10" />
+                        <TextBlock Text="Summary of Key Recommendations:" Foreground="#334155" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="• Dual Antiplatelet Therapy (DAPT): In patients with ACS treated with PCI, treatment with aspirin and a potent P2Y12 inhibitor (ticagrelor or prasugrel) is recommended for at least 12 months unless high bleeding risk exists (Class 1, Level of Evidence A)." Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <TextBlock Text="• High-Intensity Statin Therapy: Atorvastatin 80 mg or rosuvastatin 40 mg should be initiated or continued in all patients without contraindications (Class 1, Level of Evidence A)." Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <TextBlock Text="• Beta-Blockers: Oral beta-blocker therapy should be initiated within the first 24 hours in patients who do not have signs of heart failure or low-output state (Class 1, Level of Evidence B)." Foreground="#475569" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

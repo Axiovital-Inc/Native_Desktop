@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="using:AxioVital.Desktop.Views"
     mc:Ignorable="d">
 
     <UserControl.Resources>
@@ -60,20 +61,91 @@
         <Grid.RowDefinitions>
             <!-- 0. Graphs of Vitals Accordion Header -->
             <RowDefinition Height="26" />
-            <!-- 1. Scrollable Clinical 3-Column Content Area -->
+            <!-- 1. Expandable Graphs of Vitals Section -->
+            <RowDefinition Height="Auto" />
+            <!-- 2. Scrollable Clinical 3-Column Content Area -->
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- ==================== 0. GRAPHS OF VITALS ACCORDION BAR ==================== -->
-        <Border Grid.Row="0" Background="{StaticResource CernerHeaderBannerBrush}" BorderBrush="#4A6578" BorderThickness="0,0,0,1" Padding="10,0,12,0">
+        <Border Grid.Row="0" Background="{StaticResource CernerHeaderBannerBrush}" BorderBrush="#4A6578" BorderThickness="0,0,0,1" Padding="10,0,12,0"
+                PointerPressed="OnGraphsOfVitalsHeaderClicked" >
             <Grid VerticalAlignment="Center">
-                <TextBlock Text="Graphs of Vitals" FontSize="12" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-                <FontIcon Glyph="&#xE70D;" FontSize="10.5" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="Graphs of Vitals" FontSize="12" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                    <TextBlock Text="• Telemetry &amp; Device Vitals (8 Streams)" FontSize="10.5" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                </StackPanel>
+                
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock x:Name="GraphsTogglePromptText" Text="Click to expand" FontSize="10.5" Foreground="#E2E8F0" VerticalAlignment="Center" />
+                    <Button x:Name="ToggleGraphsButton" Background="Transparent" BorderThickness="0" Padding="4,2" Click="OnToggleGraphsClicked" VerticalAlignment="Center">
+                        <FontIcon x:Name="GraphsChevronIcon" Glyph="&#xE70D;" FontSize="10.5" Foreground="White" />
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ==================== 1. 3-COLUMN CLINICAL CONTENT ==================== -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="8,8,8,16">
+        <!-- ==================== 1. EXPANDABLE GRAPHS OF VITALS SECTION ==================== -->
+        <Border x:Name="GraphsOfVitalsPanel" Grid.Row="1" Visibility="Collapsed" Background="#F1F4F9" BorderBrush="#CBD5E1" BorderThickness="0,0,0,1" MaxHeight="640">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,10">
+                <StackPanel Spacing="10">
+                    <!-- Top Controls Bar Removed per request -->
+                    <StackPanel Visibility="Collapsed">
+                        <Button x:Name="BtnTelemetryMode" Click="OnShowTelemetryGraphsClicked" />
+                        <Button x:Name="BtnClinicalVitalsMode" Click="OnShowClinicalVitalsClicked" />
+                    </StackPanel>
+
+                    <!-- TELEMETRY GRAPHS CONTAINER (MATCHING IMAGE 1 EXACTLY) -->
+                    <Grid x:Name="TelemetryGraphsContainer" ColumnSpacing="12" RowSpacing="12" Visibility="Visible">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <views:VitalsTelemetryGraphCard x:Name="GraphDnsLookup" Grid.Row="0" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphConnDuration" Grid.Row="0" Grid.Column="1" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphSecureConn" Grid.Row="1" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphReqDuration" Grid.Row="1" Grid.Column="1" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphRespDuration" Grid.Row="2" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphTotalDuration" Grid.Row="2" Grid.Column="1" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphStatusCode" Grid.Row="3" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphSuccessRate" Grid.Row="3" Grid.Column="1" />
+                    </Grid>
+
+                    <!-- CLINICAL PATIENT VITALS CONTAINER -->
+                    <Grid x:Name="ClinicalVitalsGraphsContainer" ColumnSpacing="12" RowSpacing="12" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <views:VitalsTelemetryGraphCard x:Name="GraphHeartRate" Grid.Row="0" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphBloodPressure" Grid.Row="0" Grid.Column="1" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphSpO2" Grid.Row="1" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphRespRate" Grid.Row="1" Grid.Column="1" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphTemperature" Grid.Row="2" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphBloodGlucose" Grid.Row="2" Grid.Column="1" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphPulseRate" Grid.Row="3" Grid.Column="0" />
+                        <views:VitalsTelemetryGraphCard x:Name="GraphMapPressure" Grid.Row="3" Grid.Column="1" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ==================== 2. 3-COLUMN CLINICAL CONTENT ==================== -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="8,8,8,16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <!-- Column 1: Flagged Events & Patient Assessment (1*) -->

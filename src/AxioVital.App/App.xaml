@@ -1,0 +1,21 @@
+<Application x:Class="AxioVital.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:AxioVital.App.Converters"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/AxioVital;component/Resources/Brushes.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/AxioVital;component/Resources/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <converters:InvertedBoolToVisibilityConverter x:Key="InvertedBoolToVis" />
+            <converters:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis" />
+            <converters:NullToVisibilityConverter x:Key="NullToVis" />
+            <converters:ActiveTabBrushConverter x:Key="ActiveTabBrushConv" />
+            <converters:ActiveTabFontWeightConverter x:Key="ActiveTabFontWeightConv" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

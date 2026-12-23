@@ -9,47 +9,137 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
 
 namespace AxioVital.Desktop.Views;
 
-public sealed partial class SchedulerView : UserControl
+public class AppointmentRescheduleRecord : INotifyPropertyChanged
 {
-    public class AppointmentRescheduleRecord
+    public string Mrn { get; set; } = string.Empty;
+    public string RequestId { get; set; } = string.Empty;
+    public string PatientName { get; set; } = string.Empty;
+    public string AbhaId { get; set; } = string.Empty;
+    public string DobAge { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+
+    public string CurrentApptId { get; set; } = string.Empty;
+    public string CurrentDateTime { get; set; } = string.Empty;
+    public string CurrentProvider { get; set; } = string.Empty;
+    public string CurrentDepartment { get; set; } = string.Empty;
+    public string CurrentLocation { get; set; } = string.Empty;
+    public string CurrentVisitType { get; set; } = string.Empty;
+    public string CurrentStatus { get; set; } = "Scheduled";
+
+    public string RescheduleReason { get; set; } = string.Empty;
+    public string RequestedOn { get; set; } = string.Empty;
+    public string RequestedBy { get; set; } = string.Empty;
+    public string RequestType { get; set; } = "Reschedule";
+    public string Priority { get; set; } = "Normal";
+
+    private string _status = "Pending";
+    public string Status
     {
-        public string Mrn { get; set; } = string.Empty;
-        public string RequestId { get; set; } = string.Empty;
-        public string PatientName { get; set; } = string.Empty;
-        public string AbhaId { get; set; } = string.Empty;
-        public string DobAge { get; set; } = string.Empty;
-        public string Phone { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-
-        public string CurrentApptId { get; set; } = string.Empty;
-        public string CurrentDateTime { get; set; } = string.Empty;
-        public string CurrentProvider { get; set; } = string.Empty;
-        public string CurrentDepartment { get; set; } = string.Empty;
-        public string CurrentLocation { get; set; } = string.Empty;
-        public string CurrentVisitType { get; set; } = string.Empty;
-        public string CurrentStatus { get; set; } = "Scheduled";
-
-        public string RescheduleReason { get; set; } = string.Empty;
-        public string RequestedOn { get; set; } = string.Empty;
-        public string RequestedBy { get; set; } = string.Empty;
-        public string RequestType { get; set; } = "Reschedule";
-        public string Priority { get; set; } = "Normal";
-        public string Status { get; set; } = "Pending";
-        public string Notes { get; set; } = string.Empty;
-
-        public string HistoryDate1 { get; set; } = string.Empty;
-        public string HistoryDate2 { get; set; } = string.Empty;
-
-        public string SuggestedSlotDate { get; set; } = string.Empty;
-        public string SuggestedSlotTime { get; set; } = string.Empty;
-        public string ProviderDropdownSelection { get; set; } = string.Empty;
-        public string VisitTypeDropdownSelection { get; set; } = string.Empty;
-        public string LocationDropdownSelection { get; set; } = string.Empty;
+        get => _status;
+        set
+        {
+            if (_status != value)
+            {
+                _status = value;
+                OnPropertyChanged(nameof(Status));
+                OnPropertyChanged(nameof(StatusColorBrush));
+            }
+        }
     }
 
+    private string _suggestedSlotDate = string.Empty;
+    public string SuggestedSlotDate
+    {
+        get => _suggestedSlotDate;
+        set
+        {
+            if (_suggestedSlotDate != value)
+            {
+                _suggestedSlotDate = value;
+                OnPropertyChanged(nameof(SuggestedSlotDate));
+                OnPropertyChanged(nameof(RequestedDateTimeDisplay));
+            }
+        }
+    }
+
+    private string _suggestedSlotTime = string.Empty;
+    public string SuggestedSlotTime
+    {
+        get => _suggestedSlotTime;
+        set
+        {
+            if (_suggestedSlotTime != value)
+            {
+                _suggestedSlotTime = value;
+                OnPropertyChanged(nameof(SuggestedSlotTime));
+                OnPropertyChanged(nameof(RequestedDateTimeDisplay));
+            }
+        }
+    }
+
+    public string RequestedDateTimeDisplay => string.IsNullOrEmpty(SuggestedSlotDate) 
+        ? SuggestedSlotTime 
+        : $"{SuggestedSlotDate}, {SuggestedSlotTime}";
+
+    public string RequestedOnByDisplay => $"{RequestedOn} by {RequestedBy}";
+
+    public string Notes { get; set; } = string.Empty;
+    public string HistoryDate1 { get; set; } = string.Empty;
+    public string HistoryDate2 { get; set; } = string.Empty;
+
+    public string ProviderDropdownSelection { get; set; } = string.Empty;
+    public string VisitTypeDropdownSelection { get; set; } = string.Empty;
+    public string LocationDropdownSelection { get; set; } = string.Empty;
+    public string Category { get; set; } = "all_hospital";
+
+    private SolidColorBrush _backgroundColorBrush = new(Colors.White);
+    public SolidColorBrush BackgroundColorBrush
+    {
+        get => _backgroundColorBrush;
+        set
+        {
+            if (_backgroundColorBrush != value)
+            {
+                _backgroundColorBrush = value;
+                OnPropertyChanged(nameof(BackgroundColorBrush));
+            }
+        }
+    }
+
+    public SolidColorBrush DefaultColorBrush { get; set; } = new(Colors.White);
+
+    public SolidColorBrush StatusColorBrush => Status switch
+    {
+        "Approved" => new SolidColorBrush(ColorHelper.FromArgb(255, 5, 150, 105)),
+        "Declined" => new SolidColorBrush(ColorHelper.FromArgb(255, 220, 38, 38)),
+        "Reviewing" => new SolidColorBrush(ColorHelper.FromArgb(255, 67, 56, 202)),
+        _ => new SolidColorBrush(ColorHelper.FromArgb(255, 51, 65, 85))
+    };
+
+    public SolidColorBrush PriorityColorBrush => Priority switch
+    {
+        "High" => new SolidColorBrush(ColorHelper.FromArgb(255, 220, 38, 38)),
+        "Low" => new SolidColorBrush(ColorHelper.FromArgb(255, 100, 116, 139)),
+        _ => new SolidColorBrush(ColorHelper.FromArgb(255, 51, 65, 85))
+    };
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    protected void OnPropertyChanged(string propName) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propName));
+}
+
+public sealed partial class SchedulerView : UserControl
+{
+
+    public ObservableCollection<AppointmentRescheduleRecord> DisplayRecords { get; } = new();
+
+    private readonly List<AppointmentRescheduleRecord> _allMasterRecords = new();
     private readonly Dictionary<string, AppointmentRescheduleRecord> _records = new();
     private AppointmentRescheduleRecord? _currentRecord;
     private string _selectedSlotTime = "04:30 PM";
@@ -57,6 +147,11 @@ public sealed partial class SchedulerView : UserControl
     private readonly List<Button> _slotButtons = new();
     private DispatcherTimer? _toastTimer;
     private readonly IAppointmentClientService? _appointmentClientService;
+    private string _activeTabTag = "all_hospital";
+
+    private static readonly SolidColorBrush EvenRowBrush = new(Colors.White);
+    private static readonly SolidColorBrush OddRowBrush = new(ColorHelper.FromArgb(255, 237, 243, 248));
+    private static readonly SolidColorBrush HoverRowBrush = new(ColorHelper.FromArgb(255, 208, 228, 245));
 
     public SchedulerView() : this(null)
     {
@@ -66,6 +161,7 @@ public sealed partial class SchedulerView : UserControl
     {
         _appointmentClientService = appointmentClientService;
         this.InitializeComponent();
+        RequestsItemsControl.ItemsSource = DisplayRecords;
         InitializeRecords();
         this.Loaded += OnSchedulerViewLoaded;
         this.KeyDown += OnSchedulerViewKeyDown;
@@ -102,9 +198,10 @@ public sealed partial class SchedulerView : UserControl
     private void InitializeRecords()
     {
         _records.Clear();
+        _allMasterRecords.Clear();
 
         // 1. Rahul Patel
-        _records["1000245679"] = new AppointmentRescheduleRecord
+        var rec1 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245679",
             RequestId = "REQ-2025-001245",
@@ -116,11 +213,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000671",
             CurrentDateTime = "28/05/2025, 10:30 AM",
             CurrentProvider = "Dr. P. Singh",
-            CurrentDepartment = "Neurology",
+            CurrentDepartment = "Dr. P. Singh (Neurology)",
             CurrentLocation = "Neurology OPD Room 2",
             CurrentVisitType = "Routine Consultation",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Patient Request",
+            RescheduleReason = "Reschedule: Patient Request",
             RequestedOn = "28/05/2025, 09:15 AM",
             RequestedBy = "Rahul Patel (Patient)",
             RequestType = "Reschedule",
@@ -133,11 +230,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "11:00 AM",
             ProviderDropdownSelection = "Dr. P. Singh (Neurology)",
             VisitTypeDropdownSelection = "Routine Checkup (20 min)",
-            LocationDropdownSelection = "Neurology OPD Room 3"
+            LocationDropdownSelection = "Neurology OPD Room 3",
+            Category = "internal_medicine"
         };
 
         // 2. Maria Johnson
-        _records["1000245680"] = new AppointmentRescheduleRecord
+        var rec2 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245680",
             RequestId = "REQ-2025-001246",
@@ -149,11 +247,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000672",
             CurrentDateTime = "28/05/2025, 11:00 AM",
             CurrentProvider = "Dr. S. Reddy",
-            CurrentDepartment = "Cardiology",
+            CurrentDepartment = "Dr. S. Reddy (Cardiology)",
             CurrentLocation = "Cardiology Suite B",
             CurrentVisitType = "Follow-up Visit",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Work Conflict",
+            RescheduleReason = "Reschedule: Work Conflict",
             RequestedOn = "28/05/2025, 09:20 AM",
             RequestedBy = "Maria Johnson (Patient)",
             RequestType = "Reschedule",
@@ -166,11 +264,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "09:30 AM",
             ProviderDropdownSelection = "Dr. S. Reddy (Cardiology)",
             VisitTypeDropdownSelection = "Follow-up Visit (15 min)",
-            LocationDropdownSelection = "Cardiology Suite B"
+            LocationDropdownSelection = "Cardiology Suite B",
+            Category = "hospital_medicine"
         };
 
         // 3. David Lee
-        _records["1000245681"] = new AppointmentRescheduleRecord
+        var rec3 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245681",
             RequestId = "REQ-2025-001247",
@@ -182,11 +281,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000673",
             CurrentDateTime = "28/05/2025, 03:00 PM",
             CurrentProvider = "Dr. K. Iyer",
-            CurrentDepartment = "Pulmonology",
+            CurrentDepartment = "Dr. K. Iyer (Pulmonology)",
             CurrentLocation = "Pulmonary Wing 1",
             CurrentVisitType = "Specialist Review",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Personal Emergency",
+            RescheduleReason = "Reschedule: Personal Emergency",
             RequestedOn = "28/05/2025, 09:35 AM",
             RequestedBy = "David Lee (Patient)",
             RequestType = "Reschedule",
@@ -199,11 +298,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "04:00 PM",
             ProviderDropdownSelection = "Dr. K. Iyer (Pulmonology)",
             VisitTypeDropdownSelection = "Urgent Review (15 min)",
-            LocationDropdownSelection = "Pulmonary Wing 1"
+            LocationDropdownSelection = "Pulmonary Wing 1",
+            Category = "dr_sanders"
         };
 
         // 4. Lucia Garcia
-        _records["1000245682"] = new AppointmentRescheduleRecord
+        var rec4 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245682",
             RequestId = "REQ-2025-001248",
@@ -215,11 +315,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000674",
             CurrentDateTime = "29/05/2025, 09:00 AM",
             CurrentProvider = "Dr. M. Desai",
-            CurrentDepartment = "Oncology",
+            CurrentDepartment = "Dr. M. Desai (Oncology)",
             CurrentLocation = "Oncology Clinic 4",
             CurrentVisitType = "Chemo Follow-up",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Travel",
+            RescheduleReason = "Reschedule: Travel",
             RequestedOn = "28/05/2025, 10:05 AM",
             RequestedBy = "Lucia Garcia (Patient)",
             RequestType = "Reschedule",
@@ -232,11 +332,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "01:00 PM",
             ProviderDropdownSelection = "Dr. M. Desai (Oncology)",
             VisitTypeDropdownSelection = "Follow-up Visit (15 min)",
-            LocationDropdownSelection = "Oncology Clinic 4"
+            LocationDropdownSelection = "Oncology Clinic 4",
+            Category = "infectious_disease"
         };
 
         // 5. Michael Thomas
-        _records["1000245683"] = new AppointmentRescheduleRecord
+        var rec5 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245683",
             RequestId = "REQ-2025-001249",
@@ -248,11 +349,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000675",
             CurrentDateTime = "29/05/2025, 11:30 AM",
             CurrentProvider = "Dr. N. Verma",
-            CurrentDepartment = "Dermatology",
+            CurrentDepartment = "Dr. N. Verma (Dermatology)",
             CurrentLocation = "Dermatology Room 2",
             CurrentVisitType = "Procedure Review",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Schedule Conflict",
+            RescheduleReason = "Reschedule: Schedule Conflict",
             RequestedOn = "28/05/2025, 10:12 AM",
             RequestedBy = "Michael Thomas (Patient)",
             RequestType = "Reschedule",
@@ -265,11 +366,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "10:00 AM",
             ProviderDropdownSelection = "Dr. N. Verma (Dermatology)",
             VisitTypeDropdownSelection = "Procedure Review (15 min)",
-            LocationDropdownSelection = "Dermatology Room 2"
+            LocationDropdownSelection = "Dermatology Room 2",
+            Category = "internal_medicine"
         };
 
         // 6. James Kim
-        _records["1000245684"] = new AppointmentRescheduleRecord
+        var rec6 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245684",
             RequestId = "REQ-2025-001250",
@@ -281,11 +383,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000676",
             CurrentDateTime = "30/05/2025, 02:00 PM",
             CurrentProvider = "Dr. P. Nair",
-            CurrentDepartment = "Diabetology",
+            CurrentDepartment = "Dr. P. Nair (Diabetology)",
             CurrentLocation = "Endocrine Suite 1",
             CurrentVisitType = "Annual Checkup",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Not Available",
+            RescheduleReason = "Reschedule: Not Available",
             RequestedOn = "28/05/2025, 10:25 AM",
             RequestedBy = "James Kim (Patient)",
             RequestType = "Reschedule",
@@ -298,11 +400,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "11:00 AM",
             ProviderDropdownSelection = "Dr. P. Nair (Diabetology)",
             VisitTypeDropdownSelection = "New Consultation (30 min)",
-            LocationDropdownSelection = "Endocrine Suite 1"
+            LocationDropdownSelection = "Endocrine Suite 1",
+            Category = "hospital_medicine"
         };
 
-        // 7. Elizabeth Brown (Primary reference)
-        _records["1000245685"] = new AppointmentRescheduleRecord
+        // 7. Elizabeth Brown
+        var rec7 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245685",
             RequestId = "REQ-2025-001251",
@@ -314,11 +417,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000678",
             CurrentDateTime = "30/05/2025, 04:00 PM",
             CurrentProvider = "Dr. R. Menon",
-            CurrentDepartment = "Nephrology",
+            CurrentDepartment = "Dr. R. Menon (Nephrology)",
             CurrentLocation = "NEU-02 / Bed 05",
             CurrentVisitType = "Follow-up Visit",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Family Function",
+            RescheduleReason = "Reschedule: Family Function",
             RequestedOn = "28/05/2025, 10:45 AM",
             RequestedBy = "Elizabeth Brown (Patient)",
             RequestType = "Reschedule",
@@ -331,11 +434,12 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "04:30 PM",
             ProviderDropdownSelection = "Dr. R. Menon (Nephrology)",
             VisitTypeDropdownSelection = "Follow-up Visit (15 min)",
-            LocationDropdownSelection = "Neurology OPD Room 3"
+            LocationDropdownSelection = "Neurology OPD Room 3",
+            Category = "dr_sanders"
         };
 
         // 8. Charles White
-        _records["1000245686"] = new AppointmentRescheduleRecord
+        var rec8 = new AppointmentRescheduleRecord
         {
             Mrn = "1000245686",
             RequestId = "REQ-2025-001252",
@@ -347,11 +451,11 @@ public sealed partial class SchedulerView : UserControl
             CurrentApptId = "APT-2025-000679",
             CurrentDateTime = "31/05/2025, 10:00 AM",
             CurrentProvider = "Dr. S. Malhotra",
-            CurrentDepartment = "ENT",
+            CurrentDepartment = "Dr. S. Malhotra (ENT)",
             CurrentLocation = "ENT Clinic 3",
             CurrentVisitType = "Follow-up Visit",
             CurrentStatus = "Scheduled",
-            RescheduleReason = "Patient Request",
+            RescheduleReason = "Reschedule: Patient Request",
             RequestedOn = "28/05/2025, 11:00 AM",
             RequestedBy = "Charles White (Patient)",
             RequestType = "Reschedule",
@@ -364,65 +468,137 @@ public sealed partial class SchedulerView : UserControl
             SuggestedSlotTime = "09:00 AM",
             ProviderDropdownSelection = "Dr. S. Malhotra (ENT)",
             VisitTypeDropdownSelection = "Follow-up Visit (15 min)",
-            LocationDropdownSelection = "ENT Clinic 3"
+            LocationDropdownSelection = "ENT Clinic 3",
+            Category = "infectious_disease"
         };
+
+        var all = new[] { rec1, rec2, rec3, rec4, rec5, rec6, rec7, rec8 };
+        foreach (var r in all)
+        {
+            _records[r.Mrn] = r;
+            _allMasterRecords.Add(r);
+        }
+
+        ApplyCategoryFilter();
     }
 
-    private void ResetRowsToInitial()
+    private void ApplyCategoryFilter()
     {
-        RowStatus1.Text = "Pending";
-        RowStatus1.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 51, 51));
+        DisplayRecords.Clear();
 
-        RowStatus2.Text = "Pending";
-        RowStatus2.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 51, 51));
+        IEnumerable<AppointmentRescheduleRecord> filtered;
+        if (_activeTabTag == "all_hospital")
+        {
+            filtered = _allMasterRecords;
+        }
+        else
+        {
+            filtered = _allMasterRecords.Where(r => r.Category == _activeTabTag || r.Category == "all_hospital");
+        }
 
-        RowStatus3.Text = "Reviewing";
-        RowStatus3.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 51, 51));
+        int index = 0;
+        foreach (var item in filtered)
+        {
+            var brush = (index % 2 == 0) ? EvenRowBrush : OddRowBrush;
+            item.DefaultColorBrush = brush;
+            item.BackgroundColorBrush = brush;
+            DisplayRecords.Add(item);
+            index++;
+        }
 
-        RowStatus4.Text = "Approved";
-        RowStatus4.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0, 128, 0));
-
-        RowStatus5.Text = "Declined";
-        RowStatus5.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 200, 35, 51));
-
-        RowStatus6.Text = "Pending";
-        RowStatus6.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 51, 51));
-
-        RowStatus7.Text = "Pending";
-        RowStatus7.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 51, 51));
-
-        RowStatus8.Text = "Pending";
-        RowStatus8.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 51, 51, 51));
+        if (TotalRequestsText != null)
+        {
+            TotalRequestsText.Text = $"All Requests: {DisplayRecords.Count}";
+        }
     }
 
-    // ==========================================
-    // Table Row Interaction Handlers
-    // ==========================================
+    private void OnTabPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is not Border clickedTab || clickedTab.Tag is not string tag) return;
+
+        _activeTabTag = tag;
+
+        // Reset all tab styles
+        ResetTabStyle(TabStDominicHospital, TabStDominicHospitalText, false, "#E8EEF5", "#CBD5E1", "#334155");
+        ResetTabStyle(TabInfectiousDisease, TabInfectiousDiseaseText, false, "#D5E4F2", "#A5B8CC", "#1E3A8A");
+        ResetTabStyle(TabHospitalMedicine, TabHospitalMedicineText, false, "#E8EEF5", "#CBD5E1", "#334155");
+        ResetTabStyle(TabInternalMedicine, TabInternalMedicineText, false, "#E8EEF5", "#CBD5E1", "#334155");
+        ResetTabStyle(TabDrSanders, TabDrSandersText, false, "#E8EEF5", "#CBD5E1", "#334155");
+
+        // Activate clicked tab
+        clickedTab.Background = new SolidColorBrush(Colors.White);
+        clickedTab.BorderBrush = new SolidColorBrush(ColorHelper.FromArgb(255, 148, 163, 184));
+        clickedTab.BorderThickness = new Thickness(1, 1, 1, 0);
+
+        if (clickedTab.Child is TextBlock tb)
+        {
+            tb.FontWeight = FontWeights.Bold;
+            tb.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 17, 24, 39));
+        }
+
+        // Update Subheader Breadcrumb text matching Image 1
+        if (CurrentListTitleText != null)
+        {
+            CurrentListTitleText.Text = tag switch
+            {
+                "infectious_disease" => "St. Dominic Infectious Disease - St Dominic Hospital",
+                "hospital_medicine" => "St. Dominic Hospital Medicine - St Dominic Hospital",
+                "internal_medicine" => "Internal Medicine Group - St Dominic Hospital",
+                "dr_sanders" => "Dr. Sanders Custom List - St Dominic Hospital",
+                _ => "All Appointment Requests - St Dominic Hospital"
+            };
+        }
+
+        ApplyCategoryFilter();
+    }
+
+    private static void ResetTabStyle(Border? border, TextBlock? textBlock, bool isActive, string bgHex, string borderHex, string fgHex)
+    {
+        if (border == null || textBlock == null) return;
+        border.Background = new SolidColorBrush(ParseColor(bgHex));
+        border.BorderBrush = new SolidColorBrush(ParseColor(borderHex));
+        border.BorderThickness = new Thickness(1, 1, 1, 1);
+        textBlock.FontWeight = isActive ? FontWeights.Bold : FontWeights.Normal;
+        textBlock.Foreground = new SolidColorBrush(ParseColor(fgHex));
+    }
+
+    private static Windows.UI.Color ParseColor(string hex)
+    {
+        hex = hex.Replace("#", "");
+        byte a = 255;
+        int pos = 0;
+        if (hex.Length == 8)
+        {
+            a = Convert.ToByte(hex.Substring(pos, 2), 16);
+            pos += 2;
+        }
+        byte r = Convert.ToByte(hex.Substring(pos, 2), 16);
+        byte g = Convert.ToByte(hex.Substring(pos + 2, 2), 16);
+        byte b = Convert.ToByte(hex.Substring(pos + 4, 2), 16);
+        return ColorHelper.FromArgb(a, r, g, b);
+    }
+
     private void OnRowPointerEntered(object sender, PointerRoutedEventArgs e)
     {
-        if (sender is Grid grid)
+        if (sender is FrameworkElement fe && fe.DataContext is AppointmentRescheduleRecord item)
         {
-            grid.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 229, 241, 251)); // #E5F1FB hover
+            item.BackgroundColorBrush = HoverRowBrush;
         }
     }
 
     private void OnRowPointerExited(object sender, PointerRoutedEventArgs e)
     {
-        if (sender is Grid grid)
+        if (sender is FrameworkElement fe && fe.DataContext is AppointmentRescheduleRecord item)
         {
-            string? tag = grid.Tag?.ToString();
-            bool isAlt = tag is "1000245680" or "1000245682" or "1000245684" or "1000245686";
-            grid.Background = isAlt
-                ? new SolidColorBrush(Windows.UI.Color.FromArgb(255, 244, 248, 250)) // #F4F8FA
-                : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255)); // White
+            item.BackgroundColorBrush = item.DefaultColorBrush;
         }
     }
 
     private void OnRowPointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (sender is Grid grid && grid.Tag is string mrn)
+        if (sender is FrameworkElement fe && fe.DataContext is AppointmentRescheduleRecord item)
         {
-            OpenRescheduleModalForPatient(mrn);
+            OpenRescheduleModalForPatient(item.Mrn);
         }
     }
 
@@ -454,7 +630,7 @@ public sealed partial class SchedulerView : UserControl
         ModalCurrentVisitTypeText.Text = record.CurrentVisitType;
 
         // Card 3: Reschedule Reason
-        SetComboBoxByContent(ModalReasonComboBox, record.RescheduleReason);
+        SetComboBoxByContent(ModalReasonComboBox, record.RescheduleReason.Replace("Reschedule: ", ""));
 
         // Middle Card: Select New Appointment Slot
         SetComboBoxByContent(ModalSlotProviderComboBox, record.ProviderDropdownSelection);
@@ -495,18 +671,18 @@ public sealed partial class SchedulerView : UserControl
         ModalPriorityBadgeText.Text = priority;
         if (string.Equals(priority, "High", StringComparison.OrdinalIgnoreCase))
         {
-            ModalPriorityBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 254, 226, 226)); // #FEE2E2
-            ModalPriorityBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 220, 38, 38)); // #DC2626
+            ModalPriorityBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 254, 226, 226));
+            ModalPriorityBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 220, 38, 38));
         }
         else if (string.Equals(priority, "Low", StringComparison.OrdinalIgnoreCase))
         {
-            ModalPriorityBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 244, 246));
-            ModalPriorityBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 75, 85, 99));
+            ModalPriorityBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 243, 244, 246));
+            ModalPriorityBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 75, 85, 99));
         }
         else
         {
-            ModalPriorityBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 225, 240, 250)); // #E1F0FA
-            ModalPriorityBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0, 102, 204)); // #0066CC
+            ModalPriorityBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 225, 240, 250));
+            ModalPriorityBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 0, 102, 204));
         }
     }
 
@@ -515,23 +691,23 @@ public sealed partial class SchedulerView : UserControl
         ModalStatusBadgeText.Text = status;
         if (string.Equals(status, "Approved", StringComparison.OrdinalIgnoreCase))
         {
-            ModalStatusBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 209, 250, 229)); // #D1FAE5
-            ModalStatusBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 5, 150, 105)); // #059669
+            ModalStatusBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 209, 250, 229));
+            ModalStatusBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 5, 150, 105));
         }
         else if (string.Equals(status, "Declined", StringComparison.OrdinalIgnoreCase))
         {
-            ModalStatusBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 254, 226, 226));
-            ModalStatusBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 220, 38, 38));
+            ModalStatusBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 254, 226, 226));
+            ModalStatusBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 220, 38, 38));
         }
         else if (string.Equals(status, "Reviewing", StringComparison.OrdinalIgnoreCase))
         {
-            ModalStatusBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 224, 231, 255));
-            ModalStatusBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 67, 56, 202));
+            ModalStatusBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 224, 231, 255));
+            ModalStatusBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 67, 56, 202));
         }
         else
         {
-            ModalStatusBadgeBorder.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 254, 243, 199)); // #FEF3C7
-            ModalStatusBadgeText.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 217, 119, 6)); // #D97706
+            ModalStatusBadgeBorder.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 254, 243, 199));
+            ModalStatusBadgeText.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 217, 119, 6));
         }
     }
 
@@ -540,7 +716,7 @@ public sealed partial class SchedulerView : UserControl
         if (combo == null || string.IsNullOrWhiteSpace(text)) return;
         for (int i = 0; i < combo.Items.Count; i++)
         {
-            if (combo.Items[i] is ComboBoxItem cbi && cbi.Content?.ToString()?.Trim() == text.Trim())
+            if (combo.Items[i] is ComboBoxItem cbi && (cbi.Content?.ToString()?.Trim() == text.Trim() || text.Trim().Contains(cbi.Content?.ToString()?.Trim() ?? "---")))
             {
                 combo.SelectedIndex = i;
                 return;
@@ -549,9 +725,6 @@ public sealed partial class SchedulerView : UserControl
         combo.SelectedIndex = 0;
     }
 
-    // ==========================================
-    // Slot Selection
-    // ==========================================
     private void OnSlotButtonClicked(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is string time)
@@ -568,17 +741,17 @@ public sealed partial class SchedulerView : UserControl
             string? tag = btn.Tag?.ToString();
             if (string.Equals(tag, slotTime, StringComparison.OrdinalIgnoreCase))
             {
-                btn.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 12, 74, 115)); // #0C4A73
-                btn.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 255, 255, 255));
+                btn.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 12, 74, 115));
+                btn.Foreground = new SolidColorBrush(Colors.White);
                 btn.FontWeight = FontWeights.Bold;
-                btn.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 12, 74, 115));
+                btn.BorderBrush = new SolidColorBrush(ColorHelper.FromArgb(255, 12, 74, 115));
             }
             else
             {
-                btn.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 248, 250, 252)); // #F8FAFC
-                btn.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 30, 41, 59));
+                btn.Background = new SolidColorBrush(ColorHelper.FromArgb(255, 248, 250, 252));
+                btn.Foreground = new SolidColorBrush(ColorHelper.FromArgb(255, 30, 41, 59));
                 btn.FontWeight = FontWeights.Normal;
-                btn.BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 203, 213, 225)); // #CBD5E1
+                btn.BorderBrush = new SolidColorBrush(ColorHelper.FromArgb(255, 203, 213, 225));
             }
         }
 
@@ -588,9 +761,6 @@ public sealed partial class SchedulerView : UserControl
         }
     }
 
-    // ==========================================
-    // Date Range Navigation
-    // ==========================================
     private void OnPrevWeekClicked(object sender, RoutedEventArgs e)
     {
         _currentWeekStart = _currentWeekStart.AddDays(-7);
@@ -609,9 +779,6 @@ public sealed partial class SchedulerView : UserControl
         ModalDateRangeText.Text = $"{_currentWeekStart:dd/MM/yyyy} – {weekEnd:dd/MM/yyyy} (UTC)";
     }
 
-    // ==========================================
-    // Modal Actions
-    // ==========================================
     private void OnCloseModalClicked(object sender, RoutedEventArgs e)
     {
         RescheduleModalOverlay.Visibility = Visibility.Collapsed;
@@ -678,9 +845,7 @@ public sealed partial class SchedulerView : UserControl
         }
 
         _currentRecord.Status = "Approved";
-
-        // Update row in table
-        UpdateTableRowStatus(_currentRecord.Mrn, "Approved", _selectedSlotTime);
+        _currentRecord.SuggestedSlotTime = _selectedSlotTime;
 
         // Feedback notification
         ShowToastNotification($"Appointment for {_currentRecord.PatientName} successfully rescheduled to {_currentRecord.SuggestedSlotDate}, {_selectedSlotTime}.");
@@ -693,61 +858,10 @@ public sealed partial class SchedulerView : UserControl
         if (_currentRecord != null)
         {
             _currentRecord.Status = "Declined";
-            UpdateTableRowStatus(_currentRecord.Mrn, "Declined", null);
             ShowToastNotification($"Reschedule request for {_currentRecord.PatientName} has been cancelled.");
         }
 
         RescheduleModalOverlay.Visibility = Visibility.Collapsed;
-    }
-
-    private void UpdateTableRowStatus(string mrn, string status, string? newSlotTime)
-    {
-        TextBlock? statusBlock = mrn switch
-        {
-            "1000245679" => RowStatus1,
-            "1000245680" => RowStatus2,
-            "1000245681" => RowStatus3,
-            "1000245682" => RowStatus4,
-            "1000245683" => RowStatus5,
-            "1000245684" => RowStatus6,
-            "1000245685" => RowStatus7,
-            "1000245686" => RowStatus8,
-            _ => null
-        };
-
-        if (statusBlock != null)
-        {
-            statusBlock.Text = status;
-            if (status == "Approved")
-            {
-                statusBlock.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0, 128, 0)); // #008000 Green
-            }
-            else if (status == "Declined")
-            {
-                statusBlock.Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 200, 35, 51)); // #C82333 Red
-            }
-        }
-
-        if (!string.IsNullOrEmpty(newSlotTime) && _currentRecord != null)
-        {
-            TextBlock? dateBlock = mrn switch
-            {
-                "1000245679" => RowNewDate1,
-                "1000245680" => RowNewDate2,
-                "1000245681" => RowNewDate3,
-                "1000245682" => RowNewDate4,
-                "1000245683" => RowNewDate5,
-                "1000245684" => RowNewDate6,
-                "1000245685" => RowNewDate7,
-                "1000245686" => RowNewDate8,
-                _ => null
-            };
-
-            if (dateBlock != null)
-            {
-                dateBlock.Text = $"{_currentRecord.SuggestedSlotDate}, {newSlotTime}";
-            }
-        }
     }
 
     private void OnViewAllHistoryClicked(object sender, RoutedEventArgs e)
@@ -761,7 +875,6 @@ public sealed partial class SchedulerView : UserControl
     private void OnRefreshListClicked(object sender, RoutedEventArgs e)
     {
         InitializeRecords();
-        ResetRowsToInitial();
         ShowToastNotification("Appointment reschedule requests refreshed.");
     }
 

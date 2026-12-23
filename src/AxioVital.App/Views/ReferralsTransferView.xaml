@@ -1,0 +1,79 @@
+<UserControl x:Class="AxioVital.App.Views.ReferralsTransferView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#FFFFFF">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Regional Referrals &amp; Inter-Facility Transfer Queue" Foreground="#0F172A" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                    <Border Background="#EFF6FF" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Transfer Mesh Connected" Foreground="#1D4ED8" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="➕ New Facility Transfer Request" Style="{StaticResource PrimaryButtonStyle}" Click="BtnNewTransfer_Click" />
+            </Grid>
+        </Border>
+
+        <!-- DataGrid -->
+        <DataGrid x:Name="TransfersGrid" Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#E2E8F0"
+                  BorderThickness="0"
+                  Background="#FFFFFF"
+                  RowHeight="36"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single">
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="#F1F5F9" />
+                    <Setter Property="Foreground" Value="#334155" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="Padding" Value="10,6" />
+                    <Setter Property="BorderBrush" Value="#E2E8F0" />
+                    <Setter Property="BorderThickness" Value="0,0,1,1" />
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Transfer Type" Binding="{Binding TransferType}" Width="120" />
+                <DataGridTextColumn Header="Priority" Binding="{Binding Priority}" Width="100" />
+                <DataGridTextColumn Header="Patient Name" Binding="{Binding PatientName}" Width="180" />
+                <DataGridTextColumn Header="Sending Facility" Binding="{Binding SendingFacility}" Width="180" />
+                <DataGridTextColumn Header="Receiving Facility" Binding="{Binding ReceivingFacility}" Width="180" />
+                <DataGridTextColumn Header="Attending MD" Binding="{Binding AttendingPhysician}" Width="160" />
+                <DataGridTextColumn Header="Scheduled Date" Binding="{Binding TransferDate}" Width="130" />
+                <DataGridTextColumn Header="Transfer Status" Binding="{Binding StatusBadgeText}" Width="130" />
+                <DataGridTextColumn Header="Clinical Reason" Binding="{Binding Reason}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Footer -->
+        <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,8">
+            <TextBlock Text="Inter-facility transfers comply with EMTALA transport and regional bed coordination protocols." Foreground="#64748B" FontSize="11" />
+        </Border>
+    </Grid>
+</UserControl>
+

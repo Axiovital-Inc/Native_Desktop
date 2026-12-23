@@ -34,14 +34,14 @@ This repository (`Native_Desktop`) is **Repository 2** of the AxioVital healthca
 
 ```powershell
 # 1. Restore & build desktop application
-dotnet restore AxioVital.Native.Frontend.sln
-dotnet build AxioVital.Native.Frontend.sln
+dotnet restore AxioVital.sln
+dotnet build AxioVital.sln -c Release
 
-# 2. Run automated test suite (53 tests)
-dotnet test tests/AxioVital.Desktop.Tests/AxioVital.Desktop.Tests.csproj
+# 2. Run automated test suites
+dotnet test AxioVital.sln -c Release --no-restore
 
-# 3. Launch desktop app in development mode
-.\scripts\run_desktop.bat
+# 3. Build native executable and installer
+powershell -ExecutionPolicy Bypass -File .\build-desktop.ps1
 ```
 
 ---

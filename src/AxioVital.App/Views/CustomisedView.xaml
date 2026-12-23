@@ -1,0 +1,85 @@
+<UserControl x:Class="AxioVital.App.Views.CustomisedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <StackPanel>
+                <TextBlock Text="Workstation Preferences &amp; Dashboard Customization" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="Personalize clinical widgets, telemetry polling frequency, shortcuts, and display parameters" Foreground="#64748B" FontSize="12" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Preferences Grid -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel Width="680" HorizontalAlignment="Left">
+                <!-- Telemetry & Polling -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Telemetry &amp; Auto-Refresh Preferences" Foreground="#0F172A" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Vitals Telemetry Streaming Rate" Foreground="#334155" FontSize="12" VerticalAlignment="Center" />
+                            <ComboBox SelectedIndex="1" Width="180" Height="30" HorizontalAlignment="Right">
+                                <ComboBoxItem Content="Real-time (Every 5s)" />
+                                <ComboBoxItem Content="Standard (Every 15s)" />
+                                <ComboBoxItem Content="Conservative (Every 60s)" />
+                            </ComboBox>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="Lab Results Auto-Sync" Foreground="#334155" FontSize="12" VerticalAlignment="Center" />
+                            <CheckBox IsChecked="True" Content="Enabled (Instant HL7/FHIR alerts)" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Keyboard Shortcuts Reference -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Workstation Global Keystroke Shortcuts" Foreground="#0F172A" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Global Search / Omnibox Focus" Foreground="#334155" FontSize="12" />
+                            <Border Background="#1E293B" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                <TextBlock Text="Ctrl + Space / Ctrl + F" Foreground="#38BDF8" FontSize="11" FontFamily="Consolas, Segoe UI" />
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="New Patient Registration Wizard" Foreground="#334155" FontSize="12" />
+                            <Border Background="#1E293B" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                <TextBlock Text="F9" Foreground="#38BDF8" FontSize="11" FontFamily="Consolas, Segoe UI" />
+                            </Border>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="Healthcare Kiosk Fullscreen Lock Toggle" Foreground="#334155" FontSize="12" />
+                            <Border Background="#1E293B" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                <TextBlock Text="Ctrl + Shift + K" Foreground="#38BDF8" FontSize="11" FontFamily="Consolas, Segoe UI" />
+                            </Border>
+                        </Grid>
+
+                        <Grid>
+                            <TextBlock Text="Hardware Maintenance Console Unlock" Foreground="#334155" FontSize="12" />
+                            <Border Background="#1E293B" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
+                                <TextBlock Text="Ctrl + Shift + M" Foreground="#38BDF8" FontSize="11" FontFamily="Consolas, Segoe UI" />
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

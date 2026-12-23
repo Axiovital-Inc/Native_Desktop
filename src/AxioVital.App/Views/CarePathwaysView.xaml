@@ -1,0 +1,105 @@
+<UserControl x:Class="AxioVital.App.Views.CarePathwaysView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Clinical Care Pathways &amp; Protocol Guidelines" Foreground="#0F172A" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Evidence-based hospital order sets, clinical milestones, and automated pathway telemetry" Foreground="#64748B" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="➕ Assign New Pathway" Style="{StaticResource PrimaryButtonStyle}" Click="BtnAssignPathway_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Pathways Container -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- Pathway Card 1: Acute Coronary Syndrome -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🫀 ACS Post-PCI Inpatient Pathway (Day 2 of 3)" Foreground="#0F172A" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Border Background="#ECFDF5" BorderBrush="#10B981" BorderThickness="1" CornerRadius="12" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="On Track (85% Milestones Met)" Foreground="#059669" FontSize="11" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Assigned to: Holden, James (MRN-0010492)" Foreground="#64748B" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <ProgressBar Value="85" Height="6" Foreground="#10B981" Background="#E2E8F0" Margin="0,0,0,14" />
+
+                        <!-- Checklist Items -->
+                        <CheckBox Content="✓ Serial 12-lead EKG negative for persistent ischemia" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ Cardiac troponin high-sensitivity assay negative at 6h and 12h" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ Dual antiplatelet therapy (DAPT: Aspirin 81mg + Ticagrelor 90mg BID) administered" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ Physical therapy bedside ambulation clearance verified" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="Pending: Outpatient phase II cardiac rehabilitation referral finalized" IsChecked="False" Margin="0,0,0,4" FontSize="12" Foreground="#0284C7" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Pathway Card 2: Sepsis Early Recovery -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🩸 Sepsis Inpatient Bundle &amp; Fluid Resuscitation" Foreground="#0F172A" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Border Background="#EFF6FF" BorderBrush="#3B82F6" BorderThickness="1" CornerRadius="12" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Phase Completed (100%)" Foreground="#1D4ED8" FontSize="11" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Assigned to: Draper, Roberta (MRN-0010495)" Foreground="#64748B" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <ProgressBar Value="100" Height="6" Foreground="#3B82F6" Background="#E2E8F0" Margin="0,0,0,14" />
+
+                        <CheckBox Content="✓ Initial serum lactate level measured (&lt; 2.0 mmol/L)" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ Blood cultures drawn prior to broad-spectrum antimicrobials" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ 30 mL/kg crystalloid fluid bolus completed" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ Mean Arterial Pressure (MAP) maintained &gt;= 65 mmHg without pressors" IsChecked="True" IsEnabled="False" FontSize="12" Foreground="#334155" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Pathway Card 3: Enhanced Recovery After Surgery (ERAS) -->
+                <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⚕ Enhanced Recovery After Surgery (ERAS) Colorectal Protocol" Foreground="#0F172A" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="12" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Pre-Op Optimization (40%)" Foreground="#B45309" FontSize="11" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Assigned to: Burton, Amos (MRN-0010494)" Foreground="#64748B" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <ProgressBar Value="40" Height="6" Foreground="#F59E0B" Background="#E2E8F0" Margin="0,0,0,14" />
+
+                        <CheckBox Content="✓ Pre-operative carbohydrate beverage protocol provided" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="✓ Multimodal non-opioid analgesia plan reviewed" IsChecked="True" IsEnabled="False" Margin="0,0,0,8" FontSize="12" Foreground="#334155" />
+                        <CheckBox Content="Pending: Pre-anesthesia surgical airway and cardiac clearance" IsChecked="False" Margin="0,0,0,4" FontSize="12" Foreground="#0284C7" FontWeight="SemiBold" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
+

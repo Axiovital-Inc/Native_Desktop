@@ -11,6 +11,8 @@
     Background="#F4F5F7">
 
 
+
+
     <Grid>
         <Grid.RowDefinitions>
             <!-- 0. Topmost Nav Bar 1 -->
@@ -72,17 +74,182 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                <!-- AxioVital App Brand Logo -->
-                <Image Source="ms-appx:///Assets/environment-icon.png" Width="15" Height="15" Margin="4,0,6,0" VerticalAlignment="Center" Stretch="Uniform" />
+                <!-- 1. Task Menu -->
+                <Button x:Name="TopRibbonTaskButton" Style="{StaticResource TopRibbonMenuItemStyle}">
+                    <TextBlock x:Name="TopRibbonTaskText" Text="Task" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+                    <Button.Flyout>
+                        <Flyout x:Name="TopRibbonTaskFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonTaskFlyoutOpened" Closed="OnTopRibbonTaskFlyoutClosed">
+                            <Flyout.FlyoutPresenterStyle>
+                                <Style TargetType="FlyoutPresenter">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Background" Value="White" />
+                                    <Setter Property="BorderBrush" Value="#CBD5E1" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="CornerRadius" Value="2" />
+                                    <Setter Property="MinHeight" Value="0" />
+                                    <Setter Property="MinWidth" Value="210" />
+                                    <Setter Property="MaxWidth" Value="230" />
+                                </Style>
+                            </Flyout.FlyoutPresenterStyle>
+                            <Border Background="White" Width="210" Padding="0,4,0,4">
+                                <StackPanel>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnTaskMenuItemPressed" Tag="task_new_patient">
+                                        <TextBlock Text="New Patient..." FontSize="13" Foreground="#1E293B" />
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnTaskMenuItemPressed" Tag="task_patient_search">
+                                        <Grid>
+                                            <TextBlock Text="Patient Search..." FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="F10" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnTaskMenuItemPressed" Tag="task_quick_panel">
+                                        <Grid>
+                                            <TextBlock Text="Quick Actions Panel" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+Q" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Rectangle Fill="#E2E8F0" Height="1" Margin="8,3,8,3" />
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnTaskMenuItemPressed" Tag="task_print">
+                                        <Grid>
+                                            <TextBlock Text="Print..." FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+P" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnTaskMenuItemPressed" Tag="task_lock">
+                                        <TextBlock Text="Lock Workstation" FontSize="13" Foreground="#1E293B" />
+                                    </Border>
+                                    <Rectangle Fill="#E2E8F0" Height="1" Margin="8,3,8,3" />
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnTaskMenuItemPressed" Tag="task_exit">
+                                        <TextBlock Text="Exit / Sign Out" FontSize="13" Foreground="#DC2626" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
 
-                <Button x:Name="TopRibbonHomeButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnHomeButtonClick">
-                    <TextBlock x:Name="TopRibbonHomeText" Text="Home" Foreground="#111111" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                <!-- 2. Edit Menu -->
+                <Button x:Name="TopRibbonEditButton" Style="{StaticResource TopRibbonMenuItemStyle}">
+                    <TextBlock x:Name="TopRibbonEditText" Text="Edit" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+                    <Button.Flyout>
+                        <Flyout x:Name="TopRibbonEditFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonEditFlyoutOpened" Closed="OnTopRibbonEditFlyoutClosed">
+                            <Flyout.FlyoutPresenterStyle>
+                                <Style TargetType="FlyoutPresenter">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Background" Value="White" />
+                                    <Setter Property="BorderBrush" Value="#CBD5E1" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="CornerRadius" Value="2" />
+                                    <Setter Property="MinHeight" Value="0" />
+                                    <Setter Property="MinWidth" Value="200" />
+                                    <Setter Property="MaxWidth" Value="220" />
+                                </Style>
+                            </Flyout.FlyoutPresenterStyle>
+                            <Border Background="White" Width="200" Padding="0,4,0,4">
+                                <StackPanel>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnEditMenuItemPressed" Tag="edit_undo">
+                                        <Grid>
+                                            <TextBlock Text="Undo" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+Z" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnEditMenuItemPressed" Tag="edit_redo">
+                                        <Grid>
+                                            <TextBlock Text="Redo" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+Y" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Rectangle Fill="#E2E8F0" Height="1" Margin="8,3,8,3" />
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnEditMenuItemPressed" Tag="edit_cut">
+                                        <Grid>
+                                            <TextBlock Text="Cut" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+X" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnEditMenuItemPressed" Tag="edit_copy">
+                                        <Grid>
+                                            <TextBlock Text="Copy" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+C" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnEditMenuItemPressed" Tag="edit_paste">
+                                        <Grid>
+                                            <TextBlock Text="Paste" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+V" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Rectangle Fill="#E2E8F0" Height="1" Margin="8,3,8,3" />
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnEditMenuItemPressed" Tag="edit_select_all">
+                                        <Grid>
+                                            <TextBlock Text="Select All" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+A" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
                 </Button>
-                <Button x:Name="TopRibbonLedgerButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnLedgerButtonClick">
-                    <TextBlock x:Name="TopRibbonLedgerText" Text="Ledger" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+
+                <!-- 3. View Menu -->
+                <Button x:Name="TopRibbonViewButton" Style="{StaticResource TopRibbonMenuItemStyle}">
+                    <TextBlock x:Name="TopRibbonViewText" Text="View" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+                    <Button.Flyout>
+                        <Flyout x:Name="TopRibbonViewFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonViewFlyoutOpened" Closed="OnTopRibbonViewFlyoutClosed">
+                            <Flyout.FlyoutPresenterStyle>
+                                <Style TargetType="FlyoutPresenter">
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="Background" Value="White" />
+                                    <Setter Property="BorderBrush" Value="#CBD5E1" />
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="CornerRadius" Value="2" />
+                                    <Setter Property="MinHeight" Value="0" />
+                                    <Setter Property="MinWidth" Value="210" />
+                                    <Setter Property="MaxWidth" Value="230" />
+                                </Style>
+                            </Flyout.FlyoutPresenterStyle>
+                            <Border Background="White" Width="210" Padding="0,4,0,4">
+                                <StackPanel>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnViewMenuItemPressed" Tag="view_fullscreen">
+                                        <Grid>
+                                            <TextBlock Text="Full Screen" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="F11" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnViewMenuItemPressed" Tag="view_refresh">
+                                        <Grid>
+                                            <TextBlock Text="Refresh View" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="F5" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Rectangle Fill="#E2E8F0" Height="1" Margin="8,3,8,3" />
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnViewMenuItemPressed" Tag="view_quick_panel">
+                                        <Grid>
+                                            <TextBlock Text="Quick Tools Panel" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+Q" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnViewMenuItemPressed" Tag="view_developer_panel">
+                                        <Grid>
+                                            <TextBlock Text="Developer Panel" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Ctrl+Shift+D" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                    <Border Padding="16,5" Background="Transparent" PointerEntered="OnMenuItemPointerEntered" PointerExited="OnMenuItemPointerExited" PointerPressed="OnViewMenuItemPressed" Tag="view_file_manager">
+                                        <TextBlock Text="File / Document Manager" FontSize="13" Foreground="#1E293B" />
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Flyout>
+                    </Button.Flyout>
                 </Button>
+
+                <!-- 4. Patient (Ambulatory renamed to Patient, keeps Ambulatory dropdown) -->
                 <Button x:Name="TopRibbonAmbulatoryButton" Style="{StaticResource TopRibbonMenuItemStyle}">
-                    <TextBlock x:Name="TopRibbonAmbulatoryText" Text="Ambulatory" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TopRibbonAmbulatoryText" Text="Patient" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
                         <Flyout x:Name="TopRibbonAmbulatoryFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonAmbulatoryFlyoutOpened" Closed="OnTopRibbonAmbulatoryFlyoutClosed">
                             <Flyout.FlyoutPresenterStyle>
@@ -108,12 +275,12 @@
                                     <!-- Separator -->
                                     <Rectangle Fill="#E2E8F0" Height="1" Margin="8,4,8,4" />
 
-                                    <!-- Item 3: Referrals & Transfer -->
+                                    <!-- Item 2: Referrals & Transfer -->
                                     <Border Padding="16,6" Background="Transparent" PointerEntered="OnAmbulatoryItemPointerEntered" PointerExited="OnAmbulatoryItemPointerExited" PointerPressed="OnAmbulatoryCustomItemPressed" Tag="amb_referrals_transfer">
                                         <TextBlock Text="Referrals &amp; Transfer" FontSize="13" Foreground="#1E293B" />
                                     </Border>
 
-                                    <!-- Item 4: Discharge List -->
+                                    <!-- Item 3: Discharge List -->
                                     <Border Padding="16,6" Background="Transparent" PointerEntered="OnAmbulatoryItemPointerEntered" PointerExited="OnAmbulatoryItemPointerExited" PointerPressed="OnAmbulatoryCustomItemPressed" Tag="amb_discharge_list">
                                         <TextBlock Text="Discharge List" FontSize="13" Foreground="#1E293B" />
                                     </Border>
@@ -122,8 +289,10 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
-                <Button x:Name="TopRibbonClinicalButton" Visibility="Collapsed" Style="{StaticResource TopRibbonMenuItemStyle}">
-                    <TextBlock x:Name="TopRibbonClinicalText" Text="Clinical" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+
+                <!-- 5. Chart (Clinical dropdown matching Image 1) -->
+                <Button x:Name="TopRibbonClinicalButton" Visibility="Visible" Style="{StaticResource TopRibbonMenuItemStyle}">
+                    <TextBlock x:Name="TopRibbonClinicalText" Text="Chart" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
                         <Flyout x:Name="TopRibbonClinicalFlyout" Placement="BottomEdgeAlignedLeft" Opened="OnTopRibbonClinicalFlyoutOpened" Closed="OnTopRibbonClinicalFlyoutClosed">
                             <Flyout.FlyoutPresenterStyle>
@@ -135,11 +304,11 @@
                                     <Setter Property="BorderThickness" Value="1" />
                                     <Setter Property="CornerRadius" Value="2" />
                                     <Setter Property="MinHeight" Value="0" />
-                                    <Setter Property="MinWidth" Value="230" />
-                                    <Setter Property="MaxWidth" Value="250" />
+                                    <Setter Property="MinWidth" Value="240" />
+                                    <Setter Property="MaxWidth" Value="265" />
                                 </Style>
                             </Flyout.FlyoutPresenterStyle>
-                            <Border Background="White" Width="235" Padding="0,4,0,4">
+                            <Border Background="White" Width="250" Padding="0,4,0,4">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="540">
                                     <StackPanel x:Name="ClinicalDropdownList">
                                         <!-- Group 1: Core Clinical Views -->
@@ -182,7 +351,7 @@
                                             <TextBlock Text="Histories" FontSize="13" Foreground="#1E293B" />
                                         </Border>
                                         <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_interactive_view">
-                                            <TextBlock Text="Interactive View and I/O" FontSize="13" Foreground="#1E293B" />
+                                            <TextBlock Text="Interactive View and IO" FontSize="13" Foreground="#1E293B" />
                                         </Border>
                                         <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_mar_summary">
                                             <TextBlock Text="MAR Summary" FontSize="13" Foreground="#1E293B" />
@@ -200,27 +369,24 @@
                                             <TextBlock Text="Smart App Validator" FontSize="13" Foreground="#1E293B" />
                                         </Border>
 
-                                        <!-- Separator -->
-                                        <Rectangle Height="1" Fill="#E2E8F0" Margin="10,3,10,3" />
-
-                                        <!-- Group 3: AxioNote & Edge Tools -->
-                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_axionote_note">
-                                            <TextBlock Text="AxioNote - Clinical Note" FontSize="13" Foreground="#1E293B" />
+                                        <!-- Group 3: mTuitive / OpNote Tools (Image 1) -->
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_mtuitive_ie">
+                                            <TextBlock Text="mTuitive - OpNote Test - IE" FontSize="13" Foreground="#1E293B" />
                                         </Border>
-                                        <Border x:Name="ClinicalItemAxioNoteEdge" Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_axionote_edge">
-                                            <TextBlock Text="AxioNote - Edge Platform" FontSize="13" Foreground="#1E293B" />
+                                        <Border x:Name="ClinicalItemOpNoteEdge" Padding="16,4.5" Background="#FEF08A" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_mtuitive_edge">
+                                            <TextBlock Text="mTuitive - OpNote Test - Edge" FontSize="13" Foreground="#1E293B" FontWeight="SemiBold" />
                                         </Border>
-                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_axionote_enterprise">
-                                            <TextBlock Text="AxioNote - Enterprise" FontSize="13" Foreground="#1E293B" />
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_opnote_prod">
+                                            <TextBlock Text="Op Note - Prod - Edge" FontSize="13" Foreground="#1E293B" />
                                         </Border>
                                         <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_workflowview_edge">
                                             <TextBlock Text="WorkflowView Edge" FontSize="13" Foreground="#1E293B" />
                                         </Border>
-                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_axionote_dev">
-                                            <TextBlock Text="AxioNote Dev - Edge" FontSize="13" Foreground="#1E293B" />
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_mtuitive_dev">
+                                            <TextBlock Text="mTuitive Dev - Edge" FontSize="13" Foreground="#1E293B" />
                                         </Border>
-                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_axionote_debug">
-                                            <TextBlock Text="AxioNote Debug EDGE" FontSize="13" Foreground="#1E293B" />
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_opnote_debug">
+                                            <TextBlock Text="OpNote Debug EDGE" FontSize="13" Foreground="#1E293B" />
                                         </Border>
 
                                         <!-- Separator -->
@@ -236,18 +402,41 @@
                                         <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_view_charges">
                                             <TextBlock Text="View Charges" FontSize="13" Foreground="#1E293B" />
                                         </Border>
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_patient_pharmacy">
+                                            <TextBlock Text="Patient Pharmacy" FontSize="13" Foreground="#1E293B" />
+                                        </Border>
+
+                                        <!-- Separator -->
+                                        <Rectangle Height="1" Fill="#E2E8F0" Margin="10,3,10,3" />
+
+                                        <!-- Group 5: Access & Lifecycle (Image 1) -->
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_chart_accessed_by">
+                                            <Grid>
+                                                <TextBlock Text="Chart Accessed By" FontSize="13" Foreground="#1E293B" />
+                                                <FontIcon Glyph="&#xE76C;" FontSize="10" Foreground="#64748B" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Border>
+                                        <Border Padding="16,4.5" Background="Transparent" PointerEntered="OnClinicalItemPointerEntered" PointerExited="OnClinicalItemPointerExited" PointerPressed="OnClinicalCustomItemPressed" Tag="clin_close_charts">
+                                            <TextBlock Text="Close Charts" FontSize="13" Foreground="#64748B" />
+                                        </Border>
                                     </StackPanel>
                                 </ScrollViewer>
                             </Border>
                         </Flyout>
                     </Button.Flyout>
                 </Button>
+
+                <!-- 6. Notifications -->
                 <Button x:Name="TopRibbonNotificationsButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnNotificationsButtonClick">
                     <TextBlock x:Name="TopRibbonNotificationsText" Text="Notifications" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                 </Button>
-                <Button x:Name="TopRibbonAdminButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnAdminButtonClick">
-                    <TextBlock x:Name="TopRibbonAdminText" Text="Admin" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
+
+                <!-- 7. Inbox (Message Center) -->
+                <Button x:Name="TopRibbonInboxButton" Style="{StaticResource TopRibbonMenuItemStyle}" Click="OnInboxButtonClick">
+                    <TextBlock x:Name="TopRibbonInboxText" Text="Inbox" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                 </Button>
+
+                <!-- 8. Help (Preserved existing flyout) -->
                 <Button x:Name="TopRibbonHelpButton" Style="{StaticResource TopRibbonMenuItemStyle}">
                     <TextBlock x:Name="TopRibbonHelpText" Text="Help" Foreground="#333333" FontSize="12" FontWeight="Normal" VerticalAlignment="Center" />
                     <Button.Flyout>
@@ -431,19 +620,11 @@
                 </Button>
             </StackPanel>
 
-            <!-- Column 1: Antigravity-style Centered Drag Area & Window Title -->
-            <Grid x:Name="AppTitleDragArea" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent">
-                <TextBlock Text="AxioVital — Clinical Workstation"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           FontSize="11.5"
-                           Foreground="#64748B"
-                           FontFamily="Segoe UI Variable Text, Segoe UI, Arial"
-                           IsHitTestVisible="False" />
-            </Grid>
+            <!-- Column 1: Antigravity-style Centered Drag Area -->
+            <Grid x:Name="AppTitleDragArea" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" />
 
             <!-- Column 2: Antigravity-style Right Quick Action Tools & Workstation Controls -->
-            <StackPanel x:Name="TopRibbonRightPanel" Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0">
+            <StackPanel x:Name="TopRibbonRightPanel" Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="0,0,10,0" Visibility="Collapsed">
                 <!-- Preserved identity blocks (collapsed) -->
                 <Border Visibility="Collapsed">
                     <StackPanel>
@@ -627,7 +808,7 @@
 
             <!-- Quick Tools Right -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <Border x:Name="SearchBarContainerBorder" Background="#062740" BorderBrush="#0D3B5C" BorderThickness="1" CornerRadius="3" Padding="8,0,8,0" Height="24" VerticalAlignment="Center" PointerPressed="OnSearchBarBorderPointerPressed" RequestedTheme="Dark">
+                <Border x:Name="SearchBarContainerBorder" Background="#062740" BorderBrush="#0D3B5C" BorderThickness="1" CornerRadius="3" Padding="8,0,8,0" Height="24" VerticalAlignment="Center" PointerPressed="OnSearchBarBorderPointerPressed" ToolTipService.ToolTip="Search anything in AxioVital" RequestedTheme="Dark">
                     <Grid VerticalAlignment="Center" Height="20">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
@@ -668,6 +849,9 @@
                                  VerticalAlignment="Center" 
                                  VerticalContentAlignment="Center" 
                                  IsSpellCheckEnabled="False"
+                                 GotFocus="OnSearchBoxGotFocus"
+                                 LostFocus="OnSearchBoxLostFocus"
+                                 ToolTipService.ToolTip="Search anything in AxioVital"
                                  TextChanged="OnSearchBoxTextChanged"
                                  KeyDown="OnHeaderSearchBoxKeyDown">
                             <TextBox.Template>

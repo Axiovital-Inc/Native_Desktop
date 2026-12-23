@@ -1,0 +1,143 @@
+<UserControl
+    x:Class="AxioVital.Desktop.Views.VitalsTelemetryGraphCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    FontFamily="Segoe UI Variable Text, Segoe UI, Tahoma, Arial">
+
+    <Border Background="White" BorderBrush="#DCE4EC" BorderThickness="1" CornerRadius="6" Padding="12,10">
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,3">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock x:Name="CardTitleText" Text="HTTP(S) DNS Lookup Time" FontSize="12.5" FontWeight="SemiBold" Foreground="#1E293B" />
+                    <FontIcon x:Name="CardInfoIcon" Glyph="&#xE946;" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="7,2" Height="22">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="Quick View" FontSize="10.5" Foreground="#334155" />
+                        <FontIcon Glyph="&#xE70D;" FontSize="7.5" Foreground="#64748B" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="Last 1 Hour" />
+                            <MenuFlyoutItem Text="Last 6 Hours" />
+                            <MenuFlyoutItem Text="Last 24 Hours" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Export Data (CSV)" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+
+            <!-- Subheader -->
+            <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,0,0,6">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Interval:" FontSize="10" Foreground="#64748B" />
+                    <Button Background="Transparent" BorderThickness="0" Padding="0" Height="16">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock x:Name="IntervalText" Text="1 minute" FontSize="10" FontWeight="SemiBold" Foreground="#1E293B" />
+                            <FontIcon Glyph="&#xE70D;" FontSize="6.5" Foreground="#64748B" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="1 minute" Click="OnIntervalSelected" />
+                                <MenuFlyoutItem Text="5 minutes" Click="OnIntervalSelected" />
+                                <MenuFlyoutItem Text="15 minutes" Click="OnIntervalSelected" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                    <TextBlock Text="Statistic:" FontSize="10" Foreground="#64748B" />
+                    <Button Background="Transparent" BorderThickness="0" Padding="0" Height="16">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <TextBlock x:Name="StatisticText" Text="Mean" FontSize="10" FontWeight="SemiBold" Foreground="#1E293B" />
+                            <FontIcon Glyph="&#xE70D;" FontSize="6.5" Foreground="#64748B" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="Mean" Click="OnStatisticSelected" />
+                                <MenuFlyoutItem Text="Median" Click="OnStatisticSelected" />
+                                <MenuFlyoutItem Text="Max" Click="OnStatisticSelected" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Chart Area -->
+            <Grid Height="124">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Y Axis Labels -->
+                <Grid Grid.Column="0">
+                    <TextBlock x:Name="YTopText" Text="60" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Right" Margin="0,4,4,0" />
+                    <TextBlock x:Name="YMidTopText" Text="45" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Right" Margin="0,30,4,0" />
+                    <TextBlock x:Name="YMidText" Text="30" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Right" Margin="0,56,4,0" />
+                    <TextBlock x:Name="YMidBotText" Text="15" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Right" Margin="0,82,4,0" />
+                    <TextBlock x:Name="YBotText" Text="0" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Right" Margin="0,108,4,0" />
+                </Grid>
+
+                <!-- Plot Area -->
+                <Grid Grid.Column="1">
+                    <!-- Horizontal Gridlines -->
+                    <Border Height="1" Background="#F1F5F9" VerticalAlignment="Top" Margin="0,10,0,0" HorizontalAlignment="Stretch" />
+                    <Border Height="1" Background="#F1F5F9" VerticalAlignment="Top" Margin="0,36,0,0" HorizontalAlignment="Stretch" />
+                    <Border Height="1" Background="#F1F5F9" VerticalAlignment="Top" Margin="0,62,0,0" HorizontalAlignment="Stretch" />
+                    <Border Height="1" Background="#F1F5F9" VerticalAlignment="Top" Margin="0,88,0,0" HorizontalAlignment="Stretch" />
+                    <Border Height="1" Background="#CBD5E1" VerticalAlignment="Top" Margin="0,114,0,0" HorizontalAlignment="Stretch" />
+
+                    <!-- Graph Vector Curve -->
+                    <Viewbox Height="114" VerticalAlignment="Top" Stretch="Fill">
+                        <Canvas Width="550" Height="114">
+                            <!-- Gradient Area Fill -->
+                            <Path x:Name="AreaFillPath" />
+                            <!-- Stroke Line -->
+                            <Path x:Name="CurveStrokePath" StrokeThickness="2" />
+
+                            <!-- Optional Marker Tooltip -->
+                            <Canvas x:Name="MarkerTooltipCanvas" Visibility="Collapsed">
+                                <Ellipse Canvas.Left="497" Canvas.Top="92" Width="6" Height="6" Fill="#7C3AED" />
+                                <Border Canvas.Left="499" Canvas.Top="46" Width="1" Height="46" Background="#CBD5E1" />
+                                <Border Canvas.Left="466" Canvas.Top="16" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="3" Padding="6,4">
+                                    <StackPanel Spacing="1">
+                                        <TextBlock x:Name="TooltipTimeText" Text="08:50" FontSize="10" FontWeight="Bold" Foreground="#334155" />
+                                        <TextBlock x:Name="TooltipValueText" Text="total : 600" FontSize="9.5" Foreground="#64748B" />
+                                    </StackPanel>
+                                </Border>
+                            </Canvas>
+                        </Canvas>
+                    </Viewbox>
+                </Grid>
+            </Grid>
+
+            <!-- X Axis Time Labels -->
+            <Grid Margin="28,2,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="08:00" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="08:05" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="08:10" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="08:15" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="08:20" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="5" Text="08:25" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="6" Text="08:30" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="7" Text="08:35" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="8" Text="08:40" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="9" Text="08:45" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="10" Text="08:50" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="11" Text="08:55" FontSize="8.5" Foreground="#94A3B8" HorizontalAlignment="Center" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>
+
